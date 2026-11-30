@@ -132,7 +132,7 @@ export default function AllVenuesPage() {
     selectedFacility !== "all";
 
   return (
-    <div className="min-h-screen bg-[#0B0F14] text-white flex flex-col">
+    <div className="min-h-screen bg-[#0C1114] text-white flex flex-col">
       <Navbar />
 
       {/* Main Content Area */}

@@ -1,8 +1,101 @@
 @import "tailwindcss";
 
-::selection{
-    background-color: #B7F34A;
-    color:black;
+:root {
+  --mp-bg: #0c1114;
+  --mp-surface: #111820;
+  --mp-surface-elevated: #161f29;
+  --mp-border: #27272a;
+  --mp-accent: #b7f34a;
+  --mp-accent-hover: #c9ff65;
+  --mp-muted: #a1a1aa;
+}
+
+html {
+  scroll-behavior: smooth;
+  background: var(--mp-bg);
+}
+
+body {
+  background: var(--mp-bg);
+  color: #ffffff;
+}
+
+::-webkit-scrollbar{
+ display: none;
+}
+
+button,
+a,
+select {
+  cursor: pointer;
+}
+
+button:disabled {
+  cursor: not-allowed;
+}
+
+::selection {
+  background-color: var(--mp-accent);
+  color: #09090b;
+}
+
+.mp-page {
+  min-height: 100vh;
+  background: var(--mp-bg);
+  color: #ffffff;
+}
+
+.mp-container {
+  width: 100%;
+  max-width: 1280px;
+  margin-inline: auto;
+  padding-inline: 1.5rem;
+}
+
+.mp-card {
+  border: 1px solid var(--mp-border);
+  border-radius: 1rem;
+  background: var(--mp-surface-elevated);
+}
+
+.mp-card-soft {
+  border: 1px solid var(--mp-border);
+  border-radius: 1rem;
+  background: var(--mp-surface);
+}
+
+.mp-section {
+  padding-block: 5rem;
+  border-bottom: 1px solid var(--mp-border);
+}
+
+.mp-accent-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  border-radius: 0.75rem;
+  background: var(--mp-accent);
+  padding: 0.75rem 1.25rem;
+  color: #09090b;
+  font-size: 0.75rem;
+  font-weight: 800;
+  transition: background-color 180ms ease, transform 180ms ease;
+}
+
+.mp-accent-button:hover {
+  background: var(--mp-accent-hover);
+  transform: translateY(-1px);
+}
+
+@media (max-width: 640px) {
+  .mp-container {
+    padding-inline: 1rem;
+  }
+
+  .mp-section {
+    padding-block: 3.5rem;
+  }
 }
 
 .elems a{

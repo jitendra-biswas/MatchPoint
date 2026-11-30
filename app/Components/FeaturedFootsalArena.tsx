@@ -49,7 +49,7 @@ const FeaturedFootsalArena = () => {
   };
 
   return (
-    <div id="exploreVenues" className="relative w-full min-h-screen bg-[#0B0F14] px-36 max-md:px-3 pb-10">
+    <div id="exploreVenues" className="relative w-full min-h-[600px] bg-[#0C1114] px-6 pb-16 md:px-12 lg:px-24">
       <div className="flex max-md:flex-col max-md:items-start justify-between items-center">
         <div>
           <h2 className="font-semibold text-[#B7F34A] text-sm pt-20">

@@ -12,16 +12,16 @@ const Footer = () => {
   ]
 
   const ownerLinks = [
-    { name: "Owner Dashboard", href: "/owner/dashboard" },
-    { name: "Slot Calendar", href: "/owner/calendar" },
-    { name: "Revenue Analytics", href: "/owner/analytics" }
+    { name: "Owner Dashboard", href: "/dashboard/owner" },
+    { name: "Slot Calendar", href: "/dashboard/owner" },
+    { name: "Revenue Analytics", href: "/dashboard/owner" }
   ]
 
   const locations = ["Kathmandu (Baluwatar, Hadigaun)", "Lalitpur (Sanepa, Jhamsikhel)", "Bhaktapur (Sallaghari)", "Pokhara (Lakeside)"]
   const features = ["Instant Booking", "Double-Booking Protection", "Local Gateways"]
 
   return (
-    <footer className='w-full bg-[#0B0F14] border-t border-gray-800 pt-20 pb-8 px-5'>
+    <footer className='w-full bg-[#0C1114] border-t border-zinc-800 pt-20 pb-8 px-5'>
       <div className="max-w-6xl mx-auto">
 
         <div className="top flex max-md:flex-col gap-12 justify-between">
@@ -29,7 +29,7 @@ const Footer = () => {
           {/* Brand */}
           <div className="brand max-w-md">
             <Link href="/" className="flex items-center gap-3">
-              <div className="w-12 h-12 rounded-xl bg-[#161F29] border border-gray-700 flex items-center justify-center">
+              <div className="w-12 h-12 rounded-xl bg-[#161F29] border border-zinc-800 flex items-center justify-center">
                 <AiOutlineTrophy className='text-[#B7F34A] text-2xl' />
               </div>
               <h1 className='text-2xl font-extrabold text-zinc-100'>MATCH <span className='text-[#B7F34A]'>POINT</span></h1>
@@ -67,7 +67,7 @@ const Footer = () => {
               {ownerLinks.map((link) => {
                 return <Link key={link.href} href={link.href} className='text-zinc-400 hover:text-[#B7F34A] transition-all'>{link.name}</Link>
               })}
-              <Link href="/owner/register" className='font-semibold text-[#B7F34A]'>Register Your Arena →</Link>
+              <Link href="/dashboard/owner" className='font-semibold text-[#B7F34A]'>Register Your Arena →</Link>
             </div>
           </div>
 

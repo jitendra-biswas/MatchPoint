@@ -30,16 +30,16 @@ const HowMatchPointWork = () => {
 ]
 
   return (
-    <div id="howItWorks" className='w-full h-[80vh] max-md:h-fit pb-10 bg-[#111820] border border-gray-800 flex flex-col items-center pt-24'>
+    <div id="howItWorks" className='w-full bg-[#111820] border-y border-zinc-800 flex flex-col items-center py-20'>
       <h2 className='text-sm font-bold text-[#B7F34A]'>Seamless 3-Step Process</h2>
       <h1 className='text-3xl font-extrabold text-zinc-100 max-md:text-xl'>How MatchPoint Works</h1>
       <p className='text-sm text-zinc-400 text-center'>From finding an empty slot to high-five post-match celebrations.</p>
 
-      <div className="steps flex max-md:flex-col gap-10 mt-10">
+      <div className="steps flex max-md:flex-col gap-6 mt-10 px-6">
         
 
         {cardData.map((detail)=>{
-            return <div key={detail.id} className="card w-96 max-md:w-90 h-62 border border-gray-800 hover:border-[#53790b] rounded-2xl bg-[#161F29] p-7 transition-all flex flex-col gap-3">
+            return <div key={detail.id} className="card w-96 max-md:w-full min-h-62 border border-zinc-800 hover:border-[#B7F34A]/60 rounded-2xl bg-[#161F29] p-7 transition-all flex flex-col gap-3">
             <h1 className='text-4xl font-extrabold text-gray-700'>{detail.number}</h1>
             <div className="icon w-12 h-12 border bg-[#1D2935] border-gray-700 rounded-xl flex items-center justify-center">
               {detail.icon}

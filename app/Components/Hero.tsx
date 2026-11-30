@@ -7,7 +7,7 @@ import { motion } from "motion/react"
 
 const Hero = () => {
   return (
-    <div className='w-full h-screen border-b border-b-gray-800  bg-linear-to-b from-[#141C14] to-[#0F1416] text-white pt-40 pb-10 flex flex-col items-center gap-5 '>
+    <div className='w-full min-h-[680px] border-b border-zinc-800 bg-[radial-gradient(circle_at_top,#162018_0%,#0C1114_55%)] text-white pt-36 pb-10 flex flex-col items-center gap-5 '>
         <p className='text-xs font-semibold text-[#B7F34A] bg-[#161F27] w-fit h-fit rounded-full flex items-center gap-1 py-1 px-3 border border-zinc-700'><LuSparkles /> Nepal Premier Futsal Booking & Matchmaking Platform</p>
      <div className='text-center text-7xl max-md:text-4xl'>
          <h1 className='font-extrabold '>Your Next Game</h1>
@@ -21,12 +21,12 @@ const Hero = () => {
         Discover futsal grounds, book your next match, and bring your team together with MatchPoint. Say goodbye to messy WhatsApp groups and double bookings.
      </p>
      <div className="buttons flex gap-5 max-md:mt-10">
-        <Link href="#">
+        <Link href="/allvenues">
         <motion.div whileHover={{scale:1.1}}  className='bg-[#B7F34A] text-zinc-900 font-semibold px-7 py-3 max-md:px-3 max-md:py-1 max-md:rounded-md flex items-center gap-2 rounded-xl outline-2 outline-zinc-800'>
             Find a Futsal <GoArrowRight />
         </motion.div>
         </Link>
-        <Link href="#">
+        <Link href="/dashboard/owner">
         <motion.div whileHover={{scale:1.1}} className='bg-[#161E27]  font-semibold px-7 py-3 max-md:px-3 max-md:py-1 max-md:rounded-md  rounded-xl outline-2 outline-zinc-500'>
             Organize a Match
         </motion.div>

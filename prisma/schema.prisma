@@ -6,3 +6,71 @@ generator client {
 datasource db {
   provider = "postgresql"
 }
+
+
+enum UserRole {
+  PLAYER
+  FUTSAL_OWNER
+  ADMIN
+}
+
+enum VenueVerificationStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+model User {
+  id          String   @id @default(cuid())
+  clerkId     String   @unique
+  email       String?  @unique
+  name        String?
+  phone       String?
+  imageUrl    String?
+
+  role        UserRole @default(PLAYER)
+
+  venues      Venue[]
+
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model Venue {
+  id              String   @id @default(cuid())
+
+  // Venue Information
+  name            String
+  location        String
+  city            String
+  address         String
+  image           String?
+  contactEmail    String?
+  panNumber       String?
+
+  // Court Information
+  availableCourts Int
+  courtType       String
+
+  // Facilities
+  facilities      String[]
+
+  // Pricing and Ratings
+  startingPrice   Float
+  rating          Float    @default(0)
+  reviewsCount    Int      @default(0)
+
+  // Operating Information
+  timing          String
+  contactPhone    String
+
+  // Owner Relationship
+  ownerId         String
+  owner           User     @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+
+  verificationStatus VenueVerificationStatus @default(PENDING)
+  reviewedAt     DateTime?
+
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+}

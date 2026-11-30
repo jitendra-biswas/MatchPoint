@@ -24,8 +24,8 @@ const Navbar = () => {
   };
 
   return (
-    <div className="fixed flex flex-col w-full bg-[#0C1114]/70 max-md:bg-[#0C1114] backdrop-blur-xs text-white z-99">
-      <nav className="w-full h-20 text-white flex items-center px-36 max-md:px-10 max-lg:px-10 justify-between border-b border-b-zinc-700">
+    <div className="fixed z-[99] flex w-full flex-col border-b border-zinc-800 bg-[#0C1114]/90 text-white backdrop-blur-xl">
+      <nav className="mx-auto flex h-20 w-full max-w-7xl items-center justify-between px-6 max-md:px-4">
         <Link href="/" className="logo flex items-center gap-2 hover:opacity-90 transition">
           <div className="left w-10 h-10 border border-zinc-800 bg-[#161F29] flex items-center justify-center rounded-xl">
             <SlTrophy className="text-[#B7F34A]" />

@@ -27,7 +27,7 @@ export default async function Page({
   }
 
   return (
-    <main className="min-h-screen flex flex-col items-center justify-center gap-4 bg-[#0C1114] px-4">
+    <main className="min-h-screen flex flex-col items-center justify-center gap-4 bg-[#0C1114] px-4 py-10">
       {role && (
         <p className="text-xs font-bold uppercase tracking-wider text-[#B7F34A]">
           Signing up as {role === "owner" ? "Futsal Owner" : "Player"}

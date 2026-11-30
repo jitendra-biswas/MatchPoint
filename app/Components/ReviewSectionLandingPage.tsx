@@ -1,4 +1,5 @@
 import React from "react";
+import Link from "next/link";
 import { GoArrowRight } from "react-icons/go";
 
 const ReviewSectionLandingPage = () => {
@@ -30,7 +31,7 @@ const ReviewSectionLandingPage = () => {
   ];
 
   return (
-    <div className="w-full h-fit bg-[#111820] flex flex-col items-center pt-24 border-t border-t-gray-700">
+    <div className="w-full h-fit bg-[#111820] flex flex-col items-center pt-24 border-t border-t-zinc-800">
       <h2 className="text-sm font-bold text-[#B7F34A] uppercase">
         Trusted by the community
       </h2>
@@ -43,11 +44,11 @@ const ReviewSectionLandingPage = () => {
           return (
             <div
               key={item.id}
-              className="card w-96 max-md:w-full border border-gray-800 rounded-2xl bg-[#161F29] p-7 flex flex-col justify-between gap-6"
+              className="card w-96 max-md:w-full border border-zinc-800 rounded-2xl bg-[#161F29] p-7 flex flex-col justify-between gap-6"
             >
               <p className="text-zinc-200 italic text-sm">&ldquo;{item.review}&rdquo;</p>
 
-              <div className="border-t border-gray-800 pt-5">
+              <div className="border-t border-zinc-800 pt-5">
                 <h1 className="font-bold text-zinc-100">{item.name}</h1>
                 <p className="text-sm text-[#B7F34A]">{item.role}</p>
                 <p className="text-xs text-gray-500 mt-3">{item.location}</p>
@@ -65,9 +66,9 @@ const ReviewSectionLandingPage = () => {
           Join thousands of futsal enthusiasts in Nepal. Discover available
           grounds, book in seconds, and play with your squad.
         </p>
-        <div className="w-fit bg-[#B7F34A] text-zinc-900 font-semibold px-7 py-3 max-md:px-3 max-md:py-1 max-md:rounded-md flex items-center gap-2 rounded-xl cursor-pointer hover:scale-105 transition-all hover:shadow-2xl border-0  shadow-[#73a419]">
+        <Link href="/allvenues" className="w-fit bg-[#B7F34A] text-zinc-900 font-semibold px-7 py-3 max-md:px-3 max-md:py-1 max-md:rounded-md flex items-center gap-2 rounded-xl cursor-pointer hover:scale-105 transition-all hover:shadow-2xl border-0  shadow-[#73a419]">
           Explore Futsal Grounds Now <GoArrowRight />
-        </div>
+        </Link>
       </div>
     </div>
   );

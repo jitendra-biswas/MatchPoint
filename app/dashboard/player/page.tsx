@@ -3,8 +3,6 @@ import { redirect } from "next/navigation";
 import Link from "next/link";
 import { UserButton } from "@clerk/nextjs";
 import { SlTrophy } from "react-icons/sl";
-import { IoLocationOutline, IoTimeOutline } from "react-icons/io5";
-import { BsCalendar3, BsCheckCircle } from "react-icons/bs";
 
 export const instant = false;
 
@@ -42,9 +40,27 @@ export default async function PlayerDashboard() {
         </div>
       </header>
 
-      <h1 className="text-3xl font-bold text-zinc-100 mt-10 ml-10">
-              Welcome back, {user.firstName || "Player"}!
-            </h1>
+      <main className="mx-auto max-w-7xl px-6 py-10">
+        <section className="mp-card p-6 sm:p-8">
+          <span className="mb-3 inline-block rounded-md border border-[#B7F34A]/30 bg-[#B7F34A]/10 px-3 py-1 text-xs font-bold uppercase tracking-wider text-[#B7F34A]">
+            Player Portal
+          </span>
+          <h1 className="text-3xl font-extrabold text-zinc-100">
+            Welcome back, {user.firstName || "Player"}!
+          </h1>
+          <p className="mt-2 text-sm text-zinc-400">
+            Find a venue, manage bookings, and join your next match.
+          </p>
+          <div className="mt-6 flex flex-wrap gap-3">
+            <Link href="/allvenues" className="mp-accent-button">
+              Explore Venues
+            </Link>
+            <Link href="/" className="inline-flex items-center rounded-xl border border-zinc-700 px-5 py-3 text-xs font-bold text-zinc-300 transition hover:border-[#B7F34A]/60 hover:text-white">
+              Visit Public Site
+            </Link>
+          </div>
+        </section>
+      </main>
     </div>
   );
 }

@@ -1,11 +1,12 @@
 "use client";
 import { GoArrowRight } from "react-icons/go";
 import { motion } from "motion/react";
+import Link from "next/link";
 import { BsCheckCircle } from "react-icons/bs";
 
 const FutsalBusinessOwnerLandingpageSection = () => {
   return (
-    <div className="w-full min-h-fit bg-[#0B0F14] px-36 max-md:px-3 py-20 flex max-md:flex-col gap-5">
+    <div className="w-full min-h-fit bg-[#0C1114] px-6 md:px-12 lg:px-24 py-20 flex max-md:flex-col gap-5">
       <div className="left flex flex-col gap-5">
         <h2 className="text-sm font-bold text-[#B7F34A]">
           For Futsal Business Owners
@@ -36,12 +37,12 @@ const FutsalBusinessOwnerLandingpageSection = () => {
             Multi-court management under a single business portal
           </li>
         </ul>
-        <motion.div
-          whileHover={{ scale: 1.1 }}
-          className="w-fit bg-[#B7F34A] text-zinc-900 font-semibold px-7 py-3 max-md:px-3 max-md:py-1 max-md:rounded-md flex items-center gap-2 rounded-xl outline-2 outline-zinc-800"
+        <Link
+          href="/dashboard/owner"
+          className="mp-accent-button w-fit"
         >
           Explore Owner Portal <GoArrowRight />
-        </motion.div>
+        </Link>
       </div>
       <motion.div
         className="right  w-[65vw] max-md:w-full border border-[#293744] rounded-[22px] bg-[#161F29] p-7 max-md:p-4 h-fit max-md:mt-10"
