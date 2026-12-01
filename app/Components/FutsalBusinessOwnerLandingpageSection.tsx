@@ -38,7 +38,7 @@ const FutsalBusinessOwnerLandingpageSection = () => {
           </li>
         </ul>
         <Link
-          href="/dashboard/owner"
+          href="/owner"
           className="mp-accent-button w-fit"
         >
           Explore Owner Portal <GoArrowRight />

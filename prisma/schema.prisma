@@ -20,6 +20,12 @@ enum VenueVerificationStatus {
   REJECTED
 }
 
+enum BookingStatus {
+  PENDING
+  CONFIRMED
+  CANCELLED
+}
+
 model User {
   id          String   @id @default(cuid())
   clerkId     String   @unique
@@ -31,6 +37,7 @@ model User {
   role        UserRole @default(PLAYER)
 
   venues      Venue[]
+  bookings    Booking[]
 
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
@@ -71,6 +78,29 @@ model Venue {
   verificationStatus VenueVerificationStatus @default(PENDING)
   reviewedAt     DateTime?
 
+  bookings        Booking[]
+
   createdAt       DateTime @default(now())
   updatedAt       DateTime @updatedAt
+}
+
+model Booking {
+  id          String        @id @default(cuid())
+  userId      String
+  venueId     String
+  bookingDate String
+  startTime   String
+  duration    Int
+  courtNumber Int
+  amount      Float
+  status      BookingStatus @default(PENDING)
+
+  user        User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  venue       Venue         @relation(fields: [venueId], references: [id], onDelete: Restrict)
+
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
+
+  @@index([userId, bookingDate])
+  @@index([venueId, bookingDate, courtNumber])
 }

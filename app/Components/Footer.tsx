@@ -12,9 +12,9 @@ const Footer = () => {
   ]
 
   const ownerLinks = [
-    { name: "Owner Dashboard", href: "/dashboard/owner" },
-    { name: "Slot Calendar", href: "/dashboard/owner" },
-    { name: "Revenue Analytics", href: "/dashboard/owner" }
+    { name: "Owner Dashboard", href: "/owner" },
+    { name: "Slot Calendar", href: "/owner" },
+    { name: "Revenue Analytics", href: "/owner" }
   ]
 
   const locations = ["Kathmandu (Baluwatar, Hadigaun)", "Lalitpur (Sanepa, Jhamsikhel)", "Bhaktapur (Sallaghari)", "Pokhara (Lakeside)"]
@@ -67,7 +67,7 @@ const Footer = () => {
               {ownerLinks.map((link) => {
                 return <Link key={link.href} href={link.href} className='text-zinc-400 hover:text-[#B7F34A] transition-all'>{link.name}</Link>
               })}
-              <Link href="/dashboard/owner" className='font-semibold text-[#B7F34A]'>Register Your Arena →</Link>
+              <Link href="/owner" className='font-semibold text-[#B7F34A]'>Register Your Arena →</Link>
             </div>
           </div>
 

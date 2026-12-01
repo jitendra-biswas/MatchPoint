@@ -7,33 +7,17 @@ import Link from "next/link";
 import { useState } from "react";
 import { LiaAngleRightSolid } from "react-icons/lia";
 import { useUser, useClerk } from "@clerk/nextjs";
-import venuesData from "@/app/data/venues.json";
+import type { FutsalArena } from "@/lib/venue-types";
 
-export interface FutsalArena {
-  id: number;
-  name: string;
-  location: string;
-  address: string;
-  image: string;
-  availableCourts: number;
-  facilities: string[];
-  startingPrice: number;
-  city?: string;
-  rating?: number;
-  reviewsCount?: number;
-  courtType?: string;
-  timing?: string;
-  contactPhone?: string;
-}
+export type { FutsalArena } from "@/lib/venue-types";
 
-const FeaturedFootsalArena = () => {
+const FeaturedFootsalArena = ({ arenas }: { arenas: FutsalArena[] }) => {
   const [selectedArena, setSelectedArena] = useState<FutsalArena | null>(null);
   const [detailsModalVenue, setDetailsModalVenue] = useState<FutsalArena | null>(null);
   const { isLoaded, isSignedIn } = useUser();
   const { redirectToSignIn } = useClerk();
 
-  // Pick top 3 featured arenas directly from the shared venues JSON data
-  const futsalArenas: FutsalArena[] = venuesData.slice(0, 3) as FutsalArena[];
+  const futsalArenas = arenas.slice(0, 3);
 
   const handleBooking = (arena: FutsalArena) => {
     if (!isLoaded) return;
@@ -71,16 +55,22 @@ const FeaturedFootsalArena = () => {
         </Link>
       </div>
 
-      <div className="mt-10 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-        {futsalArenas.map((arena) => (
-          <FootsalArenaCard
-            key={arena.id}
-            arena={arena}
-            showBookingCard={() => handleBooking(arena)}
-            onShowDetails={() => setDetailsModalVenue(arena)}
-          />
-        ))}
-      </div>
+      {futsalArenas.length > 0 ? (
+        <div className="mt-10 grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
+          {futsalArenas.map((arena) => (
+            <FootsalArenaCard
+              key={arena.id}
+              arena={arena}
+              showBookingCard={() => handleBooking(arena)}
+              onShowDetails={() => setDetailsModalVenue(arena)}
+            />
+          ))}
+        </div>
+      ) : (
+        <p className="mt-10 rounded-2xl border border-dashed border-zinc-800 p-8 text-center text-sm text-zinc-500">
+          No verified venues are available yet. Check back soon.
+        </p>
+      )}
 
       {detailsModalVenue && (
         <VenueDetailsModal

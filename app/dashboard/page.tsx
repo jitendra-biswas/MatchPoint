@@ -9,7 +9,7 @@ export default async function DashboardRouter() {
 
   const role = user.unsafeMetadata?.role ?? user.publicMetadata?.role;
   if (role === "admin") redirect("/admin");
-  if (role === "owner") redirect("/dashboard/owner");
+  if (role === "owner") redirect("/owner");
 
-  redirect("/dashboard/player");
+  redirect("/player");
 }

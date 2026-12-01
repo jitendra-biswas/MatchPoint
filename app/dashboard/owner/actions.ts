@@ -3,6 +3,8 @@
 import { currentUser } from "@clerk/nextjs/server";
 import { revalidatePath } from "next/cache";
 import { prisma } from "@/lib/prisma";
+import { Prisma } from "@/app/generated/prisma/client";
+import { parseTime } from "@/lib/booking-time";
 
 interface VenueRegistrationInput {
   name: string;
@@ -104,4 +106,94 @@ export async function createVenueRegistration(input: VenueRegistrationInput) {
   revalidatePath("/admin/verification");
   revalidatePath("/admin/venues");
   return venue;
+}
+
+export async function updateOwnerBookingStatus(
+  bookingId: string,
+  status: "CONFIRMED" | "CANCELLED",
+) {
+  const user = await currentUser();
+  if (!user) throw new Error("You must be signed in to manage bookings.");
+  if (typeof bookingId !== "string" || !bookingId.trim()) {
+    throw new Error("Choose a valid booking.");
+  }
+  if (status !== "CONFIRMED" && status !== "CANCELLED") {
+    throw new Error("Choose a valid booking status.");
+  }
+
+  const booking = await prisma.booking.findFirst({
+    where: {
+      id: bookingId,
+      venue: { owner: { clerkId: user.id } },
+    },
+    select: {
+      id: true,
+      venueId: true,
+      userId: true,
+      bookingDate: true,
+      startTime: true,
+      duration: true,
+      courtNumber: true,
+      status: true,
+    },
+  });
+  if (!booking) throw new Error("Booking not found for one of your venues.");
+
+  if (status === "CONFIRMED" && booking.status !== "PENDING") {
+    throw new Error("Only pending booking requests can be confirmed.");
+  }
+  if (status === "CANCELLED" && booking.status !== "PENDING" && booking.status !== "CONFIRMED") {
+    throw new Error("This booking can no longer be cancelled.");
+  }
+
+  try {
+    await prisma.$transaction(
+      async (transaction) => {
+        if (status === "CONFIRMED") {
+          const existingBookings = await transaction.booking.findMany({
+            where: {
+              id: { not: booking.id },
+              venueId: booking.venueId,
+              bookingDate: booking.bookingDate,
+              courtNumber: booking.courtNumber,
+              status: { in: ["PENDING", "CONFIRMED"] },
+            },
+            select: { startTime: true, duration: true },
+          });
+          const start = parseTime(booking.startTime);
+          if (start === null) throw new Error("The stored booking time is invalid.");
+          const overlaps = existingBookings.some((existing) => {
+            const existingStart = parseTime(existing.startTime);
+            if (existingStart === null) return true;
+            return (
+              start < existingStart + existing.duration * 60 &&
+              start + booking.duration * 60 > existingStart
+            );
+          });
+          if (overlaps) {
+            throw new Error("Another booking now overlaps this request. Cancel it instead.");
+          }
+        }
+
+        const updated = await transaction.booking.updateMany({
+          where: { id: booking.id, status: booking.status },
+          data: { status },
+        });
+        if (updated.count !== 1) {
+          throw new Error("This booking changed while you were updating it. Refresh and try again.");
+        }
+      },
+      { isolationLevel: Prisma.TransactionIsolationLevel.Serializable },
+    );
+  } catch (error) {
+    if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2034") {
+      throw new Error("The booking changed while you were updating it. Refresh and try again.");
+    }
+    throw error;
+  }
+
+  revalidatePath("/owner");
+  revalidatePath("/owner/booking-desk");
+  revalidatePath("/owner/revenue-analytics");
+  revalidatePath("/player/bookings");
 }

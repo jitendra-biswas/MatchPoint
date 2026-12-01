@@ -10,4 +10,5 @@
  */
 export type * from './models/User'
 export type * from './models/Venue'
+export type * from './models/Booking'
 export type * from './commonInputTypes'

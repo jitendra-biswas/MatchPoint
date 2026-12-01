@@ -353,6 +353,7 @@ export type VenueWhereInput = {
   createdAt?: Prisma.DateTimeFilter<"Venue"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Venue"> | Date | string
   owner?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
+  bookings?: Prisma.BookingListRelationFilter
 }
 
 export type VenueOrderByWithRelationInput = {
@@ -378,6 +379,7 @@ export type VenueOrderByWithRelationInput = {
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   owner?: Prisma.UserOrderByWithRelationInput
+  bookings?: Prisma.BookingOrderByRelationAggregateInput
 }
 
 export type VenueWhereUniqueInput = Prisma.AtLeast<{
@@ -406,6 +408,7 @@ export type VenueWhereUniqueInput = Prisma.AtLeast<{
   createdAt?: Prisma.DateTimeFilter<"Venue"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Venue"> | Date | string
   owner?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
+  bookings?: Prisma.BookingListRelationFilter
 }, "id">
 
 export type VenueOrderByWithAggregationInput = {
@@ -486,6 +489,7 @@ export type VenueCreateInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   owner: Prisma.UserCreateNestedOneWithoutVenuesInput
+  bookings?: Prisma.BookingCreateNestedManyWithoutVenueInput
 }
 
 export type VenueUncheckedCreateInput = {
@@ -510,6 +514,7 @@ export type VenueUncheckedCreateInput = {
   reviewedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  bookings?: Prisma.BookingUncheckedCreateNestedManyWithoutVenueInput
 }
 
 export type VenueUpdateInput = {
@@ -534,6 +539,7 @@ export type VenueUpdateInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   owner?: Prisma.UserUpdateOneRequiredWithoutVenuesNestedInput
+  bookings?: Prisma.BookingUpdateManyWithoutVenueNestedInput
 }
 
 export type VenueUncheckedUpdateInput = {
@@ -558,6 +564,7 @@ export type VenueUncheckedUpdateInput = {
   reviewedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  bookings?: Prisma.BookingUncheckedUpdateManyWithoutVenueNestedInput
 }
 
 export type VenueCreateManyInput = {
@@ -733,6 +740,11 @@ export type VenueSumOrderByAggregateInput = {
   reviewsCount?: Prisma.SortOrder
 }
 
+export type VenueScalarRelationFilter = {
+  is?: Prisma.VenueWhereInput
+  isNot?: Prisma.VenueWhereInput
+}
+
 export type VenueCreateNestedManyWithoutOwnerInput = {
   create?: Prisma.XOR<Prisma.VenueCreateWithoutOwnerInput, Prisma.VenueUncheckedCreateWithoutOwnerInput> | Prisma.VenueCreateWithoutOwnerInput[] | Prisma.VenueUncheckedCreateWithoutOwnerInput[]
   connectOrCreate?: Prisma.VenueCreateOrConnectWithoutOwnerInput | Prisma.VenueCreateOrConnectWithoutOwnerInput[]
@@ -808,6 +820,20 @@ export type NullableDateTimeFieldUpdateOperationsInput = {
   set?: Date | string | null
 }
 
+export type VenueCreateNestedOneWithoutBookingsInput = {
+  create?: Prisma.XOR<Prisma.VenueCreateWithoutBookingsInput, Prisma.VenueUncheckedCreateWithoutBookingsInput>
+  connectOrCreate?: Prisma.VenueCreateOrConnectWithoutBookingsInput
+  connect?: Prisma.VenueWhereUniqueInput
+}
+
+export type VenueUpdateOneRequiredWithoutBookingsNestedInput = {
+  create?: Prisma.XOR<Prisma.VenueCreateWithoutBookingsInput, Prisma.VenueUncheckedCreateWithoutBookingsInput>
+  connectOrCreate?: Prisma.VenueCreateOrConnectWithoutBookingsInput
+  upsert?: Prisma.VenueUpsertWithoutBookingsInput
+  connect?: Prisma.VenueWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.VenueUpdateToOneWithWhereWithoutBookingsInput, Prisma.VenueUpdateWithoutBookingsInput>, Prisma.VenueUncheckedUpdateWithoutBookingsInput>
+}
+
 export type VenueCreateWithoutOwnerInput = {
   id?: string
   name: string
@@ -829,6 +855,7 @@ export type VenueCreateWithoutOwnerInput = {
   reviewedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  bookings?: Prisma.BookingCreateNestedManyWithoutVenueInput
 }
 
 export type VenueUncheckedCreateWithoutOwnerInput = {
@@ -852,6 +879,7 @@ export type VenueUncheckedCreateWithoutOwnerInput = {
   reviewedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  bookings?: Prisma.BookingUncheckedCreateNestedManyWithoutVenueInput
 }
 
 export type VenueCreateOrConnectWithoutOwnerInput = {
@@ -907,6 +935,118 @@ export type VenueScalarWhereInput = {
   updatedAt?: Prisma.DateTimeFilter<"Venue"> | Date | string
 }
 
+export type VenueCreateWithoutBookingsInput = {
+  id?: string
+  name: string
+  location: string
+  city: string
+  address: string
+  image?: string | null
+  contactEmail?: string | null
+  panNumber?: string | null
+  availableCourts: number
+  courtType: string
+  facilities?: Prisma.VenueCreatefacilitiesInput | string[]
+  startingPrice: number
+  rating?: number
+  reviewsCount?: number
+  timing: string
+  contactPhone: string
+  verificationStatus?: $Enums.VenueVerificationStatus
+  reviewedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  owner: Prisma.UserCreateNestedOneWithoutVenuesInput
+}
+
+export type VenueUncheckedCreateWithoutBookingsInput = {
+  id?: string
+  name: string
+  location: string
+  city: string
+  address: string
+  image?: string | null
+  contactEmail?: string | null
+  panNumber?: string | null
+  availableCourts: number
+  courtType: string
+  facilities?: Prisma.VenueCreatefacilitiesInput | string[]
+  startingPrice: number
+  rating?: number
+  reviewsCount?: number
+  timing: string
+  contactPhone: string
+  ownerId: string
+  verificationStatus?: $Enums.VenueVerificationStatus
+  reviewedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+}
+
+export type VenueCreateOrConnectWithoutBookingsInput = {
+  where: Prisma.VenueWhereUniqueInput
+  create: Prisma.XOR<Prisma.VenueCreateWithoutBookingsInput, Prisma.VenueUncheckedCreateWithoutBookingsInput>
+}
+
+export type VenueUpsertWithoutBookingsInput = {
+  update: Prisma.XOR<Prisma.VenueUpdateWithoutBookingsInput, Prisma.VenueUncheckedUpdateWithoutBookingsInput>
+  create: Prisma.XOR<Prisma.VenueCreateWithoutBookingsInput, Prisma.VenueUncheckedCreateWithoutBookingsInput>
+  where?: Prisma.VenueWhereInput
+}
+
+export type VenueUpdateToOneWithWhereWithoutBookingsInput = {
+  where?: Prisma.VenueWhereInput
+  data: Prisma.XOR<Prisma.VenueUpdateWithoutBookingsInput, Prisma.VenueUncheckedUpdateWithoutBookingsInput>
+}
+
+export type VenueUpdateWithoutBookingsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  location?: Prisma.StringFieldUpdateOperationsInput | string
+  city?: Prisma.StringFieldUpdateOperationsInput | string
+  address?: Prisma.StringFieldUpdateOperationsInput | string
+  image?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  panNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  availableCourts?: Prisma.IntFieldUpdateOperationsInput | number
+  courtType?: Prisma.StringFieldUpdateOperationsInput | string
+  facilities?: Prisma.VenueUpdatefacilitiesInput | string[]
+  startingPrice?: Prisma.FloatFieldUpdateOperationsInput | number
+  rating?: Prisma.FloatFieldUpdateOperationsInput | number
+  reviewsCount?: Prisma.IntFieldUpdateOperationsInput | number
+  timing?: Prisma.StringFieldUpdateOperationsInput | string
+  contactPhone?: Prisma.StringFieldUpdateOperationsInput | string
+  verificationStatus?: Prisma.EnumVenueVerificationStatusFieldUpdateOperationsInput | $Enums.VenueVerificationStatus
+  reviewedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  owner?: Prisma.UserUpdateOneRequiredWithoutVenuesNestedInput
+}
+
+export type VenueUncheckedUpdateWithoutBookingsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  location?: Prisma.StringFieldUpdateOperationsInput | string
+  city?: Prisma.StringFieldUpdateOperationsInput | string
+  address?: Prisma.StringFieldUpdateOperationsInput | string
+  image?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  panNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  availableCourts?: Prisma.IntFieldUpdateOperationsInput | number
+  courtType?: Prisma.StringFieldUpdateOperationsInput | string
+  facilities?: Prisma.VenueUpdatefacilitiesInput | string[]
+  startingPrice?: Prisma.FloatFieldUpdateOperationsInput | number
+  rating?: Prisma.FloatFieldUpdateOperationsInput | number
+  reviewsCount?: Prisma.IntFieldUpdateOperationsInput | number
+  timing?: Prisma.StringFieldUpdateOperationsInput | string
+  contactPhone?: Prisma.StringFieldUpdateOperationsInput | string
+  ownerId?: Prisma.StringFieldUpdateOperationsInput | string
+  verificationStatus?: Prisma.EnumVenueVerificationStatusFieldUpdateOperationsInput | $Enums.VenueVerificationStatus
+  reviewedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
 export type VenueCreateManyOwnerInput = {
   id?: string
   name: string
@@ -951,6 +1091,7 @@ export type VenueUpdateWithoutOwnerInput = {
   reviewedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  bookings?: Prisma.BookingUpdateManyWithoutVenueNestedInput
 }
 
 export type VenueUncheckedUpdateWithoutOwnerInput = {
@@ -974,6 +1115,7 @@ export type VenueUncheckedUpdateWithoutOwnerInput = {
   reviewedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  bookings?: Prisma.BookingUncheckedUpdateManyWithoutVenueNestedInput
 }
 
 export type VenueUncheckedUpdateManyWithoutOwnerInput = {
@@ -1000,6 +1142,35 @@ export type VenueUncheckedUpdateManyWithoutOwnerInput = {
 }
 
 
+/**
+ * Count Type VenueCountOutputType
+ */
+
+export type VenueCountOutputType = {
+  bookings: number
+}
+
+export type VenueCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  bookings?: boolean | VenueCountOutputTypeCountBookingsArgs
+}
+
+/**
+ * VenueCountOutputType without action
+ */
+export type VenueCountOutputTypeDefaultArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the VenueCountOutputType
+   */
+  select?: Prisma.VenueCountOutputTypeSelect<ExtArgs> | null
+}
+
+/**
+ * VenueCountOutputType without action
+ */
+export type VenueCountOutputTypeCountBookingsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.BookingWhereInput
+}
+
 
 export type VenueSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -1024,6 +1195,8 @@ export type VenueSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
   createdAt?: boolean
   updatedAt?: boolean
   owner?: boolean | Prisma.UserDefaultArgs<ExtArgs>
+  bookings?: boolean | Prisma.Venue$bookingsArgs<ExtArgs>
+  _count?: boolean | Prisma.VenueCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["venue"]>
 
 export type VenueSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -1103,6 +1276,8 @@ export type VenueSelectScalar = {
 export type VenueOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "name" | "location" | "city" | "address" | "image" | "contactEmail" | "panNumber" | "availableCourts" | "courtType" | "facilities" | "startingPrice" | "rating" | "reviewsCount" | "timing" | "contactPhone" | "ownerId" | "verificationStatus" | "reviewedAt" | "createdAt" | "updatedAt", ExtArgs["result"]["venue"]>
 export type VenueInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   owner?: boolean | Prisma.UserDefaultArgs<ExtArgs>
+  bookings?: boolean | Prisma.Venue$bookingsArgs<ExtArgs>
+  _count?: boolean | Prisma.VenueCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type VenueIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   owner?: boolean | Prisma.UserDefaultArgs<ExtArgs>
@@ -1115,6 +1290,7 @@ export type $VenuePayload<ExtArgs extends runtime.Types.Extensions.InternalArgs 
   name: "Venue"
   objects: {
     owner: Prisma.$UserPayload<ExtArgs>
+    bookings: Prisma.$BookingPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -1533,6 +1709,7 @@ readonly fields: VenueFieldRefs;
 export interface Prisma__VenueClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
   owner<T extends Prisma.UserDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.UserDefaultArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+  bookings<T extends Prisma.Venue$bookingsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Venue$bookingsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$BookingPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1981,6 +2158,30 @@ export type VenueDeleteManyArgs<ExtArgs extends runtime.Types.Extensions.Interna
    * Limit how many Venues to delete.
    */
   limit?: number
+}
+
+/**
+ * Venue.bookings
+ */
+export type Venue$bookingsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Booking
+   */
+  select?: Prisma.BookingSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Booking
+   */
+  omit?: Prisma.BookingOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.BookingInclude<ExtArgs> | null
+  where?: Prisma.BookingWhereInput
+  orderBy?: Prisma.BookingOrderByWithRelationInput | Prisma.BookingOrderByWithRelationInput[]
+  cursor?: Prisma.BookingWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.BookingScalarFieldEnum | Prisma.BookingScalarFieldEnum[]
 }
 
 /**

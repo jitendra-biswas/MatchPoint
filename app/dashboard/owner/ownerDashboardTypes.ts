@@ -5,6 +5,14 @@ export type ActiveTab =
   | "revenue-analytics"
   | "arena-settings";
 
+export const OWNER_TAB_ROUTES: Record<ActiveTab, string> = {
+  overview: "/owner",
+  "booking-desk": "/owner/booking-desk",
+  "slots-availability": "/owner/slots-availability",
+  "revenue-analytics": "/owner/revenue-analytics",
+  "arena-settings": "/owner/arena-settings",
+};
+
 export interface OwnerUserProps {
   id: string;
   name: string;
@@ -41,7 +49,7 @@ export interface BookingRecord {
   timeSlot: string;
   duration: number;
   amount: number;
-  paymentMethod: "eSewa" | "Khalti" | "Cash on Arrival";
+  paymentMethod: "eSewa" | "Khalti" | "Cash on Arrival" | "Not paid";
   status: "CONFIRMED" | "PENDING" | "CANCELLED";
   createdAt: string;
 }

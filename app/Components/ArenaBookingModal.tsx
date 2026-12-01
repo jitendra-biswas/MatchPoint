@@ -1,41 +1,58 @@
 "use client";
 
 import { useState, useEffect } from "react";
+import { useRouter } from "next/navigation";
 import { IoCloseOutline, IoLocationOutline } from "react-icons/io5";
 import { BsCalendar3, BsClock, BsCheckCircleFill } from "react-icons/bs";
 import { LuArrowRight, LuMinus, LuPlus } from "react-icons/lu";
-import type { FutsalArena } from "./FeaturedFootsalArena";
+import { createPlayerBooking, getStartTimeAvailability } from "@/app/player/bookings/actions";
+import { formatTimeLabel } from "@/lib/booking-time";
+import type { FutsalArena } from "@/lib/venue-types";
 
 interface ArenaBookingModalProps {
   arena: FutsalArena;
   onClose: () => void;
 }
 
-const timeSlots = [
-  { time: "06:00 AM", available: true },
-  { time: "07:00 AM", available: true },
-  { time: "08:00 AM", available: false },
-  { time: "09:00 AM", available: true },
-  { time: "10:00 AM", available: true },
-  { time: "11:00 AM", available: false },
-  { time: "12:00 PM", available: true },
-  { time: "01:00 PM", available: true },
-  { time: "02:00 PM", available: true },
-  { time: "03:00 PM", available: false },
-  { time: "04:00 PM", available: true },
-  { time: "05:00 PM", available: true },
-  { time: "06:00 PM", available: true },
-  { time: "07:00 PM", available: true },
-  { time: "08:00 PM", available: false },
-  { time: "09:00 PM", available: true },
-];
+function getNextDates() {
+  return Array.from({ length: 7 }, (_, index) => {
+    const date = new Date(Date.now() + index * 24 * 60 * 60 * 1000);
+    const parts = new Intl.DateTimeFormat("en-CA", {
+      timeZone: "Asia/Kathmandu",
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit",
+    }).formatToParts(date);
+    const part = (type: Intl.DateTimeFormatPartTypes) =>
+      parts.find((item) => item.type === type)?.value ?? "";
+    const value = `${part("year")}-${part("month")}-${part("day")}`;
+    const nepalDate = new Date(`${value}T12:00:00+05:45`);
+
+    return {
+      value,
+      day: nepalDate.toLocaleDateString("en-US", { weekday: "short", timeZone: "Asia/Kathmandu" }),
+      date: nepalDate.toLocaleDateString("en-US", { day: "numeric", timeZone: "Asia/Kathmandu" }),
+      month: nepalDate.toLocaleDateString("en-US", { month: "short", timeZone: "Asia/Kathmandu" }),
+    };
+  });
+}
 
 const ArenaBookingModal = ({ arena, onClose }: ArenaBookingModalProps) => {
-  const [selectedDate, setSelectedDate] = useState(0);
+  const router = useRouter();
+  const dates = getNextDates();
+  const [selectedDate, setSelectedDate] = useState(() => dates[0].value);
   const [selectedTime, setSelectedTime] = useState<string | null>(null);
   const [selectedCourt, setSelectedCourt] = useState(1);
   const [duration, setDuration] = useState(1);
-  const [isBooked, setIsBooked] = useState(false);
+  const [availabilityVersion, setAvailabilityVersion] = useState(0);
+  const [availabilityResult, setAvailabilityResult] = useState<{
+    key: string;
+    slots: { time: string; available: boolean }[];
+    error?: string;
+  } | null>(null);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [errorMessage, setErrorMessage] = useState("");
+  const [bookingResult, setBookingResult] = useState<{ id: string; status: string } | null>(null);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
@@ -47,18 +64,59 @@ const ArenaBookingModal = ({ arena, onClose }: ArenaBookingModalProps) => {
     };
   }, [onClose]);
 
-  const dates = Array.from({ length: 7 }, (_, index) => {
-    const date = new Date();
-    date.setDate(date.getDate() + index);
-
-    return {
-      day: date.toLocaleDateString("en-US", { weekday: "short" }),
-      date: date.getDate(),
-      month: date.toLocaleDateString("en-US", { month: "short" }),
-    };
-  });
-
+  const selectedDateDetails = dates.find((date) => date.value === selectedDate) ?? dates[0];
   const price = arena.startingPrice * duration;
+  const availabilityKey = `${arena.id}:${selectedDate}:${selectedCourt}:${duration}:${availabilityVersion}`;
+  const isAvailabilityLoading = availabilityResult?.key !== availabilityKey;
+  const timeSlots = isAvailabilityLoading ? [] : availabilityResult.slots;
+  const availabilityError = isAvailabilityLoading ? "" : availabilityResult.error || "";
+
+  useEffect(() => {
+    let active = true;
+
+    getStartTimeAvailability(arena.id, selectedDate, selectedCourt, duration)
+      .then((slots) => {
+        if (active) setAvailabilityResult({ key: availabilityKey, slots });
+      })
+      .catch((error: unknown) => {
+        if (!active) return;
+        setAvailabilityResult({
+          key: availabilityKey,
+          slots: [],
+          error: error instanceof Error ? error.message : "Could not load availability.",
+        });
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [arena.id, selectedDate, selectedCourt, duration, availabilityKey]);
+
+  const submitBooking = async () => {
+    if (
+      !selectedTime ||
+      isAvailabilityLoading ||
+      !timeSlots.some((slot) => slot.time === selectedTime && slot.available)
+    ) return;
+    setIsSubmitting(true);
+    setErrorMessage("");
+    try {
+      const booking = await createPlayerBooking({
+        venueId: arena.id,
+        bookingDate: selectedDate,
+        startTime: selectedTime,
+        duration,
+        courtNumber: selectedCourt,
+      });
+      setBookingResult(booking);
+    } catch (error) {
+      setErrorMessage(error instanceof Error ? error.message : "Could not create your booking.");
+      setSelectedTime(null);
+      setAvailabilityVersion((version) => version + 1);
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
 
   return (
     <div
@@ -100,23 +158,29 @@ const ArenaBookingModal = ({ arena, onClose }: ArenaBookingModalProps) => {
           </div>
         </div>
 
-        {isBooked ? (
+        {bookingResult ? (
           <div className="p-10 text-center flex flex-col items-center gap-4">
             <BsCheckCircleFill className="text-5xl text-[#B7F34A]" />
-            <h2 className="text-2xl font-extrabold text-white">Booking Confirmed!</h2>
+            <h2 className="text-2xl font-extrabold text-white">Booking Request Sent</h2>
             <p className="text-sm text-zinc-300 max-w-md">
-              Your slot at <span className="text-white font-bold">{arena.name}</span> on{" "}
-              <span className="text-[#B7F34A] font-bold">{dates[selectedDate].date} {dates[selectedDate].month}</span> at{" "}
-              <span className="text-[#B7F34A] font-bold">{selectedTime}</span> (Court {selectedCourt}, {duration} hour{duration > 1 ? "s" : ""}) has been reserved.
+              Your request for <span className="text-white font-bold">{arena.name}</span> on{" "}
+              <span className="text-[#B7F34A] font-bold">{selectedDateDetails.date} {selectedDateDetails.month}</span> at{" "}
+              <span className="text-[#B7F34A] font-bold">{selectedTime ? formatTimeLabel(selectedTime) : ""}</span> (Court {selectedCourt}, {duration} hour{duration > 1 ? "s" : ""}) has been reserved.
+            </p>
+            <p className="rounded-full border border-amber-400/20 bg-amber-400/10 px-3 py-1 text-[10px] font-bold uppercase tracking-wide text-amber-300">
+              Pending venue confirmation · {bookingResult.id.slice(0, 8)}
             </p>
             <p className="text-xs text-zinc-500">
-              Total Amount: NPR {price.toLocaleString("en-NP")} • Payment on arrival or eSewa/Khalti
+              Estimated total: NPR {price.toLocaleString("en-NP")} · No payment is collected online.
             </p>
             <button
-              onClick={onClose}
+              onClick={() => {
+                onClose();
+                router.push("/player/bookings");
+              }}
               className="mt-4 px-8 py-2.5 rounded-lg bg-[#B7F34A] text-xs font-black text-[#111820] hover:bg-[#c9ff65] transition cursor-pointer"
             >
-              Done
+              View My Bookings
             </button>
           </div>
         ) : (
@@ -134,15 +198,16 @@ const ArenaBookingModal = ({ arena, onClose }: ArenaBookingModalProps) => {
               </div>
 
               <div className="grid grid-cols-7 gap-2">
-                {dates.map((date, index) => (
+                {dates.map((date) => (
                   <button
-                    key={index}
+                    key={date.value}
                     onClick={() => {
-                      setSelectedDate(index);
+                      setSelectedDate(date.value);
                       setSelectedTime(null);
+                      setErrorMessage("");
                     }}
                     className={`flex flex-col items-center gap-2 rounded-xl border py-3 transition ${
-                      selectedDate === index
+                      selectedDate === date.value
                         ? "border-[#B7F34A] bg-[#B7F34A] text-[#111820]"
                         : "border-white/10 bg-[#18212B] text-zinc-400 hover:border-white/30"
                     }`}
@@ -168,7 +233,11 @@ const ArenaBookingModal = ({ arena, onClose }: ArenaBookingModalProps) => {
                 ).map((court) => (
                   <button
                     key={court}
-                    onClick={() => setSelectedCourt(court)}
+                    onClick={() => {
+                      setSelectedCourt(court);
+                      setSelectedTime(null);
+                      setErrorMessage("");
+                    }}
                     className={`rounded-lg border px-4 py-2 text-xs font-bold transition ${
                       selectedCourt === court
                         ? "border-[#B7F34A] bg-[#B7F34A]/10 text-[#B7F34A]"
@@ -189,30 +258,59 @@ const ArenaBookingModal = ({ arena, onClose }: ArenaBookingModalProps) => {
               <div className="mb-4 flex items-center justify-between">
                 <h3 className="flex items-center gap-2 font-bold text-white">
                   <BsClock className="text-[#B7F34A]" />
-                  Available Time Slots
+                  Time Slots
                 </h3>
-                <span className="text-[10px] text-zinc-500">
-                  1 hour per slot
-                </span>
+                <div className="flex items-center gap-3 text-[10px] text-zinc-500">
+                  <span>5:00 AM - 10:00 PM</span>
+                  <span className="flex items-center gap-1">
+                    <span className="h-2 w-2 rounded-full bg-[#B7F34A]" />
+                    Available
+                  </span>
+                  <span className="flex items-center gap-1">
+                    <span className="h-2 w-2 rounded-full bg-zinc-600" />
+                    Booked
+                  </span>
+                </div>
               </div>
 
               <div className="grid grid-cols-3 gap-2 sm:grid-cols-4">
-                {timeSlots.map((slot: { time: string; available: boolean }) => (
-                  <button
-                    key={slot.time}
-                    disabled={!slot.available}
-                    onClick={() => setSelectedTime(slot.time)}
-                    className={`rounded-lg border py-3 text-xs font-semibold transition ${
-                      !slot.available
-                        ? "cursor-not-allowed border-white/5 bg-white/2 text-zinc-700 line-through"
-                        : selectedTime === slot.time
+                {isAvailabilityLoading ? (
+                  <p className="col-span-full py-4 text-center text-xs text-zinc-500">
+                    Checking live availability...
+                  </p>
+                ) : timeSlots.length > 0 ? (
+                  timeSlots.map((slot) => (
+                    <button
+                      key={slot.time}
+                      disabled={!slot.available}
+                      aria-label={`${formatTimeLabel(slot.time)} ${slot.available ? "available" : "booked"}`}
+                      onClick={() => setSelectedTime(slot.time)}
+                      className={`rounded-lg border py-3 text-xs font-semibold transition ${
+                        !slot.available
+                          ? "cursor-not-allowed border-white/5 bg-white/2 text-zinc-700 line-through"
+                          : selectedTime === slot.time
                           ? "border-[#B7F34A] bg-[#B7F34A] text-[#111820]"
                           : "border-white/10 bg-[#18212B] text-zinc-400 hover:border-[#B7F34A] hover:text-[#B7F34A]"
-                    }`}
-                  >
-                    {slot.time}
-                  </button>
-                ))}
+                      }`}
+                    >
+                      {formatTimeLabel(slot.time)}
+                    </button>
+                  ))
+                ) : (
+                  <p className="col-span-full py-4 text-center text-xs text-zinc-500">
+                    No time slots for this court and duration.
+                  </p>
+                )}
+                {errorMessage && (
+                  <p role="alert" className="col-span-full text-xs text-red-400">
+                    {errorMessage}
+                  </p>
+                )}
+                {availabilityError && (
+                  <p role="alert" className="col-span-full text-xs text-red-400">
+                    {availabilityError}
+                  </p>
+                )}
               </div>
             </section>
 
@@ -228,8 +326,12 @@ const ArenaBookingModal = ({ arena, onClose }: ArenaBookingModalProps) => {
 
                 <div className="flex items-center gap-3 rounded-lg border border-white/10 bg-[#18212B] p-2">
                   <button
-                    disabled={duration <= 1}
-                    onClick={() => setDuration((d) => Math.max(1, d - 1))}
+                    disabled={duration <= 1 || isSubmitting}
+                    onClick={() => {
+                      setDuration((d) => Math.max(1, d - 1));
+                      setSelectedTime(null);
+                      setErrorMessage("");
+                    }}
                     className="text-zinc-400 disabled:opacity-30"
                   >
                     <LuMinus />
@@ -240,8 +342,13 @@ const ArenaBookingModal = ({ arena, onClose }: ArenaBookingModalProps) => {
                   </span>
 
                   <button
-                    onClick={() => setDuration((d) => Math.min(4, d + 1))}
-                    className="text-[#B7F34A]"
+                    disabled={duration >= 4 || isSubmitting}
+                    onClick={() => {
+                      setDuration((d) => Math.min(4, d + 1));
+                      setSelectedTime(null);
+                      setErrorMessage("");
+                    }}
+                    className="text-[#B7F34A] disabled:opacity-30"
                   >
                     <LuPlus />
                   </button>
@@ -264,14 +371,14 @@ const ArenaBookingModal = ({ arena, onClose }: ArenaBookingModalProps) => {
               <div className="flex justify-between text-zinc-400">
                 <span>Date</span>
                 <span className="text-white">
-                  {dates[selectedDate].date} {dates[selectedDate].month}
+                  {selectedDateDetails.date} {selectedDateDetails.month}
                 </span>
               </div>
 
               <div className="flex justify-between text-zinc-400">
                 <span>Time</span>
                 <span className="text-white">
-                  {selectedTime || "Not selected"}
+                  {selectedTime ? formatTimeLabel(selectedTime) : "Not selected"}
                 </span>
               </div>
 
@@ -298,18 +405,16 @@ const ArenaBookingModal = ({ arena, onClose }: ArenaBookingModalProps) => {
             </p>
 
             <button
-              disabled={!selectedTime}
-              onClick={() => {
-                setIsBooked(true);
-              }}
+              disabled={!selectedTime || isAvailabilityLoading || isSubmitting}
+              onClick={submitBooking}
               className="mt-6 flex w-full items-center justify-center gap-2 rounded-lg bg-[#B7F34A] py-3 text-xs font-black text-[#111820] transition hover:bg-[#c9ff65] disabled:cursor-not-allowed disabled:opacity-40 cursor-pointer"
             >
-              Continue Booking
-              <LuArrowRight size={16} />
+              {isSubmitting ? "Sending request..." : "Request Booking"}
+              {!isSubmitting && <LuArrowRight size={16} />}
             </button>
 
             <p className="mt-3 text-center text-[10px] text-zinc-500">
-              No payment is made at this step
+              No payment is collected. The venue must confirm your request.
             </p>
           </aside>
         </div>

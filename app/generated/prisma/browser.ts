@@ -27,3 +27,8 @@ export type User = Prisma.UserModel
  * 
  */
 export type Venue = Prisma.VenueModel
+/**
+ * Model Booking
+ * 
+ */
+export type Booking = Prisma.BookingModel

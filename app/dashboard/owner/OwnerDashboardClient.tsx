@@ -2,6 +2,7 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { AnimatePresence, motion } from "motion/react";
 import { LuMenu, LuSparkles } from "react-icons/lu";
 import { IoCloseOutline } from "react-icons/io5";
@@ -10,7 +11,9 @@ import OwnerSidebar from "./components/OwnerSidebar";
 import OwnerOverview from "./components/OwnerOverview";
 import BookingDesk from "./components/BookingDesk";
 import ArenaSettings from "./components/ArenaSettings";
-import { createVenueRegistration } from "./actions";
+import OwnerRevenueAnalytics from "./components/OwnerRevenueCharts";
+import { createVenueRegistration, updateOwnerBookingStatus } from "./actions";
+import { OWNER_TAB_ROUTES } from "./ownerDashboardTypes";
 import type {
   ActiveTab,
   BookingRecord,
@@ -57,19 +60,20 @@ const INITIAL_VENUES: VenueRecord[] = [
   },
 ];
 
-const INITIAL_BOOKINGS: BookingRecord[] = [
-  { id: "BK-1042", customerName: "Siddhartha Shakya", customerPhone: "+977 9841889922", venueName: "Field Futsal Sanepa", courtName: "Court 1 (5A-Side Indoor)", date: "Today", timeSlot: "06:00 PM - 07:00 PM", duration: 1, amount: 1600, paymentMethod: "eSewa", status: "CONFIRMED", createdAt: "2 hrs ago" },
-  { id: "BK-1043", customerName: "Rohan Shrestha", customerPhone: "+977 9813224455", venueName: "Field Futsal Sanepa", courtName: "Court 2 (5A-Side Indoor)", date: "Today", timeSlot: "07:00 PM - 08:30 PM", duration: 1.5, amount: 2400, paymentMethod: "Khalti", status: "CONFIRMED", createdAt: "3 hrs ago" },
-  { id: "BK-1044", customerName: "Prashant Joshi", customerPhone: "+977 9851020304", venueName: "Field Futsal Sanepa", courtName: "Court 1 (5A-Side Indoor)", date: "Tomorrow", timeSlot: "05:00 PM - 06:00 PM", duration: 1, amount: 1600, paymentMethod: "Cash on Arrival", status: "PENDING", createdAt: "5 hrs ago" },
-  { id: "BK-1045", customerName: "Ankit Thapa", customerPhone: "+977 9860114477", venueName: "Dhuku Futsal Hub", courtName: "Court 2 (5A-Side)", date: "Tomorrow", timeSlot: "08:00 PM - 09:00 PM", duration: 1, amount: 1800, paymentMethod: "eSewa", status: "CONFIRMED", createdAt: "Yesterday" },
-  { id: "BK-1046", customerName: "Bikram Karki", customerPhone: "+977 9803445566", venueName: "Field Futsal Sanepa", courtName: "Court 1 (5A-Side Indoor)", date: "25 Nov", timeSlot: "06:00 AM - 07:00 AM", duration: 1, amount: 1400, paymentMethod: "Cash on Arrival", status: "CANCELLED", createdAt: "3 days ago" },
-];
-
-export default function OwnerDashboardClient({ user }: { user: OwnerUserProps }) {
-  const [activeTab, setActiveTab] = useState<ActiveTab>("overview");
+export default function OwnerDashboardClient({
+  user,
+  activeTab,
+  initialBookings,
+}: {
+  user: OwnerUserProps;
+  activeTab: ActiveTab;
+  initialBookings: BookingRecord[];
+}) {
+  const router = useRouter();
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [venues, setVenues] = useState<VenueRecord[]>(INITIAL_VENUES);
-  const [bookings, setBookings] = useState<BookingRecord[]>(INITIAL_BOOKINGS);
+  const [bookings, setBookings] = useState<BookingRecord[]>(initialBookings);
+  const [bookingActionError, setBookingActionError] = useState("");
   const [bookingFilterStatus, setBookingFilterStatus] = useState("ALL");
   const [bookingSearch, setBookingSearch] = useState("");
   const [walkinModalOpen, setWalkinModalOpen] = useState(false);
@@ -101,12 +105,21 @@ export default function OwnerDashboardClient({ user }: { user: OwnerUserProps })
 
   const pendingCount = bookings.filter((booking) => booking.status === "PENDING").length;
   const totalRevenueToday = bookings
-    .filter((booking) => booking.status === "CONFIRMED" && booking.date === "Today")
+    .filter((booking) => booking.status === "CONFIRMED" && booking.paymentMethod !== "Not paid" && booking.date === "Today")
     .reduce((total, booking) => total + booking.amount, 0);
   const totalCourts = venues.reduce((total, venue) => total + venue.courtsCount, 0);
 
-  const updateBookingStatus = (id: string, status: "CONFIRMED" | "CANCELLED") => {
-    setBookings((current) => current.map((booking) => booking.id === id ? { ...booking, status } : booking));
+  const updateBookingStatus = async (id: string, status: "CONFIRMED" | "CANCELLED") => {
+    setBookingActionError("");
+    try {
+      await updateOwnerBookingStatus(id, status);
+      setBookings((current) =>
+        current.map((booking) => booking.id === id ? { ...booking, status } : booking),
+      );
+      router.refresh();
+    } catch (error) {
+      setBookingActionError(error instanceof Error ? error.message : "Could not update the booking.");
+    }
   };
 
   const handleCreateWalkin = (event: React.FormEvent<HTMLFormElement>) => {
@@ -220,10 +233,6 @@ export default function OwnerDashboardClient({ user }: { user: OwnerUserProps })
         sidebarOpen={sidebarOpen}
         pendingCount={pendingCount}
         onClose={() => setSidebarOpen(false)}
-        onTabChange={(tab) => {
-          setActiveTab(tab);
-          setSidebarOpen(false);
-        }}
         onRegister={() => {
           setRegisterModalOpen(true);
           setSidebarOpen(false);
@@ -262,13 +271,14 @@ export default function OwnerDashboardClient({ user }: { user: OwnerUserProps })
               totalRevenueToday={totalRevenueToday}
               totalCourts={totalCourts}
               pendingCount={pendingCount}
-              onTabChange={setActiveTab}
+              onTabChange={(tab) => router.push(OWNER_TAB_ROUTES[tab])}
               onRegister={() => setRegisterModalOpen(true)}
             />
           )}
           {activeTab === "booking-desk" && (
             <BookingDesk
               bookings={bookings}
+              errorMessage={bookingActionError}
               filterStatus={bookingFilterStatus}
               search={bookingSearch}
               onFilterChange={setBookingFilterStatus}
@@ -280,7 +290,10 @@ export default function OwnerDashboardClient({ user }: { user: OwnerUserProps })
           {activeTab === "arena-settings" && (
             <ArenaSettings venues={venues} onRegister={() => setRegisterModalOpen(true)} />
           )}
-          {(activeTab === "slots-availability" || activeTab === "revenue-analytics") && (
+          {activeTab === "revenue-analytics" && (
+            <OwnerRevenueAnalytics bookings={bookings} />
+          )}
+          {activeTab === "slots-availability" && (
             <div className="rounded-2xl border border-zinc-800 bg-[#161F29] p-8">
               <h1 className="text-2xl font-black text-zinc-200">{tabLabel[activeTab]}</h1>
               <p className="mt-2 text-xs text-zinc-400">This section is ready for live operational data.</p>

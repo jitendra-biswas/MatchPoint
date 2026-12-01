@@ -5,7 +5,8 @@ import Image from "next/image";
 import { UserButton } from "@clerk/nextjs";
 import { prisma } from "@/lib/prisma";
 import AdminSidebar from "../components/AdminSidebar";
-import { LuBuilding2, LuMapPin, LuPhone, LuSearch, LuUsers } from "react-icons/lu";
+import { setVenueVerificationStatus } from "../verification/actions";
+import { LuBuilding2, LuCheck, LuMapPin, LuPhone, LuSearch, LuUsers, LuX } from "react-icons/lu";
 
 export const instant = false;
 
@@ -35,15 +36,17 @@ function getVerificationBadge(status: string) {
     };
   }
   return {
-    label: "Pending",
+    label: "Pending review",
     className: "border-amber-400/20 bg-amber-400/10 text-amber-400",
   };
 }
 
+const VERIFICATION_STATUSES = ["ALL", "PENDING", "APPROVED", "REJECTED"] as const;
+
 export default async function AdminVenuesPage({
   searchParams,
 }: {
-  searchParams: Promise<{ query?: string; city?: string; offset?: string }>;
+  searchParams: Promise<{ query?: string; city?: string; status?: string; offset?: string }>;
 }) {
   const user = await currentUser();
   if (!user) redirect("/sign-in");
@@ -52,9 +55,12 @@ export default async function AdminVenuesPage({
   const params = await searchParams;
   const query = params.query?.trim().slice(0, 100) ?? "";
   const city = params.city?.trim().slice(0, 80) ?? "";
+  const requestedStatus = params.status?.toUpperCase() ?? "ALL";
+  const status = VERIFICATION_STATUSES.find((item) => item === requestedStatus) ?? "ALL";
   const offset = getSafeOffset(params.offset);
   const where = {
     ...(city ? { city } : {}),
+    ...(status !== "ALL" ? { verificationStatus: status } : {}),
     ...(query
       ? {
           OR: [
@@ -68,8 +74,9 @@ export default async function AdminVenuesPage({
       : {}),
   };
 
-  const [totalCount, filteredCount, courtAggregate, cities] = await Promise.all([
+  const [totalCount, pendingCount, filteredCount, courtAggregate, cities] = await Promise.all([
     prisma.venue.count(),
+    prisma.venue.count({ where: { verificationStatus: "PENDING" } }),
     prisma.venue.count({ where }),
     prisma.venue.aggregate({ where, _sum: { availableCourts: true } }),
     prisma.venue.findMany({
@@ -94,6 +101,7 @@ export default async function AdminVenuesPage({
     const safeParams = new URLSearchParams({
       ...(query ? { query } : {}),
       ...(city ? { city } : {}),
+      ...(status !== "ALL" ? { status } : {}),
       offset: String(lastOffset),
     });
     redirect(`/admin/venues?${safeParams}`);
@@ -134,11 +142,16 @@ export default async function AdminVenuesPage({
             </p>
           </section>
 
-          <section className="grid gap-4 sm:grid-cols-3">
+          <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
             <div className="rounded-2xl border border-zinc-800 bg-[#111820] p-5">
               <p className="text-xs text-zinc-400">Registered Venues</p>
               <p className="mt-2 text-2xl font-black text-white">{totalCount.toLocaleString()}</p>
               <p className="mt-1 text-xs text-zinc-500">Venue records in the platform</p>
+            </div>
+            <div className="rounded-2xl border border-amber-400/20 bg-amber-400/5 p-5">
+              <p className="text-xs text-zinc-400">Pending Review</p>
+              <p className="mt-2 text-2xl font-black text-amber-400">{pendingCount.toLocaleString()}</p>
+              <p className="mt-1 text-xs text-zinc-500">Need an approval decision</p>
             </div>
             <div className="rounded-2xl border border-zinc-800 bg-[#111820] p-5">
               <p className="text-xs text-zinc-400">Total Courts</p>
@@ -160,6 +173,7 @@ export default async function AdminVenuesPage({
                   {firstResult}-{lastResult} of {filteredCount.toLocaleString()} venues
                   {query ? ` matching “${query}”` : ""}
                   {city ? ` in ${city}` : ""}
+                  {status !== "ALL" ? ` · ${status.toLowerCase()}` : ""}
                 </p>
               </div>
               <form action="/admin/venues" method="get" className="flex flex-col gap-2 sm:flex-row">
@@ -175,6 +189,18 @@ export default async function AdminVenuesPage({
                     <option key={venueCity} value={venueCity}>{venueCity}</option>
                   ))}
                 </select>
+                <label className="sr-only" htmlFor="venue-status">Filter by verification status</label>
+                <select
+                  id="venue-status"
+                  name="status"
+                  defaultValue={status}
+                  className="rounded-xl border border-zinc-700 bg-[#0C1114] px-3 py-2.5 text-xs text-zinc-200 focus:border-[#B7F34A] focus:outline-none"
+                >
+                  <option value="ALL">All statuses</option>
+                  <option value="PENDING">Pending review</option>
+                  <option value="APPROVED">Approved</option>
+                  <option value="REJECTED">Rejected</option>
+                </select>
                 <div className="flex gap-2">
                   <label className="relative min-w-0 flex-1 sm:w-64">
                     <LuSearch className="absolute left-3 top-1/2 -translate-y-1/2 text-zinc-500" />
@@ -189,7 +215,7 @@ export default async function AdminVenuesPage({
                   <button type="submit" className="rounded-xl bg-[#B7F34A] px-4 py-2.5 text-xs font-bold text-zinc-950 transition hover:bg-[#c9ff65]">
                     Filter
                   </button>
-                  {(query || city) && (
+                  {(query || city || status !== "ALL") && (
                     <Link href="/admin/venues" className="inline-flex items-center rounded-xl border border-zinc-700 px-3 py-2.5 text-xs font-semibold text-zinc-300 hover:border-zinc-500">
                       Clear
                     </Link>
@@ -241,6 +267,35 @@ export default async function AdminVenuesPage({
                           );
                         })()}
                       </div>
+                      {venue.verificationStatus === "PENDING" && (
+                        <div className="rounded-xl border border-amber-400/20 bg-amber-400/5 p-3">
+                          <p className="text-[11px] font-semibold text-amber-300">
+                            This venue is waiting for admin approval.
+                          </p>
+                          <div className="mt-3 flex gap-2">
+                            <form action={setVenueVerificationStatus} className="flex-1">
+                              <input type="hidden" name="venueId" value={venue.id} />
+                              <input type="hidden" name="status" value="APPROVED" />
+                              <button
+                                type="submit"
+                                className="inline-flex w-full items-center justify-center gap-1.5 rounded-lg bg-[#B7F34A] px-3 py-2 text-xs font-bold text-zinc-950 transition hover:bg-[#c9ff65]"
+                              >
+                                <LuCheck size={14} /> Approve venue
+                              </button>
+                            </form>
+                            <form action={setVenueVerificationStatus} className="flex-1">
+                              <input type="hidden" name="venueId" value={venue.id} />
+                              <input type="hidden" name="status" value="REJECTED" />
+                              <button
+                                type="submit"
+                                className="inline-flex w-full items-center justify-center gap-1.5 rounded-lg border border-red-500/30 bg-red-500/10 px-3 py-2 text-xs font-bold text-red-300 transition hover:bg-red-500/20"
+                              >
+                                <LuX size={14} /> Reject
+                              </button>
+                            </form>
+                          </div>
+                        </div>
+                      )}
                       <div className="grid grid-cols-2 gap-3 border-y border-zinc-800 py-3">
                         <div>
                           <p className="text-[10px] uppercase tracking-wide text-zinc-500">Courts</p>
@@ -290,6 +345,7 @@ export default async function AdminVenuesPage({
                     href={`/admin/venues?${new URLSearchParams({
                       ...(query ? { query } : {}),
                       ...(city ? { city } : {}),
+                      ...(status !== "ALL" ? { status } : {}),
                       offset: String(offset - VENUES_PER_PAGE),
                     })}`}
                     className="rounded-lg border border-zinc-700 px-3 py-2 text-xs font-semibold text-zinc-300 hover:border-[#B7F34A]/60 hover:text-white"
@@ -302,6 +358,7 @@ export default async function AdminVenuesPage({
                     href={`/admin/venues?${new URLSearchParams({
                       ...(query ? { query } : {}),
                       ...(city ? { city } : {}),
+                      ...(status !== "ALL" ? { status } : {}),
                       offset: String(offset + VENUES_PER_PAGE),
                     })}`}
                     className="rounded-lg border border-zinc-700 px-3 py-2 text-xs font-semibold text-zinc-300 hover:border-[#B7F34A]/60 hover:text-white"

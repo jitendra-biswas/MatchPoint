@@ -5,6 +5,7 @@ import type { BookingRecord } from "../ownerDashboardTypes";
 
 interface BookingDeskProps {
   bookings: BookingRecord[];
+  errorMessage: string;
   filterStatus: string;
   search: string;
   onFilterChange: (status: string) => void;
@@ -15,6 +16,7 @@ interface BookingDeskProps {
 
 export default function BookingDesk({
   bookings,
+  errorMessage,
   filterStatus,
   search,
   onFilterChange,
@@ -59,6 +61,12 @@ export default function BookingDesk({
         </div>
       </div>
 
+      {errorMessage && (
+        <p role="alert" className="rounded-xl border border-red-500/20 bg-red-500/5 px-4 py-3 text-xs text-red-300">
+          {errorMessage}
+        </p>
+      )}
+
       <div className="overflow-hidden rounded-2xl border border-zinc-800 bg-[#161F29] shadow-lg">
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs">
@@ -74,7 +82,7 @@ export default function BookingDesk({
                   <td className="p-4"><span className="block font-bold text-zinc-200">{booking.customerName}</span><span className="font-mono text-[10px] text-zinc-400">{booking.customerPhone}</span></td>
                   <td className="p-4"><span className="block font-medium text-zinc-200">{booking.courtName}</span><span className="text-[10px] text-zinc-500">{booking.venueName}</span></td>
                   <td className="p-4"><span className="block font-bold text-zinc-200">{booking.date}</span><span className="font-mono text-[11px] text-zinc-400">{booking.timeSlot}</span></td>
-                  <td className="p-4"><span className="block font-bold text-zinc-200">NPR {booking.amount}</span><span className="text-[10px] text-emerald-400">{booking.paymentMethod}</span></td>
+                  <td className="p-4"><span className="block font-bold text-zinc-200">NPR {booking.amount}</span><span className={`text-[10px] ${booking.paymentMethod === "Not paid" ? "text-amber-300" : "text-emerald-400"}`}>{booking.paymentMethod}</span></td>
                   <td className="p-4"><span className="inline-block rounded-full border px-2.5 py-0.5 text-[12px] font-bold uppercase text-zinc-300">{booking.status}</span></td>
                   <td className="p-4 text-right">
                     {booking.status === "PENDING" ? (

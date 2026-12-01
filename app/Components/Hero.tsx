@@ -26,7 +26,7 @@ const Hero = () => {
             Find a Futsal <GoArrowRight />
         </motion.div>
         </Link>
-        <Link href="/dashboard/owner">
+        <Link href="/owner">
         <motion.div whileHover={{scale:1.1}} className='bg-[#161E27]  font-semibold px-7 py-3 max-md:px-3 max-md:py-1 max-md:rounded-md  rounded-xl outline-2 outline-zinc-500'>
             Organize a Match
         </motion.div>

@@ -4,6 +4,7 @@ import Link from "next/link";
 import { UserButton } from "@clerk/nextjs";
 import { motion } from "motion/react";
 import { SlTrophy } from "react-icons/sl";
+import { OWNER_TAB_ROUTES } from "../ownerDashboardTypes";
 import {
   LuCalendarDays,
   LuLayoutDashboard,
@@ -21,7 +22,6 @@ interface OwnerSidebarProps {
   sidebarOpen: boolean;
   pendingCount: number;
   onClose: () => void;
-  onTabChange: (tab: ActiveTab) => void;
   onRegister: () => void;
 }
 
@@ -31,7 +31,6 @@ export default function OwnerSidebar({
   sidebarOpen,
   pendingCount,
   onClose,
-  onTabChange,
   onRegister,
 }: OwnerSidebarProps) {
   const tabs = [
@@ -84,9 +83,11 @@ export default function OwnerSidebar({
             const Icon = item.icon;
             const active = activeTab === item.id;
             return (
-              <button
+              <Link
                 key={item.id}
-                onClick={() => onTabChange(item.id)}
+                href={OWNER_TAB_ROUTES[item.id]}
+                onClick={onClose}
+                aria-current={active ? "page" : undefined}
                 className={`flex w-full items-center justify-between rounded-xl px-3.5 py-3 text-[14px] font-semibold transition ${
                   active
                     ? "border border-[#B7F34A]/40 bg-[#161F29] font-bold text-[#B7F34A]"
@@ -102,7 +103,7 @@ export default function OwnerSidebar({
                     {item.badge}
                   </span>
                 )}
-              </button>
+              </Link>
             );
           })}
         </nav>

@@ -25,3 +25,12 @@ export const VenueVerificationStatus = {
 } as const
 
 export type VenueVerificationStatus = (typeof VenueVerificationStatus)[keyof typeof VenueVerificationStatus]
+
+
+export const BookingStatus = {
+  PENDING: 'PENDING',
+  CONFIRMED: 'CONFIRMED',
+  CANCELLED: 'CANCELLED'
+} as const
+
+export type BookingStatus = (typeof BookingStatus)[keyof typeof BookingStatus]
