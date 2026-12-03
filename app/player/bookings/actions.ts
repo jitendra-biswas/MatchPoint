@@ -3,6 +3,7 @@
 import { currentUser } from "@clerk/nextjs/server";
 import { revalidatePath } from "next/cache";
 import { Prisma } from "@/app/generated/prisma/client";
+import { ensurePlayerAccount } from "@/lib/player-account";
 import { prisma } from "@/lib/prisma";
 import {
   BOOKING_HOURS,
@@ -142,21 +143,7 @@ export async function createPlayerBooking(input: CreateBookingInput) {
     throw new Error("Choose a start time and duration that fit between 5:00 AM and 10:00 PM.");
   }
 
-  const storedUser = await prisma.user.upsert({
-    where: { clerkId: user.id },
-    update: {
-      name: user.fullName || user.username || undefined,
-      imageUrl: user.imageUrl,
-    },
-    create: {
-      clerkId: user.id,
-      email: user.primaryEmailAddress?.emailAddress,
-      name: user.fullName || user.username || "Player",
-      phone: user.primaryPhoneNumber?.phoneNumber,
-      imageUrl: user.imageUrl,
-    },
-    select: { id: true },
-  });
+  const storedUser = await ensurePlayerAccount(user);
 
   try {
     const booking = await prisma.$transaction(
@@ -198,6 +185,8 @@ export async function createPlayerBooking(input: CreateBookingInput) {
     );
 
     revalidatePath("/player/bookings");
+    revalidatePath("/player");
+    revalidatePath("/player/payments");
     revalidatePath("/owner/booking-desk");
     return booking;
   } catch (error) {
@@ -238,14 +227,80 @@ export async function cancelPlayerBooking(bookingId: string) {
     throw new Error("Bookings that have already started can no longer be cancelled.");
   }
 
-  const updated = await prisma.booking.updateMany({
-    where: { id: booking.id, userId: booking.userId, status: booking.status },
-    data: { status: "CANCELLED" },
-  });
+  const updated = await prisma.$transaction(async (transaction) => {
+    const result = await transaction.booking.updateMany({
+      where: { id: booking.id, userId: booking.userId, status: booking.status },
+      data: { status: "CANCELLED" },
+    });
+    if (result.count === 1) {
+      await transaction.openMatch.deleteMany({
+        where: { bookingId: booking.id },
+      });
+    }
+    return result;
+  }, { isolationLevel: Prisma.TransactionIsolationLevel.Serializable });
   if (updated.count !== 1) {
     throw new Error("This booking changed while you were cancelling it. Refresh and try again.");
   }
 
   revalidatePath("/player/bookings");
+  revalidatePath("/player");
+  revalidatePath("/player/payments");
+  revalidatePath("/player/match-pool");
+  revalidatePath("/owner/booking-desk");
+}
+
+export async function deletePlayerBooking(bookingId: string) {
+  const user = await currentUser();
+  if (!user) throw new Error("Sign in to manage your bookings.");
+  if (typeof bookingId !== "string" || !bookingId.trim()) {
+    throw new Error("Choose a valid booking.");
+  }
+
+  const booking = await prisma.booking.findFirst({
+    where: { id: bookingId, user: { clerkId: user.id } },
+    select: {
+      id: true,
+      userId: true,
+      bookingDate: true,
+      startTime: true,
+      duration: true,
+      status: true,
+    },
+  });
+  if (!booking) throw new Error("Booking not found.");
+
+  const isCancelled = booking.status === "CANCELLED";
+  const start = parseTime(booking.startTime);
+  if (!isCancelled && start === null) {
+    throw new Error("The stored booking time is invalid.");
+  }
+  const now = nepalNow();
+  const hasEnded =
+    booking.bookingDate < now.date ||
+    (booking.bookingDate === now.date &&
+      start !== null &&
+      start + booking.duration * 60 <= now.minutes);
+  if (!isCancelled && !hasEnded) {
+    throw new Error("Upcoming bookings cannot be deleted. Cancel the booking instead.");
+  }
+
+  const deleted = await prisma.booking.deleteMany({
+    where: {
+      id: booking.id,
+      userId: booking.userId,
+      bookingDate: booking.bookingDate,
+      startTime: booking.startTime,
+      status: booking.status,
+    },
+  });
+  if (deleted.count !== 1) {
+    throw new Error("This booking changed while you were deleting it. Refresh and try again.");
+  }
+
+  revalidatePath("/player/bookings");
+  revalidatePath("/player");
+  revalidatePath("/player/payments");
+  revalidatePath("/player/match-pool");
   revalidatePath("/owner/booking-desk");
 }

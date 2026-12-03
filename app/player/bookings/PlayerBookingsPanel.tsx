@@ -8,9 +8,11 @@ import {
   LuCalendarDays,
   LuClock3,
   LuMapPin,
+  LuTrash2,
   LuX,
 } from "react-icons/lu";
-import { cancelPlayerBooking } from "./actions";
+import VenueShareButton from "@/app/Components/VenueShareButton";
+import { cancelPlayerBooking, deletePlayerBooking } from "./actions";
 import { nepalNow, parseTime, formatTime } from "@/lib/booking-time";
 
 export interface PlayerBookingView {
@@ -22,6 +24,7 @@ export interface PlayerBookingView {
   amount: number;
   status: "PENDING" | "CONFIRMED" | "CANCELLED";
   venue: {
+    id: string;
     name: string;
     city: string;
     address: string;
@@ -50,6 +53,14 @@ function isUpcoming(booking: PlayerBookingView) {
   return booking.bookingDate > now.date || (booking.bookingDate === now.date && start > now.minutes);
 }
 
+function hasEnded(booking: PlayerBookingView) {
+  const now = nepalNow();
+  if (booking.bookingDate < now.date) return true;
+  if (booking.bookingDate > now.date) return false;
+  const start = parseTime(booking.startTime);
+  return start !== null && start + booking.duration * 60 <= now.minutes;
+}
+
 function formatBookingDate(value: string) {
   return new Date(`${value}T12:00:00+05:45`).toLocaleDateString("en-US", {
     weekday: "short",
@@ -73,6 +84,7 @@ export default function PlayerBookingsPanel({
   const router = useRouter();
   const [filter, setFilter] = useState<BookingFilter>("ALL");
   const [cancellingId, setCancellingId] = useState<string | null>(null);
+  const [deletingId, setDeletingId] = useState<string | null>(null);
   const [errorMessage, setErrorMessage] = useState("");
 
   const upcoming = bookings.filter(
@@ -113,6 +125,23 @@ export default function PlayerBookingsPanel({
       setErrorMessage(error instanceof Error ? error.message : "Could not cancel this booking.");
     } finally {
       setCancellingId(null);
+    }
+  };
+
+  const handleDelete = async (bookingId: string) => {
+    if (!window.confirm("Permanently delete this booking from your history? This cannot be undone.")) {
+      return;
+    }
+
+    setDeletingId(bookingId);
+    setErrorMessage("");
+    try {
+      await deletePlayerBooking(bookingId);
+      router.refresh();
+    } catch (error) {
+      setErrorMessage(error instanceof Error ? error.message : "Could not delete this booking.");
+    } finally {
+      setDeletingId(null);
     }
   };
 
@@ -205,45 +234,57 @@ export default function PlayerBookingsPanel({
               const canCancel =
                 (booking.status === "PENDING" || booking.status === "CONFIRMED") &&
                 isUpcoming(booking);
+              const canDelete = booking.status === "CANCELLED" || hasEnded(booking);
               return (
                 <article key={booking.id} className="flex flex-col gap-4 p-4 sm:p-5 md:flex-row md:items-center">
-                  <div className="h-20 w-full shrink-0 overflow-hidden rounded-xl bg-[#10171E] sm:w-32">
-                    {booking.venue.image ? (
-                      // eslint-disable-next-line @next/next/no-img-element
-                      <img
-                        src={booking.venue.image}
-                        alt=""
-                        className="h-full w-full object-cover"
-                      />
-                    ) : (
-                      <div className="flex h-full items-center justify-center text-zinc-600">
-                        <LuMapPin size={20} />
-                      </div>
-                    )}
-                  </div>
+                  <Link
+                    href={`/allvenues/${encodeURIComponent(booking.venue.id)}`}
+                    aria-label={`View ${booking.venue.name} venue profile and booking details`}
+                    className="group flex min-w-0 flex-1 flex-col gap-4 rounded-xl outline-offset-4 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#B7F34A] sm:flex-row sm:items-center"
+                  >
+                    <div className="h-20 w-full shrink-0 overflow-hidden rounded-xl bg-[#10171E] sm:w-32">
+                      {booking.venue.image ? (
+                        // eslint-disable-next-line @next/next/no-img-element
+                        <img
+                          src={booking.venue.image}
+                          alt=""
+                          className="h-full w-full object-cover transition group-hover:scale-105"
+                        />
+                      ) : (
+                        <div className="flex h-full items-center justify-center text-zinc-600">
+                          <LuMapPin size={20} />
+                        </div>
+                      )}
+                    </div>
 
-                  <div className="min-w-0 flex-1">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <h3 className="font-bold text-zinc-100">{booking.venue.name}</h3>
-                      <span className={`rounded-full border px-2.5 py-1 text-[9px] font-bold uppercase tracking-wide ${statusStyles[booking.status]}`}>
-                        {booking.status === "PENDING" ? "Awaiting confirmation" : booking.status}
+                    <div className="min-w-0 flex-1">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <h3 className="font-bold text-zinc-100 group-hover:text-[#B7F34A]">
+                          {booking.venue.name}
+                        </h3>
+                        <span className={`rounded-full border px-2.5 py-1 text-[9px] font-bold uppercase tracking-wide ${statusStyles[booking.status]}`}>
+                          {booking.status === "PENDING" ? "Awaiting confirmation" : booking.status}
+                        </span>
+                      </div>
+                      <p className="mt-1 flex items-center gap-1.5 text-xs text-zinc-500">
+                        <LuMapPin size={13} /> {booking.venue.address}, {booking.venue.city}
+                      </p>
+                      <div className="mt-3 flex flex-wrap gap-x-4 gap-y-2 text-[11px] text-zinc-400">
+                        <span className="inline-flex items-center gap-1.5">
+                          <LuCalendarDays size={13} className="text-[#B7F34A]" />
+                          {formatBookingDate(booking.bookingDate)}
+                        </span>
+                        <span className="inline-flex items-center gap-1.5">
+                          <LuClock3 size={13} className="text-[#B7F34A]" />
+                          {booking.startTime}–{formatEndTime(booking.startTime, booking.duration)}
+                        </span>
+                        <span>Court {booking.courtNumber} · {booking.duration} hr</span>
+                      </div>
+                      <span className="mt-3 inline-flex items-center gap-1 text-[10px] font-bold text-[#B7F34A]">
+                        View venue profile <LuArrowUpRight size={13} />
                       </span>
                     </div>
-                    <p className="mt-1 flex items-center gap-1.5 text-xs text-zinc-500">
-                      <LuMapPin size={13} /> {booking.venue.address}, {booking.venue.city}
-                    </p>
-                    <div className="mt-3 flex flex-wrap gap-x-4 gap-y-2 text-[11px] text-zinc-400">
-                      <span className="inline-flex items-center gap-1.5">
-                        <LuCalendarDays size={13} className="text-[#B7F34A]" />
-                        {formatBookingDate(booking.bookingDate)}
-                      </span>
-                      <span className="inline-flex items-center gap-1.5">
-                        <LuClock3 size={13} className="text-[#B7F34A]" />
-                        {booking.startTime}–{formatEndTime(booking.startTime, booking.duration)}
-                      </span>
-                      <span>Court {booking.courtNumber} · {booking.duration} hr</span>
-                    </div>
-                  </div>
+                  </Link>
 
                   <div className="flex items-center justify-between gap-4 border-t border-zinc-800 pt-3 md:block md:border-0 md:pt-0 md:text-right">
                     <div>
@@ -255,17 +296,35 @@ export default function PlayerBookingsPanel({
                       </p>
                       <p className="text-[9px] text-zinc-500">Pay at venue</p>
                     </div>
-                    {canCancel && (
-                      <button
-                        type="button"
-                        disabled={cancellingId === booking.id}
-                        onClick={() => handleCancel(booking.id)}
-                        className="mt-2 inline-flex items-center gap-1 text-[10px] font-semibold text-zinc-500 transition hover:text-red-400 disabled:opacity-50 md:justify-end"
-                      >
-                        <LuX size={13} />
-                        {cancellingId === booking.id ? "Cancelling..." : "Cancel booking"}
-                      </button>
-                    )}
+                    <div className="flex flex-col items-end gap-2">
+                      <VenueShareButton
+                        venueId={booking.venue.id}
+                        venueName={booking.venue.name}
+                        className="inline-flex items-center gap-1 text-[10px] font-semibold text-zinc-400 transition hover:text-[#B7F34A]"
+                      />
+                      {canCancel && (
+                        <button
+                          type="button"
+                          disabled={cancellingId === booking.id}
+                          onClick={() => handleCancel(booking.id)}
+                          className="inline-flex items-center gap-1 text-[10px] font-semibold text-zinc-500 transition hover:text-red-400 disabled:opacity-50 md:justify-end"
+                        >
+                          <LuX size={13} />
+                          {cancellingId === booking.id ? "Cancelling..." : "Cancel booking"}
+                        </button>
+                      )}
+                      {canDelete && (
+                        <button
+                          type="button"
+                          disabled={deletingId === booking.id}
+                          onClick={() => handleDelete(booking.id)}
+                          className="inline-flex items-center gap-1 text-[10px] font-semibold text-zinc-500 transition hover:text-red-400 disabled:opacity-50 md:justify-end"
+                        >
+                          <LuTrash2 size={13} />
+                          {deletingId === booking.id ? "Deleting..." : "Delete history"}
+                        </button>
+                      )}
+                    </div>
                   </div>
                 </article>
               );

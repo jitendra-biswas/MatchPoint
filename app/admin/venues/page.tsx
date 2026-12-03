@@ -6,6 +6,7 @@ import { UserButton } from "@clerk/nextjs";
 import { prisma } from "@/lib/prisma";
 import AdminSidebar from "../components/AdminSidebar";
 import { setVenueVerificationStatus } from "../verification/actions";
+import VenueRemoveButton from "./VenueRemoveButton";
 import { LuBuilding2, LuCheck, LuMapPin, LuPhone, LuSearch, LuUsers, LuX } from "react-icons/lu";
 
 export const instant = false;
@@ -329,6 +330,7 @@ export default async function AdminVenuesPage({
                           </span>
                         )}
                       </div>
+                      <VenueRemoveButton venueId={venue.id} venueName={venue.name} />
                     </div>
                   </article>
                 ))}

@@ -1,7 +1,6 @@
 import { currentUser } from "@clerk/nextjs/server";
 import { redirect } from "next/navigation";
 import Link from "next/link";
-import type { IconType } from "react-icons";
 import {
   LuArrowUpRight,
   LuCalendarCheck,
@@ -12,104 +11,140 @@ import {
   LuUsers,
 } from "react-icons/lu";
 import { SlTrophy } from "react-icons/sl";
+import { nepalNow, parseTime, formatTimeLabel } from "@/lib/booking-time";
+import { ensurePlayerAccount } from "@/lib/player-account";
+import { prisma } from "@/lib/prisma";
 import PlayerDashboardShell from "./PlayerDashboardShell";
 
-export type PlayerDashboardSection =
-  | "overview"
-  | "bookings"
-  | "teams"
-  | "match-pool"
-  | "payments";
-
-interface PlayerDashboardPageProps {
-  section: PlayerDashboardSection;
-}
-
-const sectionDetails: Record<
-  Exclude<PlayerDashboardSection, "overview">,
-  { title: string; description: string; message: string; icon: IconType }
-> = {
-  bookings: {
-    title: "My Bookings",
-    description: "View your upcoming reservations and booking history.",
-    message: "Your booking requests and history are loaded from your MatchPoint account.",
-    icon: LuCalendarDays,
-  },
-  teams: {
-    title: "My Teams",
-    description: "Manage your team memberships and match groups.",
-    message: "Team creation and memberships are not available yet.",
-    icon: LuUsers,
-  },
-  "match-pool": {
-    title: "Match Pool",
-    description: "Find open games and players looking to join a match.",
-    message: "Open match discovery is not available yet.",
-    icon: SlTrophy,
-  },
-  payments: {
-    title: "Payments & Splits",
-    description: "Review payments and shared match costs.",
-    message: "Payment history and split tracking are not connected yet.",
-    icon: LuCreditCard,
-  },
-};
+export const instant = false;
 
 const summaryCards = [
   {
-    label: "Upcoming Bookings",
+    label: "Upcoming Reservations",
     icon: LuCalendarCheck,
-    detail: "Your upcoming court reservations",
+    detail: "Confirmed and pending bookings",
   },
   {
-    label: "Matches Played",
-    icon: SlTrophy,
-    detail: "Your completed matches",
+    label: "All Reservations",
+    icon: LuCalendarDays,
+    detail: "Your booking history",
   },
   {
-    label: "Total Spending",
+    label: "Estimated Booking Costs",
     icon: LuCreditCard,
-    detail: "Payments for your games",
+    detail: "Booking amounts, not payments",
   },
   {
     label: "Active Teams",
     icon: LuUsers,
-    detail: "Teams you play with",
+    detail: "Teams you belong to",
   },
 ];
 
-export default async function PlayerDashboardPage({
-  section,
-}: PlayerDashboardPageProps) {
+function isUpcoming(booking: {
+  bookingDate: string;
+  startTime: string;
+}, now: ReturnType<typeof nepalNow>) {
+  const start = parseTime(booking.startTime);
+  return (
+    start !== null &&
+    (booking.bookingDate > now.date ||
+      (booking.bookingDate === now.date && start > now.minutes))
+  );
+}
+
+function formatBookingDate(value: string) {
+  return new Date(`${value}T12:00:00+05:45`).toLocaleDateString("en", {
+    weekday: "short",
+    month: "short",
+    day: "numeric",
+    timeZone: "Asia/Kathmandu",
+  });
+}
+
+function formatPrice(value: number) {
+  return `NPR ${value.toLocaleString("en-NP", { maximumFractionDigits: 2 })}`;
+}
+
+export default async function PlayerDashboardPage() {
   const user = await currentUser();
   if (!user) redirect("/sign-in");
 
+  const player = await ensurePlayerAccount(user);
+  const now = nepalNow();
+  const bookingWhere = { userId: player.id };
+  const [upcomingBookings, bookingCount, bookingCost, activeTeamCount, recentBookings, openMatches] =
+    await Promise.all([
+      prisma.booking.findMany({
+        where: {
+          ...bookingWhere,
+          status: { in: ["PENDING", "CONFIRMED"] },
+          bookingDate: { gte: now.date },
+        },
+        include: {
+          venue: { select: { id: true, name: true, city: true, address: true } },
+        },
+        orderBy: [{ bookingDate: "asc" }, { startTime: "asc" }],
+      }),
+      prisma.booking.count({ where: bookingWhere }),
+      prisma.booking.aggregate({
+        where: { ...bookingWhere, status: { in: ["PENDING", "CONFIRMED"] } },
+        _sum: { amount: true },
+      }),
+      prisma.teamMember.count({ where: { userId: player.id } }),
+      prisma.booking.findMany({
+        where: bookingWhere,
+        include: { venue: { select: { name: true, city: true } } },
+        orderBy: { createdAt: "desc" },
+        take: 5,
+      }),
+      prisma.openMatch.findMany({
+        where: {
+          booking: {
+            status: "CONFIRMED",
+            bookingDate: { gte: now.date },
+          },
+        },
+        include: {
+          booking: {
+            include: { venue: { select: { name: true, city: true } } },
+          },
+          participants: { select: { userId: true } },
+        },
+        orderBy: [{ booking: { bookingDate: "asc" } }, { createdAt: "asc" }],
+        take: 30,
+      }),
+    ]);
+
+  const futureBookings = upcomingBookings.filter((booking) =>
+    isUpcoming(booking, now),
+  );
+  const nextBooking = futureBookings[0];
+  const joinableMatches = openMatches
+    .filter(
+      (match) =>
+        match.organizerId !== player.id &&
+        !match.participants.some(({ userId }) => userId === player.id) &&
+        match.participants.length + 1 < match.maxPlayers &&
+        isUpcoming(match.booking, now),
+    )
+    .slice(0, 3);
   const playerName = user.fullName || user.firstName || "Player";
-  const pageTitle = section === "overview" ? "Player Overview" : sectionDetails[section].title;
-  const pageDescription = section === "overview"
-    ? "Ready for your next game?"
-    : sectionDetails[section].description;
+  const summaryValues = [
+    futureBookings.length.toLocaleString(),
+    bookingCount.toLocaleString(),
+    formatPrice(bookingCost._sum.amount ?? 0),
+    activeTeamCount.toLocaleString(),
+  ];
 
   return (
     <PlayerDashboardShell
       playerName={playerName}
       email={user.emailAddresses[0]?.emailAddress || ""}
-      pageTitle={pageTitle}
-      pageDescription={pageDescription}
-      showExploreVenues={section === "overview"}
+      pageTitle="Player Overview"
+      pageDescription="Your bookings, teams, and upcoming games at a glance."
+      showExploreVenues
     >
-      {section === "overview" ? (
-        <PlayerOverview playerName={playerName} />
-      ) : (
-        <PlayerSectionEmptyState section={section} />
-      )}
-    </PlayerDashboardShell>
-  );
-}
-
-function PlayerOverview({ playerName }: { playerName: string }) {
-  return (
-    <>
       <section className="relative overflow-hidden rounded-xl border border-zinc-800 bg-[#161F29] p-5 sm:p-7">
         <SlTrophy
           aria-hidden="true"
@@ -124,7 +159,7 @@ function PlayerOverview({ playerName }: { playerName: string }) {
           </h2>
           <p className="mt-2 max-w-xl text-xs leading-5 text-zinc-400 sm:text-sm">
             Find a court, bring your team together, and get back on the pitch.
-            Browse venues to plan your next match.
+            Browse venues or share a confirmed booking with players.
           </p>
           <Link
             href="/allvenues"
@@ -137,7 +172,7 @@ function PlayerOverview({ playerName }: { playerName: string }) {
       </section>
 
       <section aria-label="Player summary" className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-        {summaryCards.map((card) => {
+        {summaryCards.map((card, index) => {
           const Icon = card.icon;
           return (
             <article
@@ -149,13 +184,15 @@ function PlayerOverview({ playerName }: { playerName: string }) {
                   <p className="text-[10px] font-bold uppercase tracking-wide text-zinc-500">
                     {card.label}
                   </p>
-                  <p className="mt-2 text-2xl font-extrabold text-zinc-100">—</p>
+                  <p className="mt-2 text-2xl font-extrabold text-zinc-100">
+                    {summaryValues[index]}
+                  </p>
                 </div>
                 <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#B7F34A]/10 text-[#B7F34A]">
                   <Icon size={17} />
                 </span>
               </div>
-              <p className="mt-1 text-[10px] text-zinc-500">{card.detail} · Coming soon</p>
+              <p className="mt-1 text-[10px] text-zinc-500">{card.detail}</p>
             </article>
           );
         })}
@@ -167,58 +204,168 @@ function PlayerOverview({ playerName }: { playerName: string }) {
             <div className="flex items-center justify-between border-b border-zinc-800 pb-3">
               <div>
                 <p className="text-[10px] font-bold uppercase tracking-wide text-[#B7F34A]">
-                  Next confirmed slot
+                  Next reservation
                 </p>
                 <h2 className="mt-1 text-sm font-bold text-zinc-100">Upcoming Booking</h2>
               </div>
-              <span className="rounded-full bg-zinc-800 px-2.5 py-1 text-[9px] font-bold uppercase text-zinc-400">
-                No booking data
-              </span>
+              {nextBooking && (
+                <span className={`rounded-full border px-2.5 py-1 text-[9px] font-bold uppercase ${
+                  nextBooking.status === "CONFIRMED"
+                    ? "border-emerald-500/20 bg-emerald-500/10 text-emerald-300"
+                    : "border-amber-400/20 bg-amber-400/10 text-amber-300"
+                }`}>
+                  {nextBooking.status === "PENDING" ? "Awaiting confirmation" : "Confirmed"}
+                </span>
+              )}
             </div>
-            <div className="py-8 text-center">
-              <span className="mx-auto flex h-10 w-10 items-center justify-center rounded-xl bg-[#1D2935] text-zinc-400">
-                <LuMapPin size={19} />
-              </span>
-              <h3 className="mt-3 text-sm font-bold text-zinc-200">Your next match starts here</h3>
-              <p className="mx-auto mt-1 max-w-sm text-xs leading-5 text-zinc-500">
-                Player booking details will appear here when they are available.
-                For now, explore local venues and find a court.
-              </p>
-              <Link
-                href="/allvenues"
-                className="mt-4 inline-flex items-center gap-1 text-xs font-bold text-[#B7F34A] hover:text-[#c9ff65]"
-              >
-                Explore venues <LuArrowUpRight size={14} />
-              </Link>
-            </div>
+            {nextBooking ? (
+              <div className="flex flex-col justify-between gap-4 py-5 sm:flex-row sm:items-center">
+                <div>
+                  <h3 className="text-base font-bold text-zinc-100">
+                    {nextBooking.venue.name}
+                  </h3>
+                  <p className="mt-1 flex items-center gap-1.5 text-xs text-zinc-500">
+                    <LuMapPin size={13} className="text-[#B7F34A]" />
+                    {nextBooking.venue.address}, {nextBooking.venue.city}
+                  </p>
+                  <p className="mt-3 text-xs text-zinc-300">
+                    {formatBookingDate(nextBooking.bookingDate)} ·{" "}
+                    {formatTimeLabel(nextBooking.startTime)} · Court {nextBooking.courtNumber}
+                  </p>
+                </div>
+                <div className="flex gap-2">
+                  <Link
+                    href={`/allvenues/${encodeURIComponent(nextBooking.venue.id)}`}
+                    className="inline-flex items-center gap-1 rounded-lg border border-zinc-700 px-3 py-2 text-xs font-semibold text-zinc-200 hover:border-[#B7F34A]/50"
+                  >
+                    Venue <LuArrowUpRight size={13} />
+                  </Link>
+                  <Link
+                    href="/player/bookings"
+                    className="inline-flex items-center gap-1 rounded-lg bg-[#B7F34A] px-3 py-2 text-xs font-bold text-zinc-950 hover:bg-[#c9ff65]"
+                  >
+                    Bookings <LuArrowUpRight size={13} />
+                  </Link>
+                </div>
+              </div>
+            ) : (
+              <div className="py-8 text-center">
+                <span className="mx-auto flex h-10 w-10 items-center justify-center rounded-xl bg-[#1D2935] text-zinc-400">
+                  <LuMapPin size={19} />
+                </span>
+                <h3 className="mt-3 text-sm font-bold text-zinc-200">No upcoming reservation</h3>
+                <p className="mx-auto mt-1 max-w-sm text-xs leading-5 text-zinc-500">
+                  Explore nearby venues and book a court for your next game.
+                </p>
+                <Link
+                  href="/allvenues"
+                  className="mt-4 inline-flex items-center gap-1 text-xs font-bold text-[#B7F34A] hover:text-[#c9ff65]"
+                >
+                  Explore venues <LuArrowUpRight size={14} />
+                </Link>
+              </div>
+            )}
           </section>
 
-          <section className="rounded-xl border border-zinc-800 bg-[#141D26] p-4 sm:p-5">
-            <div className="flex items-center justify-between border-b border-zinc-800 pb-3">
-              <h2 className="text-sm font-bold text-zinc-100">Recent Activity</h2>
-              <span className="text-[10px] text-zinc-500">Latest updates</span>
+          <section className="overflow-hidden rounded-xl border border-zinc-800 bg-[#141D26]">
+            <div className="flex items-center justify-between border-b border-zinc-800 p-4 sm:p-5">
+              <div>
+                <h2 className="text-sm font-bold text-zinc-100">Recent Bookings</h2>
+                <p className="mt-1 text-[10px] text-zinc-500">Latest reservations on your account</p>
+              </div>
+              <Link
+                href="/player/bookings"
+                className="text-[10px] font-bold text-[#B7F34A] hover:text-white"
+              >
+                View all
+              </Link>
             </div>
-            <p className="py-8 text-center text-xs text-zinc-500">
-              Your recent bookings and match activity will appear here.
-            </p>
+            {recentBookings.length === 0 ? (
+              <p className="py-8 text-center text-xs text-zinc-500">
+                Your booking activity will appear here.
+              </p>
+            ) : (
+              <div className="divide-y divide-zinc-800">
+                {recentBookings.map((booking) => (
+                  <div
+                    key={booking.id}
+                    className="flex items-center justify-between gap-3 px-4 py-3 sm:px-5"
+                  >
+                    <div className="min-w-0">
+                      <p className="truncate text-xs font-semibold text-zinc-200">
+                        {booking.venue.name}
+                      </p>
+                      <p className="mt-1 text-[10px] text-zinc-500">
+                        {booking.venue.city} · {formatBookingDate(booking.bookingDate)} ·{" "}
+                        {formatTimeLabel(booking.startTime)}
+                      </p>
+                    </div>
+                    <span className={`shrink-0 rounded-full border px-2 py-1 text-[9px] font-bold uppercase ${
+                      booking.status === "CONFIRMED"
+                        ? "border-emerald-500/20 bg-emerald-500/10 text-emerald-300"
+                        : booking.status === "PENDING"
+                          ? "border-amber-400/20 bg-amber-400/10 text-amber-300"
+                          : "border-zinc-700 bg-zinc-800 text-zinc-400"
+                    }`}>
+                      {booking.status === "PENDING" ? "Pending" : booking.status}
+                    </span>
+                  </div>
+                ))}
+              </div>
+            )}
           </section>
         </div>
 
         <div className="space-y-5">
-          <section className="rounded-xl border border-zinc-800 bg-[#141D26] p-4 sm:p-5">
-            <div className="flex items-center justify-between border-b border-zinc-800 pb-3">
-              <h2 className="text-sm font-bold text-zinc-100">Matches to Join</h2>
-              <span className="text-[10px] font-semibold text-zinc-500">Coming soon</span>
+          <section className="overflow-hidden rounded-xl border border-zinc-800 bg-[#141D26]">
+            <div className="flex items-center justify-between border-b border-zinc-800 p-4">
+              <div>
+                <h2 className="text-sm font-bold text-zinc-100">Matches to Join</h2>
+                <p className="mt-1 text-[10px] text-zinc-500">Upcoming open games</p>
+              </div>
+              <Link
+                href="/player/match-pool"
+                aria-label="View all open matches"
+                className="text-[#B7F34A] hover:text-white"
+              >
+                <LuArrowUpRight size={17} />
+              </Link>
             </div>
-            <div className="py-8 text-center">
-              <span className="mx-auto flex h-10 w-10 items-center justify-center rounded-xl bg-[#1D2935] text-zinc-400">
-                <SlTrophy size={18} />
-              </span>
-              <p className="mt-3 text-xs font-semibold text-zinc-300">
-                Open matches will show up here.
-              </p>
-              <p className="mt-1 text-[10px] text-zinc-500">Match Pool is coming soon.</p>
-            </div>
+            {joinableMatches.length === 0 ? (
+              <div className="py-8 text-center">
+                <SlTrophy className="mx-auto text-zinc-500" size={20} />
+                <p className="mt-3 text-xs font-semibold text-zinc-300">
+                  No open matches available
+                </p>
+                <p className="mt-1 text-[10px] text-zinc-500">
+                  Share a confirmed booking to invite players.
+                </p>
+              </div>
+            ) : (
+              <div className="divide-y divide-zinc-800">
+                {joinableMatches.map((match) => (
+                  <div key={match.id} className="p-4">
+                    <p className="truncate text-xs font-bold text-zinc-200">
+                      {match.booking.venue.name}
+                    </p>
+                    <p className="mt-1 flex items-center gap-1.5 text-[10px] text-zinc-500">
+                      <LuCalendarDays size={12} className="text-[#B7F34A]" />
+                      {formatBookingDate(match.booking.bookingDate)} ·{" "}
+                      {formatTimeLabel(match.booking.startTime)}
+                    </p>
+                    <p className="mt-2 flex items-center gap-1 text-[10px] text-zinc-400">
+                      <LuUsers size={12} /> {match.participants.length + 1}/{match.maxPlayers} players
+                    </p>
+                  </div>
+                ))}
+                <Link
+                  href="/player/match-pool"
+                  className="block p-3 text-center text-[10px] font-bold text-[#B7F34A] hover:bg-white/[0.02]"
+                >
+                  Browse Match Pool
+                </Link>
+              </div>
+            )}
           </section>
 
           <section className="rounded-xl border border-zinc-800 bg-[#141D26] p-4 sm:p-5">
@@ -238,45 +385,12 @@ function PlayerOverview({ playerName }: { playerName: string }) {
                 Your MatchPoint account
               </p>
               <p className="mt-1 text-xs text-zinc-300">
-                Find venues and plan your next game from your player dashboard.
+                Manage your reservations, teams, and shared games from one place.
               </p>
             </div>
           </section>
         </div>
       </div>
-    </>
-  );
-}
-
-function PlayerSectionEmptyState({
-  section,
-}: {
-  section: Exclude<PlayerDashboardSection, "overview">;
-}) {
-  const details = sectionDetails[section];
-  const Icon = details.icon;
-
-  return (
-    <section className="mx-auto flex min-h-[420px] max-w-3xl flex-col items-center justify-center rounded-2xl border border-zinc-800 bg-[#141D26] px-6 py-12 text-center">
-      <span className="flex h-14 w-14 items-center justify-center rounded-2xl border border-[#B7F34A]/20 bg-[#B7F34A]/10 text-[#B7F34A]">
-        <Icon size={24} />
-      </span>
-      <p className="mt-5 text-[10px] font-bold uppercase tracking-[0.18em] text-[#B7F34A]">
-        Player dashboard
-      </p>
-      <h2 className="mt-2 text-2xl font-extrabold text-zinc-100">{details.title}</h2>
-      <p className="mt-2 max-w-lg text-sm leading-6 text-zinc-400">
-        {details.description}
-      </p>
-      <p className="mt-6 max-w-lg rounded-xl border border-zinc-800 bg-[#10171E] px-5 py-4 text-xs leading-5 text-zinc-500">
-        {details.message}
-      </p>
-      <Link
-        href="/player"
-        className="mt-6 inline-flex items-center gap-2 text-xs font-bold text-[#B7F34A] transition hover:text-white"
-      >
-        Back to Overview <LuArrowUpRight size={14} />
-      </Link>
-    </section>
+    </PlayerDashboardShell>
   );
 }

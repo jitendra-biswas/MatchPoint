@@ -1,6 +1,8 @@
 "use client";
 
 import React from "react";
+import Link from "next/link";
+import Image from "next/image";
 import { motion } from "motion/react";
 import { IoLocationOutline, IoTimeOutline } from "react-icons/io5";
 import { BsStarFill } from "react-icons/bs";
@@ -10,21 +12,22 @@ import type { FutsalArena } from "./FeaturedFootsalArena";
 export interface FootsalArenaCardProps {
   arena: FutsalArena;
   showBookingCard: (arena: FutsalArena) => void;
-  onShowDetails?: (arena: FutsalArena) => void;
 }
 
 const FootsalArenaCard = ({
   arena,
   showBookingCard,
-  onShowDetails,
 }: FootsalArenaCardProps) => {
   return (
     <div className="group flex flex-col justify-between border border-zinc-800 rounded-2xl overflow-hidden bg-[#161F29] hover:border-[#B7F34A]/60 transition-all duration-300 shadow-lg hover:shadow-2xl">
       {/* Card Thumbnail */}
       <div className="relative w-full h-52 overflow-hidden bg-zinc-900">
-        <img
+        <Image
           src={arena.image}
           alt={arena.name}
+          fill
+          unoptimized
+          sizes="(max-width: 768px) 100vw, 33vw"
           className="w-full h-full object-cover object-center group-hover:scale-105 transition-all duration-500"
         />
 
@@ -118,15 +121,12 @@ const FootsalArenaCard = ({
           </div>
 
           <div className="flex items-center gap-2">
-            {onShowDetails && (
-              <button
-                type="button"
-                onClick={() => onShowDetails(arena)}
-                className="px-3 py-2 border border-zinc-700 text-xs font-bold text-zinc-300 rounded-xl hover:border-zinc-500 hover:text-white transition cursor-pointer"
-              >
-                Details
-              </button>
-            )}
+            <Link
+              href={`/allvenues/${encodeURIComponent(arena.id)}`}
+              className="px-3 py-2 border border-zinc-700 text-xs font-bold text-zinc-300 rounded-xl hover:border-zinc-500 hover:text-white transition cursor-pointer"
+            >
+              View details
+            </Link>
 
             <motion.button
               type="button"

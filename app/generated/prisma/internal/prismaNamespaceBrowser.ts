@@ -53,7 +53,11 @@ export const AnyNull = runtime.AnyNull
 export const ModelName = {
   User: 'User',
   Venue: 'Venue',
-  Booking: 'Booking'
+  Booking: 'Booking',
+  Team: 'Team',
+  TeamMember: 'TeamMember',
+  OpenMatch: 'OpenMatch',
+  MatchParticipant: 'MatchParticipant'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -94,6 +98,7 @@ export const VenueScalarFieldEnum = {
   city: 'city',
   address: 'address',
   image: 'image',
+  description: 'description',
   contactEmail: 'contactEmail',
   panNumber: 'panNumber',
   availableCourts: 'availableCourts',
@@ -129,6 +134,46 @@ export const BookingScalarFieldEnum = {
 } as const
 
 export type BookingScalarFieldEnum = (typeof BookingScalarFieldEnum)[keyof typeof BookingScalarFieldEnum]
+
+
+export const TeamScalarFieldEnum = {
+  id: 'id',
+  name: 'name',
+  joinCode: 'joinCode',
+  creatorId: 'creatorId',
+  createdAt: 'createdAt'
+} as const
+
+export type TeamScalarFieldEnum = (typeof TeamScalarFieldEnum)[keyof typeof TeamScalarFieldEnum]
+
+
+export const TeamMemberScalarFieldEnum = {
+  teamId: 'teamId',
+  userId: 'userId',
+  joinedAt: 'joinedAt'
+} as const
+
+export type TeamMemberScalarFieldEnum = (typeof TeamMemberScalarFieldEnum)[keyof typeof TeamMemberScalarFieldEnum]
+
+
+export const OpenMatchScalarFieldEnum = {
+  id: 'id',
+  bookingId: 'bookingId',
+  organizerId: 'organizerId',
+  maxPlayers: 'maxPlayers',
+  createdAt: 'createdAt'
+} as const
+
+export type OpenMatchScalarFieldEnum = (typeof OpenMatchScalarFieldEnum)[keyof typeof OpenMatchScalarFieldEnum]
+
+
+export const MatchParticipantScalarFieldEnum = {
+  matchId: 'matchId',
+  userId: 'userId',
+  joinedAt: 'joinedAt'
+} as const
+
+export type MatchParticipantScalarFieldEnum = (typeof MatchParticipantScalarFieldEnum)[keyof typeof MatchParticipantScalarFieldEnum]
 
 
 export const SortOrder = {

@@ -17,7 +17,7 @@ export default async function PlayerBookingsPage() {
     where: { user: { clerkId: user.id } },
     include: {
       venue: {
-        select: { name: true, city: true, address: true, image: true },
+        select: { id: true, name: true, city: true, address: true, image: true },
       },
     },
     orderBy: [{ bookingDate: "desc" }, { startTime: "desc" }],

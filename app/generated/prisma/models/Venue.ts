@@ -47,6 +47,7 @@ export type VenueMinAggregateOutputType = {
   city: string | null
   address: string | null
   image: string | null
+  description: string | null
   contactEmail: string | null
   panNumber: string | null
   availableCourts: number | null
@@ -70,6 +71,7 @@ export type VenueMaxAggregateOutputType = {
   city: string | null
   address: string | null
   image: string | null
+  description: string | null
   contactEmail: string | null
   panNumber: string | null
   availableCourts: number | null
@@ -93,6 +95,7 @@ export type VenueCountAggregateOutputType = {
   city: number
   address: number
   image: number
+  description: number
   contactEmail: number
   panNumber: number
   availableCourts: number
@@ -133,6 +136,7 @@ export type VenueMinAggregateInputType = {
   city?: true
   address?: true
   image?: true
+  description?: true
   contactEmail?: true
   panNumber?: true
   availableCourts?: true
@@ -156,6 +160,7 @@ export type VenueMaxAggregateInputType = {
   city?: true
   address?: true
   image?: true
+  description?: true
   contactEmail?: true
   panNumber?: true
   availableCourts?: true
@@ -179,6 +184,7 @@ export type VenueCountAggregateInputType = {
   city?: true
   address?: true
   image?: true
+  description?: true
   contactEmail?: true
   panNumber?: true
   availableCourts?: true
@@ -290,6 +296,7 @@ export type VenueGroupByOutputType = {
   city: string
   address: string
   image: string | null
+  description: string | null
   contactEmail: string | null
   panNumber: string | null
   availableCourts: number
@@ -337,6 +344,7 @@ export type VenueWhereInput = {
   city?: Prisma.StringFilter<"Venue"> | string
   address?: Prisma.StringFilter<"Venue"> | string
   image?: Prisma.StringNullableFilter<"Venue"> | string | null
+  description?: Prisma.StringNullableFilter<"Venue"> | string | null
   contactEmail?: Prisma.StringNullableFilter<"Venue"> | string | null
   panNumber?: Prisma.StringNullableFilter<"Venue"> | string | null
   availableCourts?: Prisma.IntFilter<"Venue"> | number
@@ -363,6 +371,7 @@ export type VenueOrderByWithRelationInput = {
   city?: Prisma.SortOrder
   address?: Prisma.SortOrder
   image?: Prisma.SortOrderInput | Prisma.SortOrder
+  description?: Prisma.SortOrderInput | Prisma.SortOrder
   contactEmail?: Prisma.SortOrderInput | Prisma.SortOrder
   panNumber?: Prisma.SortOrderInput | Prisma.SortOrder
   availableCourts?: Prisma.SortOrder
@@ -392,6 +401,7 @@ export type VenueWhereUniqueInput = Prisma.AtLeast<{
   city?: Prisma.StringFilter<"Venue"> | string
   address?: Prisma.StringFilter<"Venue"> | string
   image?: Prisma.StringNullableFilter<"Venue"> | string | null
+  description?: Prisma.StringNullableFilter<"Venue"> | string | null
   contactEmail?: Prisma.StringNullableFilter<"Venue"> | string | null
   panNumber?: Prisma.StringNullableFilter<"Venue"> | string | null
   availableCourts?: Prisma.IntFilter<"Venue"> | number
@@ -418,6 +428,7 @@ export type VenueOrderByWithAggregationInput = {
   city?: Prisma.SortOrder
   address?: Prisma.SortOrder
   image?: Prisma.SortOrderInput | Prisma.SortOrder
+  description?: Prisma.SortOrderInput | Prisma.SortOrder
   contactEmail?: Prisma.SortOrderInput | Prisma.SortOrder
   panNumber?: Prisma.SortOrderInput | Prisma.SortOrder
   availableCourts?: Prisma.SortOrder
@@ -450,6 +461,7 @@ export type VenueScalarWhereWithAggregatesInput = {
   city?: Prisma.StringWithAggregatesFilter<"Venue"> | string
   address?: Prisma.StringWithAggregatesFilter<"Venue"> | string
   image?: Prisma.StringNullableWithAggregatesFilter<"Venue"> | string | null
+  description?: Prisma.StringNullableWithAggregatesFilter<"Venue"> | string | null
   contactEmail?: Prisma.StringNullableWithAggregatesFilter<"Venue"> | string | null
   panNumber?: Prisma.StringNullableWithAggregatesFilter<"Venue"> | string | null
   availableCourts?: Prisma.IntWithAggregatesFilter<"Venue"> | number
@@ -474,6 +486,7 @@ export type VenueCreateInput = {
   city: string
   address: string
   image?: string | null
+  description?: string | null
   contactEmail?: string | null
   panNumber?: string | null
   availableCourts: number
@@ -499,6 +512,7 @@ export type VenueUncheckedCreateInput = {
   city: string
   address: string
   image?: string | null
+  description?: string | null
   contactEmail?: string | null
   panNumber?: string | null
   availableCourts: number
@@ -524,6 +538,7 @@ export type VenueUpdateInput = {
   city?: Prisma.StringFieldUpdateOperationsInput | string
   address?: Prisma.StringFieldUpdateOperationsInput | string
   image?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   contactEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   panNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   availableCourts?: Prisma.IntFieldUpdateOperationsInput | number
@@ -549,6 +564,7 @@ export type VenueUncheckedUpdateInput = {
   city?: Prisma.StringFieldUpdateOperationsInput | string
   address?: Prisma.StringFieldUpdateOperationsInput | string
   image?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   contactEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   panNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   availableCourts?: Prisma.IntFieldUpdateOperationsInput | number
@@ -574,6 +590,7 @@ export type VenueCreateManyInput = {
   city: string
   address: string
   image?: string | null
+  description?: string | null
   contactEmail?: string | null
   panNumber?: string | null
   availableCourts: number
@@ -598,6 +615,7 @@ export type VenueUpdateManyMutationInput = {
   city?: Prisma.StringFieldUpdateOperationsInput | string
   address?: Prisma.StringFieldUpdateOperationsInput | string
   image?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   contactEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   panNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   availableCourts?: Prisma.IntFieldUpdateOperationsInput | number
@@ -621,6 +639,7 @@ export type VenueUncheckedUpdateManyInput = {
   city?: Prisma.StringFieldUpdateOperationsInput | string
   address?: Prisma.StringFieldUpdateOperationsInput | string
   image?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   contactEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   panNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   availableCourts?: Prisma.IntFieldUpdateOperationsInput | number
@@ -663,6 +682,7 @@ export type VenueCountOrderByAggregateInput = {
   city?: Prisma.SortOrder
   address?: Prisma.SortOrder
   image?: Prisma.SortOrder
+  description?: Prisma.SortOrder
   contactEmail?: Prisma.SortOrder
   panNumber?: Prisma.SortOrder
   availableCourts?: Prisma.SortOrder
@@ -694,6 +714,7 @@ export type VenueMaxOrderByAggregateInput = {
   city?: Prisma.SortOrder
   address?: Prisma.SortOrder
   image?: Prisma.SortOrder
+  description?: Prisma.SortOrder
   contactEmail?: Prisma.SortOrder
   panNumber?: Prisma.SortOrder
   availableCourts?: Prisma.SortOrder
@@ -717,6 +738,7 @@ export type VenueMinOrderByAggregateInput = {
   city?: Prisma.SortOrder
   address?: Prisma.SortOrder
   image?: Prisma.SortOrder
+  description?: Prisma.SortOrder
   contactEmail?: Prisma.SortOrder
   panNumber?: Prisma.SortOrder
   availableCourts?: Prisma.SortOrder
@@ -841,6 +863,7 @@ export type VenueCreateWithoutOwnerInput = {
   city: string
   address: string
   image?: string | null
+  description?: string | null
   contactEmail?: string | null
   panNumber?: string | null
   availableCourts: number
@@ -865,6 +888,7 @@ export type VenueUncheckedCreateWithoutOwnerInput = {
   city: string
   address: string
   image?: string | null
+  description?: string | null
   contactEmail?: string | null
   panNumber?: string | null
   availableCourts: number
@@ -918,6 +942,7 @@ export type VenueScalarWhereInput = {
   city?: Prisma.StringFilter<"Venue"> | string
   address?: Prisma.StringFilter<"Venue"> | string
   image?: Prisma.StringNullableFilter<"Venue"> | string | null
+  description?: Prisma.StringNullableFilter<"Venue"> | string | null
   contactEmail?: Prisma.StringNullableFilter<"Venue"> | string | null
   panNumber?: Prisma.StringNullableFilter<"Venue"> | string | null
   availableCourts?: Prisma.IntFilter<"Venue"> | number
@@ -942,6 +967,7 @@ export type VenueCreateWithoutBookingsInput = {
   city: string
   address: string
   image?: string | null
+  description?: string | null
   contactEmail?: string | null
   panNumber?: string | null
   availableCourts: number
@@ -966,6 +992,7 @@ export type VenueUncheckedCreateWithoutBookingsInput = {
   city: string
   address: string
   image?: string | null
+  description?: string | null
   contactEmail?: string | null
   panNumber?: string | null
   availableCourts: number
@@ -1006,6 +1033,7 @@ export type VenueUpdateWithoutBookingsInput = {
   city?: Prisma.StringFieldUpdateOperationsInput | string
   address?: Prisma.StringFieldUpdateOperationsInput | string
   image?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   contactEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   panNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   availableCourts?: Prisma.IntFieldUpdateOperationsInput | number
@@ -1030,6 +1058,7 @@ export type VenueUncheckedUpdateWithoutBookingsInput = {
   city?: Prisma.StringFieldUpdateOperationsInput | string
   address?: Prisma.StringFieldUpdateOperationsInput | string
   image?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   contactEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   panNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   availableCourts?: Prisma.IntFieldUpdateOperationsInput | number
@@ -1054,6 +1083,7 @@ export type VenueCreateManyOwnerInput = {
   city: string
   address: string
   image?: string | null
+  description?: string | null
   contactEmail?: string | null
   panNumber?: string | null
   availableCourts: number
@@ -1077,6 +1107,7 @@ export type VenueUpdateWithoutOwnerInput = {
   city?: Prisma.StringFieldUpdateOperationsInput | string
   address?: Prisma.StringFieldUpdateOperationsInput | string
   image?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   contactEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   panNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   availableCourts?: Prisma.IntFieldUpdateOperationsInput | number
@@ -1101,6 +1132,7 @@ export type VenueUncheckedUpdateWithoutOwnerInput = {
   city?: Prisma.StringFieldUpdateOperationsInput | string
   address?: Prisma.StringFieldUpdateOperationsInput | string
   image?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   contactEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   panNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   availableCourts?: Prisma.IntFieldUpdateOperationsInput | number
@@ -1125,6 +1157,7 @@ export type VenueUncheckedUpdateManyWithoutOwnerInput = {
   city?: Prisma.StringFieldUpdateOperationsInput | string
   address?: Prisma.StringFieldUpdateOperationsInput | string
   image?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   contactEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   panNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   availableCourts?: Prisma.IntFieldUpdateOperationsInput | number
@@ -1179,6 +1212,7 @@ export type VenueSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
   city?: boolean
   address?: boolean
   image?: boolean
+  description?: boolean
   contactEmail?: boolean
   panNumber?: boolean
   availableCourts?: boolean
@@ -1206,6 +1240,7 @@ export type VenueSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensi
   city?: boolean
   address?: boolean
   image?: boolean
+  description?: boolean
   contactEmail?: boolean
   panNumber?: boolean
   availableCourts?: boolean
@@ -1231,6 +1266,7 @@ export type VenueSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensi
   city?: boolean
   address?: boolean
   image?: boolean
+  description?: boolean
   contactEmail?: boolean
   panNumber?: boolean
   availableCourts?: boolean
@@ -1256,6 +1292,7 @@ export type VenueSelectScalar = {
   city?: boolean
   address?: boolean
   image?: boolean
+  description?: boolean
   contactEmail?: boolean
   panNumber?: boolean
   availableCourts?: boolean
@@ -1273,7 +1310,7 @@ export type VenueSelectScalar = {
   updatedAt?: boolean
 }
 
-export type VenueOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "name" | "location" | "city" | "address" | "image" | "contactEmail" | "panNumber" | "availableCourts" | "courtType" | "facilities" | "startingPrice" | "rating" | "reviewsCount" | "timing" | "contactPhone" | "ownerId" | "verificationStatus" | "reviewedAt" | "createdAt" | "updatedAt", ExtArgs["result"]["venue"]>
+export type VenueOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "name" | "location" | "city" | "address" | "image" | "description" | "contactEmail" | "panNumber" | "availableCourts" | "courtType" | "facilities" | "startingPrice" | "rating" | "reviewsCount" | "timing" | "contactPhone" | "ownerId" | "verificationStatus" | "reviewedAt" | "createdAt" | "updatedAt", ExtArgs["result"]["venue"]>
 export type VenueInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   owner?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   bookings?: boolean | Prisma.Venue$bookingsArgs<ExtArgs>
@@ -1299,6 +1336,7 @@ export type $VenuePayload<ExtArgs extends runtime.Types.Extensions.InternalArgs 
     city: string
     address: string
     image: string | null
+    description: string | null
     contactEmail: string | null
     panNumber: string | null
     availableCourts: number
@@ -1745,6 +1783,7 @@ export interface VenueFieldRefs {
   readonly city: Prisma.FieldRef<"Venue", 'String'>
   readonly address: Prisma.FieldRef<"Venue", 'String'>
   readonly image: Prisma.FieldRef<"Venue", 'String'>
+  readonly description: Prisma.FieldRef<"Venue", 'String'>
   readonly contactEmail: Prisma.FieldRef<"Venue", 'String'>
   readonly panNumber: Prisma.FieldRef<"Venue", 'String'>
   readonly availableCourts: Prisma.FieldRef<"Venue", 'Int'>

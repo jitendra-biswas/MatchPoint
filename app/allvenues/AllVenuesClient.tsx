@@ -5,7 +5,6 @@ import Navbar from "@/app/Components/Navbar";
 import Footer from "@/app/Components/Footer";
 import ArenaBookingModal from "@/app/Components/ArenaBookingModal";
 import FootsalArenaCard from "@/app/Components/FootsalArenaCard";
-import VenueDetailsModal from "@/app/Components/VenueDetailsModal";
 import { useUser, useClerk } from "@clerk/nextjs";
 import { FiSearch, FiSliders, FiX } from "react-icons/fi";
 import { LuSparkles } from "react-icons/lu";
@@ -26,7 +25,6 @@ export default function AllVenuesClient({ venues }: { venues: VenueItem[] }) {
   const [selectedSort, setSelectedSort] = useState("recommended");
   const [selectedFacility, setSelectedFacility] = useState("all");
   const [selectedArenaForBooking, setSelectedArenaForBooking] = useState<FutsalArena | null>(null);
-  const [detailsModalVenue, setDetailsModalVenue] = useState<FutsalArena | null>(null);
 
   const { isLoaded, isSignedIn } = useUser();
   const { redirectToSignIn } = useClerk();
@@ -287,22 +285,12 @@ export default function AllVenuesClient({ venues }: { venues: VenueItem[] }) {
                   key={arena.id}
                   arena={arena}
                   showBookingCard={() => handleBooking(arena)}
-                  onShowDetails={() => setDetailsModalVenue(arena)}
                 />
               ))}
             </div>
           )}
         </div>
       </main>
-
-      {/* Details Modal */}
-      {detailsModalVenue && (
-        <VenueDetailsModal
-          venue={detailsModalVenue}
-          onClose={() => setDetailsModalVenue(null)}
-          onBookNow={handleBooking}
-        />
-      )}
 
       {/* Booking Modal */}
       {selectedArenaForBooking && (

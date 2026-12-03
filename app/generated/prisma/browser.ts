@@ -32,3 +32,23 @@ export type Venue = Prisma.VenueModel
  * 
  */
 export type Booking = Prisma.BookingModel
+/**
+ * Model Team
+ * 
+ */
+export type Team = Prisma.TeamModel
+/**
+ * Model TeamMember
+ * 
+ */
+export type TeamMember = Prisma.TeamMemberModel
+/**
+ * Model OpenMatch
+ * 
+ */
+export type OpenMatch = Prisma.OpenMatchModel
+/**
+ * Model MatchParticipant
+ * 
+ */
+export type MatchParticipant = Prisma.MatchParticipantModel

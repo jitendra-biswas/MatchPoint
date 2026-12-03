@@ -46,10 +46,13 @@ export interface BookingRecord {
   venueName: string;
   courtName: string;
   date: string;
+  bookingDate?: string;
+  startTime?: string;
   timeSlot: string;
   duration: number;
   amount: number;
   paymentMethod: "eSewa" | "Khalti" | "Cash on Arrival" | "Not paid";
   status: "CONFIRMED" | "PENDING" | "CANCELLED";
   createdAt: string;
+  persisted: boolean;
 }

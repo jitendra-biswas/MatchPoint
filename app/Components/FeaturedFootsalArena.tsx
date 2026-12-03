@@ -2,7 +2,6 @@
 
 import FootsalArenaCard from "./FootsalArenaCard";
 import ArenaBookingModal from "./ArenaBookingModal";
-import VenueDetailsModal from "./VenueDetailsModal";
 import Link from "next/link";
 import { useState } from "react";
 import { LiaAngleRightSolid } from "react-icons/lia";
@@ -13,7 +12,6 @@ export type { FutsalArena } from "@/lib/venue-types";
 
 const FeaturedFootsalArena = ({ arenas }: { arenas: FutsalArena[] }) => {
   const [selectedArena, setSelectedArena] = useState<FutsalArena | null>(null);
-  const [detailsModalVenue, setDetailsModalVenue] = useState<FutsalArena | null>(null);
   const { isLoaded, isSignedIn } = useUser();
   const { redirectToSignIn } = useClerk();
 
@@ -62,7 +60,6 @@ const FeaturedFootsalArena = ({ arenas }: { arenas: FutsalArena[] }) => {
               key={arena.id}
               arena={arena}
               showBookingCard={() => handleBooking(arena)}
-              onShowDetails={() => setDetailsModalVenue(arena)}
             />
           ))}
         </div>
@@ -70,14 +67,6 @@ const FeaturedFootsalArena = ({ arenas }: { arenas: FutsalArena[] }) => {
         <p className="mt-10 rounded-2xl border border-dashed border-zinc-800 p-8 text-center text-sm text-zinc-500">
           No verified venues are available yet. Check back soon.
         </p>
-      )}
-
-      {detailsModalVenue && (
-        <VenueDetailsModal
-          venue={detailsModalVenue}
-          onClose={() => setDetailsModalVenue(null)}
-          onBookNow={handleBooking}
-        />
       )}
 
       {selectedArena && (

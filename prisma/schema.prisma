@@ -7,7 +7,6 @@ datasource db {
   provider = "postgresql"
 }
 
-
 enum UserRole {
   PLAYER
   FUTSAL_OWNER
@@ -36,8 +35,12 @@ model User {
 
   role        UserRole @default(PLAYER)
 
-  venues      Venue[]
-  bookings    Booking[]
+  venues              Venue[]
+  bookings            Booking[]
+  createdTeams        Team[]              @relation("TeamCreator")
+  teamMemberships     TeamMember[]
+  organizedMatches    OpenMatch[]         @relation("MatchOrganizer")
+  matchParticipations MatchParticipant[]
 
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
@@ -52,6 +55,7 @@ model Venue {
   city            String
   address         String
   image           String?
+  description     String?
   contactEmail    String?
   panNumber       String?
 
@@ -97,10 +101,61 @@ model Booking {
 
   user        User          @relation(fields: [userId], references: [id], onDelete: Cascade)
   venue       Venue         @relation(fields: [venueId], references: [id], onDelete: Restrict)
+  openMatch   OpenMatch?
 
   createdAt   DateTime      @default(now())
   updatedAt   DateTime      @updatedAt
 
   @@index([userId, bookingDate])
   @@index([venueId, bookingDate, courtNumber])
+}
+
+model Team {
+  id        String       @id @default(cuid())
+  name      String
+  joinCode  String       @unique
+  creatorId String
+  creator   User         @relation("TeamCreator", fields: [creatorId], references: [id], onDelete: Cascade)
+  members   TeamMember[]
+  createdAt DateTime     @default(now())
+
+  @@index([creatorId])
+}
+
+model TeamMember {
+  teamId   String
+  userId   String
+  joinedAt DateTime @default(now())
+
+  team Team @relation(fields: [teamId], references: [id], onDelete: Cascade)
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([teamId, userId])
+  @@index([userId])
+}
+
+model OpenMatch {
+  id          String   @id @default(cuid())
+  bookingId   String   @unique
+  organizerId String
+  maxPlayers  Int
+  createdAt   DateTime @default(now())
+
+  booking      Booking            @relation(fields: [bookingId], references: [id], onDelete: Cascade)
+  organizer    User               @relation("MatchOrganizer", fields: [organizerId], references: [id], onDelete: Cascade)
+  participants MatchParticipant[]
+
+  @@index([organizerId])
+}
+
+model MatchParticipant {
+  matchId  String
+  userId   String
+  joinedAt DateTime @default(now())
+
+  match OpenMatch @relation(fields: [matchId], references: [id], onDelete: Cascade)
+  user  User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([matchId, userId])
+  @@index([userId])
 }

@@ -4,6 +4,7 @@ export interface FutsalArena {
   location: string;
   address: string;
   image: string;
+  description?: string | null;
   availableCourts: number;
   facilities: string[];
   startingPrice: number;
@@ -13,6 +14,7 @@ export interface FutsalArena {
   courtType?: string;
   timing?: string;
   contactPhone?: string;
+  contactEmail?: string | null;
 }
 
 export interface PublicVenue extends FutsalArena {

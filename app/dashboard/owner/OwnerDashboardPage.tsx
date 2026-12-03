@@ -73,12 +73,15 @@ export default async function OwnerDashboardPage({
       venueName: booking.venue.name,
       courtName: `Court ${booking.courtNumber} (${booking.venue.courtType})`,
       date: formattedDate,
+      bookingDate: booking.bookingDate,
+      startTime: booking.startTime,
       timeSlot: `${formatTime(startMinutes)} - ${formatTime(endMinutes)}`,
       duration: booking.duration,
       amount: booking.amount,
       paymentMethod: "Not paid",
       status: booking.status,
       createdAt: booking.createdAt.toISOString(),
+      persisted: true,
     };
   });
 

@@ -12,7 +12,11 @@ import OwnerOverview from "./components/OwnerOverview";
 import BookingDesk from "./components/BookingDesk";
 import ArenaSettings from "./components/ArenaSettings";
 import OwnerRevenueAnalytics from "./components/OwnerRevenueCharts";
-import { createVenueRegistration, updateOwnerBookingStatus } from "./actions";
+import {
+  createVenueRegistration,
+  deleteOwnerBooking,
+  updateOwnerBookingStatus,
+} from "./actions";
 import { OWNER_TAB_ROUTES } from "./ownerDashboardTypes";
 import type {
   ActiveTab,
@@ -74,6 +78,7 @@ export default function OwnerDashboardClient({
   const [venues, setVenues] = useState<VenueRecord[]>(INITIAL_VENUES);
   const [bookings, setBookings] = useState<BookingRecord[]>(initialBookings);
   const [bookingActionError, setBookingActionError] = useState("");
+  const [deletingBookingId, setDeletingBookingId] = useState<string | null>(null);
   const [bookingFilterStatus, setBookingFilterStatus] = useState("ALL");
   const [bookingSearch, setBookingSearch] = useState("");
   const [walkinModalOpen, setWalkinModalOpen] = useState(false);
@@ -90,6 +95,7 @@ export default function OwnerDashboardClient({
     name: "",
     city: "Kathmandu",
     address: "",
+    description: "",
     contactPhone: "",
     contactEmail: "",
     courtsCount: 1,
@@ -122,6 +128,29 @@ export default function OwnerDashboardClient({
     }
   };
 
+  const deleteBooking = async (id: string) => {
+    const booking = bookings.find((item) => item.id === id);
+    if (!booking?.persisted) {
+      setBookingActionError("Only saved booking history can be deleted.");
+      return;
+    }
+    if (!window.confirm("Permanently delete this booking from your history? This cannot be undone.")) {
+      return;
+    }
+
+    setBookingActionError("");
+    setDeletingBookingId(id);
+    try {
+      await deleteOwnerBooking(id);
+      setBookings((current) => current.filter((item) => item.id !== id));
+      router.refresh();
+    } catch (error) {
+      setBookingActionError(error instanceof Error ? error.message : "Could not delete this booking.");
+    } finally {
+      setDeletingBookingId(null);
+    }
+  };
+
   const handleCreateWalkin = (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (!walkinForm.customerName.trim() || !walkinForm.customerPhone.trim()) return;
@@ -133,6 +162,7 @@ export default function OwnerDashboardClient({
       venueName: venues[0]?.name || "Field Futsal Sanepa",
       courtName: walkinForm.courtName,
       date: "Today",
+      persisted: false,
       timeSlot: walkinForm.timeSlot,
       duration: 1,
       amount: Number(walkinForm.amount) || 1600,
@@ -182,6 +212,7 @@ export default function OwnerDashboardClient({
       name: "",
       city: "Kathmandu",
       address: "",
+      description: "",
       contactPhone: "",
       contactEmail: "",
       courtsCount: 1,
@@ -284,6 +315,8 @@ export default function OwnerDashboardClient({
               onFilterChange={setBookingFilterStatus}
               onSearchChange={setBookingSearch}
               onStatusChange={updateBookingStatus}
+              onDelete={deleteBooking}
+              deletingId={deletingBookingId}
               onWalkin={() => setWalkinModalOpen(true)}
             />
           )}
@@ -371,6 +404,7 @@ export default function OwnerDashboardClient({
                   <label className="text-[11px] font-semibold text-zinc-300">Venue Name *<input required value={newFutsalForm.name} onChange={(event) => setNewFutsalForm({ ...newFutsalForm, name: event.target.value })} className="mt-1 w-full rounded-xl border border-zinc-700 bg-[#161F29] px-3 py-2 text-xs text-zinc-200" /></label>
                   <label className="text-[11px] font-semibold text-zinc-300">City *<select value={newFutsalForm.city} onChange={(event) => setNewFutsalForm({ ...newFutsalForm, city: event.target.value })} className="mt-1 w-full rounded-xl border border-zinc-700 bg-[#161F29] px-3 py-2 text-xs text-zinc-200"><option>Kathmandu</option><option>Lalitpur</option><option>Bhaktapur</option><option>Pokhara</option></select></label>
                   <label className="text-[11px] font-semibold text-zinc-300 sm:col-span-2">Street Address *<input required value={newFutsalForm.address} onChange={(event) => setNewFutsalForm({ ...newFutsalForm, address: event.target.value })} className="mt-1 w-full rounded-xl border border-zinc-700 bg-[#161F29] px-3 py-2 text-xs text-zinc-200" /></label>
+                  <label className="text-[11px] font-semibold text-zinc-300 sm:col-span-2">Description<textarea value={newFutsalForm.description} onChange={(event) => setNewFutsalForm({ ...newFutsalForm, description: event.target.value })} rows={3} maxLength={1000} placeholder="Tell players about your venue, courts, and atmosphere" className="mt-1 w-full resize-y rounded-xl border border-zinc-700 bg-[#161F29] px-3 py-2 text-xs text-zinc-200" /></label>
                 </div>
                 <div className="grid grid-cols-1 gap-3 border-t border-zinc-800 pt-3 sm:grid-cols-3">
                   <label className="text-[11px] font-semibold text-zinc-300">Contact Phone *<input required value={newFutsalForm.contactPhone} onChange={(event) => setNewFutsalForm({ ...newFutsalForm, contactPhone: event.target.value })} className="mt-1 w-full rounded-xl border border-zinc-700 bg-[#161F29] px-3 py-2 text-xs text-zinc-200" /></label>
