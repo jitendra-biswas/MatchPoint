@@ -141,9 +141,6 @@ export default async function PlayerDashboardPage() {
     <PlayerDashboardShell
       playerName={playerName}
       email={user.emailAddresses[0]?.emailAddress || ""}
-      pageTitle="Player Overview"
-      pageDescription="Your bookings, teams, and upcoming games at a glance."
-      showExploreVenues
     >
       <section className="relative overflow-hidden rounded-xl border border-zinc-800 bg-[#161F29] p-5 sm:p-7">
         <SlTrophy
@@ -214,7 +211,7 @@ export default async function PlayerDashboardPage() {
                     ? "border-emerald-500/20 bg-emerald-500/10 text-emerald-300"
                     : "border-amber-400/20 bg-amber-400/10 text-amber-300"
                 }`}>
-                  {nextBooking.status === "PENDING" ? "Awaiting confirmation" : "Confirmed"}
+                  {nextBooking.status === "PENDING" ? "Awaiting payment" : "Confirmed"}
                 </span>
               )}
             </div>

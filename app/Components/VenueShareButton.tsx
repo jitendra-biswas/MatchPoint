@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { toast } from "react-toastify";
 import { LuShare2 } from "react-icons/lu";
 
 interface VenueShareButtonProps {
@@ -14,13 +14,8 @@ export default function VenueShareButton({
   venueName,
   className,
 }: VenueShareButtonProps) {
-  const [message, setMessage] = useState("");
-  const [hasError, setHasError] = useState(false);
-
   const shareVenue = async () => {
     const url = new URL(`/allvenues/${encodeURIComponent(venueId)}`, window.location.origin).toString();
-    setMessage("");
-    setHasError(false);
 
     try {
       if (navigator.share) {
@@ -29,21 +24,20 @@ export default function VenueShareButton({
           text: `Check out ${venueName} on MatchPoint`,
           url,
         });
-        setMessage("Venue profile shared.");
+        toast.success("Venue profile shared.");
         return;
       }
 
       if (navigator.clipboard) {
         await navigator.clipboard.writeText(url);
-        setMessage("Venue profile link copied.");
+        toast.success("Venue profile link copied.");
         return;
       }
 
       throw new Error("Sharing is unavailable in this browser.");
     } catch (error) {
       if (error instanceof Error && error.name === "AbortError") return;
-      setHasError(true);
-      setMessage(
+      toast.error(
         error instanceof Error
           ? error.message
           : "Could not share the venue profile.",
@@ -64,14 +58,6 @@ export default function VenueShareButton({
         <LuShare2 size={14} />
         Share
       </button>
-      {message && (
-        <span
-          role={hasError ? "alert" : "status"}
-          className={`max-w-48 text-right text-[10px] ${hasError ? "text-red-400" : "text-zinc-400"}`}
-        >
-          {message}
-        </span>
-      )}
     </span>
   );
 }

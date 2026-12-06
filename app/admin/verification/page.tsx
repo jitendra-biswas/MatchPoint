@@ -1,9 +1,9 @@
 import { currentUser } from "@clerk/nextjs/server";
 import { redirect } from "next/navigation";
-import { UserButton } from "@clerk/nextjs";
 import { LuBuilding2, LuCalendarDays, LuMapPin, LuPhone } from "react-icons/lu";
 import { prisma } from "@/lib/prisma";
 import AdminSidebar from "../components/AdminSidebar";
+import VerificationToast from "./VerificationToast";
 import { setVenueVerificationStatus } from "./actions";
 
 export const instant = false;
@@ -39,22 +39,10 @@ export default async function AdminVerificationPage({
   return (
     <div className="min-h-screen bg-[#0C1114] text-white">
       <AdminSidebar />
+      <VerificationToast error={error} />
 
       <div className="min-h-screen lg:pl-[260px]">
-        <header className="sticky top-0 z-40 flex h-20 items-center justify-between border-b border-zinc-800 bg-[#0C1114]/90 px-6 pl-16 backdrop-blur-xl lg:px-8">
-          <div>
-            <p className="text-sm font-bold text-white">Venue Verification</p>
-            <p className="text-xs text-zinc-500">Review venue registrations and update verification decisions</p>
-          </div>
-          <div className="flex items-center gap-4">
-            <span className="hidden rounded-lg border border-amber-400/20 bg-amber-400/10 px-3 py-1.5 text-[10px] font-bold uppercase tracking-wider text-amber-400 sm:block">
-              {pendingCount} Pending
-            </span>
-            <UserButton />
-          </div>
-        </header>
-
-        <main className="mx-auto max-w-[1600px] space-y-6 p-5 sm:p-8">
+        <main className="mx-auto max-w-[1600px] space-y-6 p-5 pt-20 lg:p-8">
           <section className="rounded-2xl border border-zinc-800 bg-[#111820] p-6 sm:p-8">
             <span className="mb-3 inline-block rounded-md border border-[#B7F34A]/30 bg-[#B7F34A]/10 px-3 py-1 text-xs font-bold uppercase tracking-wider text-[#B7F34A]">
               Administration
@@ -82,12 +70,6 @@ export default async function AdminVerificationPage({
               <p className="mt-1 text-xs text-zinc-500">Venue records not approved</p>
             </div>
           </section>
-
-          {error === "already-reviewed" && (
-            <p role="alert" className="rounded-xl border border-amber-400/20 bg-amber-400/10 px-4 py-3 text-sm text-amber-300">
-              This venue has already been reviewed or no longer exists. The queue has been refreshed.
-            </p>
-          )}
 
           <section className="overflow-hidden rounded-2xl border border-zinc-800 bg-[#111820]">
             <div className="border-b border-zinc-800 p-5">

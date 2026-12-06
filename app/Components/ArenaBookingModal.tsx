@@ -5,7 +5,9 @@ import { useRouter } from "next/navigation";
 import { IoCloseOutline, IoLocationOutline } from "react-icons/io5";
 import { BsCalendar3, BsClock, BsCheckCircleFill } from "react-icons/bs";
 import { LuArrowRight, LuMinus, LuPlus } from "react-icons/lu";
+import { toast } from "react-toastify";
 import { createPlayerBooking, getStartTimeAvailability } from "@/app/player/bookings/actions";
+import EsewaPaymentButton from "@/app/player/bookings/EsewaPaymentButton";
 import { formatTimeLabel } from "@/lib/booking-time";
 import type { FutsalArena } from "@/lib/venue-types";
 
@@ -51,8 +53,11 @@ const ArenaBookingModal = ({ arena, onClose }: ArenaBookingModalProps) => {
     error?: string;
   } | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [errorMessage, setErrorMessage] = useState("");
-  const [bookingResult, setBookingResult] = useState<{ id: string; status: string } | null>(null);
+  const [bookingResult, setBookingResult] = useState<{
+    id: string;
+    status: string;
+    amount: number;
+  } | null>(null);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
@@ -99,7 +104,6 @@ const ArenaBookingModal = ({ arena, onClose }: ArenaBookingModalProps) => {
       !timeSlots.some((slot) => slot.time === selectedTime && slot.available)
     ) return;
     setIsSubmitting(true);
-    setErrorMessage("");
     try {
       const booking = await createPlayerBooking({
         venueId: arena.id,
@@ -110,7 +114,7 @@ const ArenaBookingModal = ({ arena, onClose }: ArenaBookingModalProps) => {
       });
       setBookingResult(booking);
     } catch (error) {
-      setErrorMessage(error instanceof Error ? error.message : "Could not create your booking.");
+      toast.error(error instanceof Error ? error.message : "Could not create your booking.");
       setSelectedTime(null);
       setAvailabilityVersion((version) => version + 1);
     } finally {
@@ -160,28 +164,35 @@ const ArenaBookingModal = ({ arena, onClose }: ArenaBookingModalProps) => {
 
         {bookingResult ? (
           <div className="p-10 text-center flex flex-col items-center gap-4">
-            <BsCheckCircleFill className="text-5xl text-[#B7F34A]" />
-            <h2 className="text-2xl font-extrabold text-white">Booking Request Sent</h2>
+            <BsCheckCircleFill className="text-5xl text-amber-300" />
+            <h2 className="text-2xl font-extrabold text-white">Booking Created</h2>
             <p className="text-sm text-zinc-300 max-w-md">
-              Your request for <span className="text-white font-bold">{arena.name}</span> on{" "}
+              Your booking for <span className="text-white font-bold">{arena.name}</span> on{" "}
               <span className="text-[#B7F34A] font-bold">{selectedDateDetails.date} {selectedDateDetails.month}</span> at{" "}
-              <span className="text-[#B7F34A] font-bold">{selectedTime ? formatTimeLabel(selectedTime) : ""}</span> (Court {selectedCourt}, {duration} hour{duration > 1 ? "s" : ""}) has been reserved.
+              <span className="text-[#B7F34A] font-bold">{selectedTime ? formatTimeLabel(selectedTime) : ""}</span> (Court {selectedCourt}, {duration} hour{duration > 1 ? "s" : ""}) has been saved.
             </p>
             <p className="rounded-full border border-amber-400/20 bg-amber-400/10 px-3 py-1 text-[10px] font-bold uppercase tracking-wide text-amber-300">
-              Pending venue confirmation · {bookingResult.id.slice(0, 8)}
+              Pending payment · {bookingResult.id.slice(0, 8)}
             </p>
             <p className="text-xs text-zinc-500">
-              Estimated total: NPR {price.toLocaleString("en-NP")} · No payment is collected online.
+              Total: NPR {bookingResult.amount.toLocaleString("en-NP")}
             </p>
-            <button
-              onClick={() => {
-                onClose();
-                router.push("/player/bookings");
-              }}
-              className="mt-4 px-8 py-2.5 rounded-lg bg-[#B7F34A] text-xs font-black text-[#111820] hover:bg-[#c9ff65] transition cursor-pointer"
-            >
-              View My Bookings
-            </button>
+            <div className="mt-2 flex w-full max-w-sm flex-col gap-3">
+              <EsewaPaymentButton
+                bookingId={bookingResult.id}
+                checking={false}
+                className="rounded-lg bg-[#B7F34A] px-8 py-3 text-xs font-black text-[#111820] transition hover:bg-[#c9ff65] disabled:opacity-50"
+              />
+              <button
+                onClick={() => {
+                  onClose();
+                  router.push("/player/bookings");
+                }}
+                className="rounded-lg border border-white/10 px-8 py-2.5 text-xs font-bold text-zinc-300 transition hover:border-white/30"
+              >
+                Pay later in My Bookings
+              </button>
+            </div>
           </div>
         ) : (
           <div className="grid gap-7 p-6 md:grid-cols-[1fr_230px]">
@@ -204,7 +215,6 @@ const ArenaBookingModal = ({ arena, onClose }: ArenaBookingModalProps) => {
                     onClick={() => {
                       setSelectedDate(date.value);
                       setSelectedTime(null);
-                      setErrorMessage("");
                     }}
                     className={`flex flex-col items-center gap-2 rounded-xl border py-3 transition ${
                       selectedDate === date.value
@@ -236,7 +246,6 @@ const ArenaBookingModal = ({ arena, onClose }: ArenaBookingModalProps) => {
                     onClick={() => {
                       setSelectedCourt(court);
                       setSelectedTime(null);
-                      setErrorMessage("");
                     }}
                     className={`rounded-lg border px-4 py-2 text-xs font-bold transition ${
                       selectedCourt === court
@@ -301,11 +310,6 @@ const ArenaBookingModal = ({ arena, onClose }: ArenaBookingModalProps) => {
                     No time slots for this court and duration.
                   </p>
                 )}
-                {errorMessage && (
-                  <p role="alert" className="col-span-full text-xs text-red-400">
-                    {errorMessage}
-                  </p>
-                )}
                 {availabilityError && (
                   <p role="alert" className="col-span-full text-xs text-red-400">
                     {availabilityError}
@@ -330,7 +334,6 @@ const ArenaBookingModal = ({ arena, onClose }: ArenaBookingModalProps) => {
                     onClick={() => {
                       setDuration((d) => Math.max(1, d - 1));
                       setSelectedTime(null);
-                      setErrorMessage("");
                     }}
                     className="text-zinc-400 disabled:opacity-30"
                   >
@@ -346,7 +349,6 @@ const ArenaBookingModal = ({ arena, onClose }: ArenaBookingModalProps) => {
                     onClick={() => {
                       setDuration((d) => Math.min(4, d + 1));
                       setSelectedTime(null);
-                      setErrorMessage("");
                     }}
                     className="text-[#B7F34A] disabled:opacity-30"
                   >
@@ -409,12 +411,12 @@ const ArenaBookingModal = ({ arena, onClose }: ArenaBookingModalProps) => {
               onClick={submitBooking}
               className="mt-6 flex w-full items-center justify-center gap-2 rounded-lg bg-[#B7F34A] py-3 text-xs font-black text-[#111820] transition hover:bg-[#c9ff65] disabled:cursor-not-allowed disabled:opacity-40 cursor-pointer"
             >
-              {isSubmitting ? "Sending request..." : "Request Booking"}
+              {isSubmitting ? "Creating booking..." : "Confirm Booking"}
               {!isSubmitting && <LuArrowRight size={16} />}
             </button>
 
             <p className="mt-3 text-center text-[10px] text-zinc-500">
-              No payment is collected. The venue must confirm your request.
+              The booking stays pending until eSewa verifies your payment.
             </p>
           </aside>
         </div>

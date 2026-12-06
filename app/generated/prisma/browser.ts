@@ -33,6 +33,11 @@ export type Venue = Prisma.VenueModel
  */
 export type Booking = Prisma.BookingModel
 /**
+ * Model PaymentAttempt
+ *
+ */
+export type PaymentAttempt = Prisma.PaymentAttemptModel
+/**
  * Model Team
  * 
  */

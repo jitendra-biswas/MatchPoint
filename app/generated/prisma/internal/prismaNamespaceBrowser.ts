@@ -54,6 +54,7 @@ export const ModelName = {
   User: 'User',
   Venue: 'Venue',
   Booking: 'Booking',
+  PaymentAttempt: 'PaymentAttempt',
   Team: 'Team',
   TeamMember: 'TeamMember',
   OpenMatch: 'OpenMatch',
@@ -134,6 +135,22 @@ export const BookingScalarFieldEnum = {
 } as const
 
 export type BookingScalarFieldEnum = (typeof BookingScalarFieldEnum)[keyof typeof BookingScalarFieldEnum]
+
+
+export const PaymentAttemptScalarFieldEnum = {
+  id: 'id',
+  bookingId: 'bookingId',
+  transactionUuid: 'transactionUuid',
+  productCode: 'productCode',
+  amount: 'amount',
+  status: 'status',
+  referenceId: 'referenceId',
+  lastCheckedAt: 'lastCheckedAt',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type PaymentAttemptScalarFieldEnum = (typeof PaymentAttemptScalarFieldEnum)[keyof typeof PaymentAttemptScalarFieldEnum]
 
 
 export const TeamScalarFieldEnum = {

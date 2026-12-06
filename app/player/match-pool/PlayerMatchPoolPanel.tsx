@@ -3,6 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { toast } from "react-toastify";
 import {
   LuCalendarDays,
   LuClock3,
@@ -64,19 +65,15 @@ export default function PlayerMatchPoolPanel({
 }) {
   const router = useRouter();
   const [busy, setBusy] = useState(false);
-  const [errorMessage, setErrorMessage] = useState("");
-  const [notice, setNotice] = useState("");
 
   async function runAction(action: () => Promise<void>, successMessage: string) {
     setBusy(true);
-    setErrorMessage("");
-    setNotice("");
     try {
       await action();
-      setNotice(successMessage);
+      toast.success(successMessage);
       router.refresh();
     } catch (error) {
-      setErrorMessage(
+      toast.error(
         error instanceof Error ? error.message : "The match could not be updated.",
       );
     } finally {
@@ -269,19 +266,6 @@ export default function PlayerMatchPoolPanel({
           </p>
         )}
       </section>
-
-      {(errorMessage || notice) && (
-        <p
-          role={errorMessage ? "alert" : "status"}
-          className={`rounded-xl border px-4 py-3 text-xs ${
-            errorMessage
-              ? "border-red-500/20 bg-red-500/5 text-red-300"
-              : "border-emerald-500/20 bg-emerald-500/5 text-emerald-300"
-          }`}
-        >
-          {errorMessage || notice}
-        </p>
-      )}
 
       <section className="overflow-hidden rounded-2xl border border-zinc-800 bg-[#141D26]">
         <div className="border-b border-zinc-800 p-5">

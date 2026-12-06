@@ -68,9 +68,9 @@ export default function OwnerOverview({
       iconTone: "text-sky-400 bg-sky-400/10",
     },
     {
-      label: "Needs review",
+      label: "Payment pending",
       value: pendingCount.toString(),
-      detail: pendingCount === 1 ? "Booking awaiting action" : "Bookings awaiting action",
+      detail: pendingCount === 1 ? "Booking awaiting eSewa payment" : "Bookings awaiting eSewa payment",
       icon: LuClock3,
       iconTone: pendingCount > 0
         ? "text-amber-400 bg-amber-400/10"
@@ -192,10 +192,10 @@ export default function OwnerOverview({
             >
               <span>
                 <span className="block text-xs font-bold text-amber-300">
-                  {pendingCount} {pendingCount === 1 ? "booking needs" : "bookings need"} your review
+                  {pendingCount} {pendingCount === 1 ? "booking is" : "bookings are"} awaiting payment
                 </span>
                 <span className="mt-1 block text-[11px] text-zinc-500">
-                  Confirm or decline pending reservations.
+                  Payments are verified automatically; reject bookings you cannot accommodate.
                 </span>
               </span>
               <LuArrowRight className="shrink-0 text-amber-300" size={16} />

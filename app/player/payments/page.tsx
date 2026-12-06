@@ -30,7 +30,14 @@ export default async function PlayerPaymentsPage() {
 
   const records = await prisma.booking.findMany({
     where: { user: { clerkId: user.id } },
-    include: { venue: { select: { name: true, city: true } } },
+    include: {
+      venue: { select: { name: true, city: true } },
+      paymentAttempts: {
+        orderBy: { createdAt: "desc" },
+        take: 1,
+        select: { status: true },
+      },
+    },
     orderBy: [{ bookingDate: "desc" }, { startTime: "desc" }],
   });
 
@@ -41,6 +48,7 @@ export default async function PlayerPaymentsPage() {
     duration: booking.duration,
     amount: booking.amount,
     status: booking.status,
+    paymentAttemptStatus: booking.paymentAttempts[0]?.status ?? null,
     venueName: booking.venue.name,
     city: booking.venue.city,
   }));
@@ -56,15 +64,13 @@ export default async function PlayerPaymentsPage() {
     <PlayerDashboardShell
       playerName={user.fullName || user.firstName || "Player"}
       email={user.emailAddresses[0]?.emailAddress || ""}
-      pageTitle="Payments & Splits"
-      pageDescription="Review booking costs and estimate an even split for your games."
     >
       <PlayerPaymentsPanel
         bookings={bookings}
         upcomingBookings={upcomingBookings}
       />
       <p className="sr-only" aria-live="polite">
-        Payments are completed directly at each venue.
+        eSewa payments are verified by MatchPoint before bookings are confirmed.
       </p>
     </PlayerDashboardShell>
   );

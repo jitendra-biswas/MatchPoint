@@ -25,67 +25,73 @@ enum BookingStatus {
   CANCELLED
 }
 
-model User {
-  id          String   @id @default(cuid())
-  clerkId     String   @unique
-  email       String?  @unique
-  name        String?
-  phone       String?
-  imageUrl    String?
+enum PaymentAttemptStatus {
+  INITIATED
+  COMPLETE
+  FAILED
+}
 
-  role        UserRole @default(PLAYER)
+model User {
+  id       String  @id @default(cuid())
+  clerkId  String  @unique
+  email    String? @unique
+  name     String?
+  phone    String?
+  imageUrl String?
+
+  role UserRole @default(PLAYER)
 
   venues              Venue[]
   bookings            Booking[]
-  createdTeams        Team[]              @relation("TeamCreator")
+  createdTeams        Team[]             @relation("TeamCreator")
   teamMemberships     TeamMember[]
-  organizedMatches    OpenMatch[]         @relation("MatchOrganizer")
+  organizedMatches    OpenMatch[]        @relation("MatchOrganizer")
   matchParticipations MatchParticipant[]
 
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 }
 
 model Venue {
-  id              String   @id @default(cuid())
+  id String @id @default(cuid())
 
   // Venue Information
-  name            String
-  location        String
-  city            String
-  address         String
-  image           String?
-  description     String?
-  contactEmail    String?
-  panNumber       String?
+  name         String
+  location     String
+  city         String
+  address      String
+  image        String?
+  description  String?
+  contactEmail String?
+  panNumber    String?
 
   // Court Information
   availableCourts Int
   courtType       String
 
   // Facilities
-  facilities      String[]
+  facilities String[]
 
   // Pricing and Ratings
-  startingPrice   Float
-  rating          Float    @default(0)
-  reviewsCount    Int      @default(0)
+  startingPrice Float
+  rating        Float @default(0)
+  reviewsCount  Int   @default(0)
 
   // Operating Information
-  timing          String
-  contactPhone    String
+  timing       String
+  contactPhone String
 
   // Owner Relationship
-  ownerId         String
-  owner           User     @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  ownerId String
+  owner   User   @relation(fields: [ownerId], references: [id], onDelete: Cascade)
 
   verificationStatus VenueVerificationStatus @default(PENDING)
-  reviewedAt     DateTime?
+  reviewedAt         DateTime?
 
-  bookings        Booking[]
+  bookings Booking[]
 
-  createdAt       DateTime @default(now())
-  updatedAt       DateTime @updatedAt
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 }
 
 model Booking {
@@ -99,15 +105,33 @@ model Booking {
   amount      Float
   status      BookingStatus @default(PENDING)
 
-  user        User          @relation(fields: [userId], references: [id], onDelete: Cascade)
-  venue       Venue         @relation(fields: [venueId], references: [id], onDelete: Restrict)
-  openMatch   OpenMatch?
+  user            User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  venue           Venue            @relation(fields: [venueId], references: [id], onDelete: Restrict)
+  openMatch       OpenMatch?
+  paymentAttempts PaymentAttempt[]
 
-  createdAt   DateTime      @default(now())
-  updatedAt   DateTime      @updatedAt
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 
   @@index([userId, bookingDate])
   @@index([venueId, bookingDate, courtNumber])
+}
+
+model PaymentAttempt {
+  id              String               @id @default(cuid())
+  bookingId       String
+  transactionUuid String               @unique
+  productCode     String
+  amount          Decimal              @db.Decimal(12, 2)
+  status          PaymentAttemptStatus @default(INITIATED)
+  referenceId     String?
+  lastCheckedAt   DateTime?
+  createdAt       DateTime             @default(now())
+  updatedAt       DateTime             @updatedAt
+
+  booking Booking @relation(fields: [bookingId], references: [id], onDelete: Restrict)
+
+  @@index([bookingId, createdAt])
 }
 
 model Team {

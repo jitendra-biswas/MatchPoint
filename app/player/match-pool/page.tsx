@@ -145,8 +145,6 @@ export default async function PlayerMatchPoolPage() {
     <PlayerDashboardShell
       playerName={user.fullName || user.firstName || "Player"}
       email={user.emailAddresses[0]?.emailAddress || ""}
-      pageTitle="Match Pool"
-      pageDescription="Share confirmed court bookings and find players for an upcoming game."
     >
       <PlayerMatchPoolPanel
         bookings={publishableBookings}

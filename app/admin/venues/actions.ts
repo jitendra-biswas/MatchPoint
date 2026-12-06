@@ -23,6 +23,16 @@ export async function deleteAdminVenue(venueId: string) {
       });
       if (!venue) return false;
 
+      const paymentAttempt = await transaction.paymentAttempt.findFirst({
+        where: { booking: { venueId } },
+        select: { id: true },
+      });
+      if (paymentAttempt) {
+        throw new Error(
+          "This venue has eSewa payment history and cannot be deleted.",
+        );
+      }
+
       await transaction.booking.deleteMany({ where: { venueId } });
       const result = await transaction.venue.deleteMany({ where: { id: venueId } });
       return result.count === 1;

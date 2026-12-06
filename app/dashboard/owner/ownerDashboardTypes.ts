@@ -26,12 +26,13 @@ export interface VenueRecord {
   name: string;
   city: string;
   address: string;
+  description?: string;
   contactPhone: string;
   contactEmail?: string;
   courtsCount: number;
   startingPrice: number;
   timing: string;
-  status: "ACTIVE" | "PENDING_APPROVAL" | "MAINTENANCE";
+  verificationStatus: "PENDING" | "APPROVED" | "REJECTED";
   image: string;
   facilities: string[];
   panNumber: string;
@@ -43,7 +44,9 @@ export interface BookingRecord {
   id: string;
   customerName: string;
   customerPhone: string;
+  venueId?: string;
   venueName: string;
+  courtNumber?: number;
   courtName: string;
   date: string;
   bookingDate?: string;
@@ -52,6 +55,8 @@ export interface BookingRecord {
   duration: number;
   amount: number;
   paymentMethod: "eSewa" | "Khalti" | "Cash on Arrival" | "Not paid";
+  paymentStatus: "INITIATED" | "COMPLETE" | "FAILED" | null;
+  hasPaymentHistory: boolean;
   status: "CONFIRMED" | "PENDING" | "CANCELLED";
   createdAt: string;
   persisted: boolean;

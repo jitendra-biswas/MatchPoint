@@ -5,6 +5,7 @@ import { revalidatePath } from "next/cache";
 import { Prisma } from "@/app/generated/prisma/client";
 import { ensurePlayerAccount } from "@/lib/player-account";
 import { prisma } from "@/lib/prisma";
+import { assertBookingPaymentAttemptsFailed } from "@/lib/esewa-payment-service";
 import {
   BOOKING_HOURS,
   isValidDateKey,
@@ -178,7 +179,7 @@ export async function createPlayerBooking(input: CreateBookingInput) {
             amount: venue.startingPrice * duration,
             status: "PENDING",
           },
-          select: { id: true, status: true },
+          select: { id: true, status: true, amount: true },
         });
       },
       { isolationLevel: Prisma.TransactionIsolationLevel.Serializable },
@@ -228,6 +229,16 @@ export async function cancelPlayerBooking(bookingId: string) {
   }
 
   const updated = await prisma.$transaction(async (transaction) => {
+    const completedPayment = await transaction.paymentAttempt.findFirst({
+      where: { bookingId: booking.id, status: "COMPLETE" },
+      select: { id: true },
+    });
+    if (completedPayment) {
+      throw new Error(
+        "This booking has been paid online. Contact the venue to arrange cancellation; MatchPoint does not process refunds yet.",
+      );
+    }
+
     const result = await transaction.booking.updateMany({
       where: { id: booking.id, userId: booking.userId, status: booking.status },
       data: { status: "CANCELLED" },
@@ -285,17 +296,71 @@ export async function deletePlayerBooking(bookingId: string) {
     throw new Error("Upcoming bookings cannot be deleted. Cancel the booking instead.");
   }
 
-  const deleted = await prisma.booking.deleteMany({
-    where: {
-      id: booking.id,
-      userId: booking.userId,
-      bookingDate: booking.bookingDate,
-      startTime: booking.startTime,
-      status: booking.status,
-    },
-  });
-  if (deleted.count !== 1) {
-    throw new Error("This booking changed while you were deleting it. Refresh and try again.");
+  if (isCancelled) {
+    await assertBookingPaymentAttemptsFailed(booking.id);
+  }
+
+  try {
+    await prisma.$transaction(
+      async (transaction) => {
+        if (isCancelled) {
+          const unresolvedAttempt = await transaction.paymentAttempt.findFirst({
+            where: {
+              bookingId: booking.id,
+              status: { in: ["INITIATED", "COMPLETE"] },
+            },
+            select: { status: true },
+          });
+          if (unresolvedAttempt?.status === "COMPLETE") {
+            throw new Error(
+              "This booking has a completed eSewa payment and cannot be deleted.",
+            );
+          }
+          if (unresolvedAttempt) {
+            throw new Error(
+              "eSewa is still processing this payment. Try deleting the history again after it has a final status.",
+            );
+          }
+          await transaction.paymentAttempt.deleteMany({
+            where: { bookingId: booking.id, status: "FAILED" },
+          });
+        } else {
+          const paymentAttempt = await transaction.paymentAttempt.findFirst({
+            where: { bookingId: booking.id },
+            select: { id: true },
+          });
+          if (paymentAttempt) {
+            throw new Error("Bookings with payment history cannot be deleted.");
+          }
+        }
+
+        const deleted = await transaction.booking.deleteMany({
+          where: {
+            id: booking.id,
+            userId: booking.userId,
+            bookingDate: booking.bookingDate,
+            startTime: booking.startTime,
+            status: booking.status,
+          },
+        });
+        if (deleted.count !== 1) {
+          throw new Error(
+            "This booking changed while you were deleting it. Refresh and try again.",
+          );
+        }
+      },
+      { isolationLevel: Prisma.TransactionIsolationLevel.Serializable },
+    );
+  } catch (error) {
+    if (
+      error instanceof Prisma.PrismaClientKnownRequestError &&
+      error.code === "P2034"
+    ) {
+      throw new Error(
+        "This booking changed while you were deleting it. Refresh and try again.",
+      );
+    }
+    throw error;
   }
 
   revalidatePath("/player/bookings");
