@@ -1,7 +1,7 @@
-import { currentUser } from "@clerk/nextjs/server";
 import { redirect } from "next/navigation";
 import Link from "next/link";
 import { prisma } from "@/lib/prisma";
+import { requireAppRolePage } from "@/lib/app-authorization";
 import { formatTime, formatTimeLabel, nepalNow } from "@/lib/booking-time";
 import AdminSidebar from "../components/AdminSidebar";
 import { LuClock3, LuSearch } from "react-icons/lu";
@@ -47,9 +47,7 @@ export default async function AdminBookingsPage({
 }: {
   searchParams: Promise<{ query?: string; status?: string; offset?: string }>;
 }) {
-  const user = await currentUser();
-  if (!user) redirect("/sign-in");
-  if (user.publicMetadata?.role !== "admin") redirect("/dashboard");
+  await requireAppRolePage("admin");
 
   const params = await searchParams;
   const query = params.query?.trim().slice(0, 100) ?? "";
@@ -310,7 +308,7 @@ export default async function AdminBookingsPage({
                               </p>
                             </td>
                             <td className="whitespace-nowrap px-5 py-4 text-xs font-bold text-zinc-200">
-                              NPR {booking.amount.toLocaleString("en-NP")}
+                              NPR {Number(booking.amount).toLocaleString("en-NP", { maximumFractionDigits: 2 })}
                             </td>
                             <td className="px-5 py-4">
                               <span className={`inline-flex rounded-full border px-2.5 py-1 text-[10px] font-bold ${BOOKING_STATUS_STYLES[booking.status]}`}>
@@ -367,7 +365,7 @@ export default async function AdminBookingsPage({
                           <div>
                             <p className="text-zinc-500">Booking amount</p>
                             <p className="mt-1 font-bold text-zinc-300">
-                              NPR {booking.amount.toLocaleString("en-NP")}
+                              NPR {Number(booking.amount).toLocaleString("en-NP", { maximumFractionDigits: 2 })}
                             </p>
                           </div>
                           <div>

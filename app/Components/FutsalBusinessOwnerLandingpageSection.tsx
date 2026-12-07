@@ -16,8 +16,8 @@ const FutsalBusinessOwnerLandingpageSection = () => {
         </h1>
         <p className="text-sm text-zinc-400">
           MatchPoint gives futsal arena owners a digital management platform.
-          Track peak vs off-peak revenues, block maintenance hours, prevent
-          double bookings, and accept direct advance payments.
+          Review booking values, schedule maintenance, prevent double bookings,
+          and manage booking requests.
         </p>
         <ul className="text-sm text-zinc-200 flex flex-col gap-3 font-semibold">
           <li className="flex items-center gap-1">
@@ -26,11 +26,11 @@ const FutsalBusinessOwnerLandingpageSection = () => {
           </li>
           <li className="flex items-center gap-1">
             <BsCheckCircle className="text-[#B7F34A]" />
-            Real-time daily, weekly, and monthly revenue analytics
+            Booking-value summaries for verified eSewa sandbox transactions
           </li>
           <li className="flex items-center gap-1">
             <BsCheckCircle className="text-[#B7F34A]" />
-            Direct advance payment confirmation via eSewa & Khalti
+            eSewa sandbox checkout testing; live payments and payouts are not available
           </li>
           <li className="flex items-center gap-1">
             <BsCheckCircle className="text-[#B7F34A]" />
@@ -38,7 +38,7 @@ const FutsalBusinessOwnerLandingpageSection = () => {
           </li>
         </ul>
         <Link
-          href="/owner"
+          href="/dashboard"
           className="mp-accent-button w-fit"
         >
           Explore Owner Portal <GoArrowRight />
@@ -51,7 +51,7 @@ const FutsalBusinessOwnerLandingpageSection = () => {
         <div className="flex items-center justify-between gap-3 border-b border-[#293744] pb-6">
           <div>
             <h2 className="text-xs font-bold uppercase tracking-wide text-gray-400">
-              Business Revenue Snapshot
+              Example Dashboard Preview
             </h2>
 
             <h1 className="font-bold text-2xl max-md:text-lg text-zinc-100 mt-2">
@@ -60,7 +60,7 @@ const FutsalBusinessOwnerLandingpageSection = () => {
           </div>
 
           <p className="text-sm max-md:text-xs font-bold text-emerald-400 border border-emerald-800 rounded-full px-3 py-2 bg-[#162E32] whitespace-nowrap">
-            +18.4% This Month
+            Sample figures
           </p>
         </div>
 

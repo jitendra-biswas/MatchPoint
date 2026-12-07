@@ -1,8 +1,8 @@
-import { currentUser } from "@clerk/nextjs/server";
 import { redirect } from "next/navigation";
 import Link from "next/link";
 import Image from "next/image";
 import { prisma } from "@/lib/prisma";
+import { requireAppRolePage } from "@/lib/app-authorization";
 import AdminSidebar from "../components/AdminSidebar";
 import { setVenueVerificationStatus } from "../verification/actions";
 import VenueRemoveButton from "./VenueRemoveButton";
@@ -49,9 +49,7 @@ export default async function AdminVenuesPage({
 }: {
   searchParams: Promise<{ query?: string; city?: string; status?: string; offset?: string }>;
 }) {
-  const user = await currentUser();
-  if (!user) redirect("/sign-in");
-  if (user.publicMetadata?.role !== "admin") redirect("/dashboard");
+  await requireAppRolePage("admin");
 
   const params = await searchParams;
   const query = params.query?.trim().slice(0, 100) ?? "";
@@ -206,14 +204,21 @@ export default async function AdminVenuesPage({
                           <h3 className="truncate text-base font-bold text-zinc-100">{venue.name}</h3>
                           <p className="mt-1 line-clamp-2 text-xs text-zinc-400">{venue.address}</p>
                         </div>
-                        {(() => {
+                        <div className="flex shrink-0 flex-col items-end gap-1">
+                          {(() => {
                           const verification = getVerificationBadge(venue.verificationStatus);
                           return (
-                            <span className={`shrink-0 rounded-full border px-2.5 py-1 text-[10px] font-bold ${verification.className}`}>
+                            <span className={`rounded-full border px-2.5 py-1 text-[10px] font-bold ${verification.className}`}>
                               {verification.label}
                             </span>
                           );
-                        })()}
+                          })()}
+                          {venue.isArchived && (
+                            <span className="rounded-full border border-zinc-600 bg-zinc-800 px-2.5 py-1 text-[10px] font-bold text-zinc-300">
+                              Archived
+                            </span>
+                          )}
+                        </div>
                       </div>
                       {venue.verificationStatus === "PENDING" && (
                         <div className="rounded-xl border border-amber-400/20 bg-amber-400/5 p-3">
@@ -253,7 +258,7 @@ export default async function AdminVenuesPage({
                         </div>
                         <div>
                           <p className="text-[10px] uppercase tracking-wide text-zinc-500">Starting rate</p>
-                          <p className="mt-1 text-xs font-bold text-[#B7F34A]">{formatPrice(venue.startingPrice)} / hr</p>
+                          <p className="mt-1 text-xs font-bold text-[#B7F34A]">{formatPrice(Number(venue.startingPrice))} / hr</p>
                         </div>
                       </div>
                       <div className="space-y-2 text-xs">

@@ -1,6 +1,5 @@
 "use server";
 
-import { currentUser } from "@clerk/nextjs/server";
 import { randomUUID } from "node:crypto";
 import { Prisma } from "@/app/generated/prisma/client";
 import { ensurePlayerAccount } from "@/lib/player-account";
@@ -12,10 +11,10 @@ import {
   verifyEsewaPaymentAttempt,
 } from "@/lib/esewa-payment-service";
 import { prisma } from "@/lib/prisma";
+import { requirePlayerUser } from "@/lib/player-authorization";
 
 export async function startEsewaPayment(bookingId: string) {
-  const user = await currentUser();
-  if (!user) throw new Error("Sign in before paying for a booking.");
+  const user = await requirePlayerUser();
   if (typeof bookingId !== "string" || !bookingId.trim()) {
     throw new Error("Choose a valid booking.");
   }
@@ -108,8 +107,7 @@ export async function startEsewaPayment(bookingId: string) {
 export async function checkEsewaBookingPayment(
   bookingId: string,
 ): Promise<PaymentCheckResult | { status: "NO_ATTEMPT" }> {
-  const user = await currentUser();
-  if (!user) throw new Error("Sign in to check your payment.");
+  const user = await requirePlayerUser();
   if (typeof bookingId !== "string" || !bookingId.trim()) {
     throw new Error("Choose a valid booking.");
   }

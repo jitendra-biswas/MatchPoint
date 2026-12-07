@@ -1,7 +1,6 @@
-import { currentUser } from "@clerk/nextjs/server";
-import { redirect } from "next/navigation";
 import { LuBuilding2, LuCalendarDays, LuMapPin, LuPhone } from "react-icons/lu";
 import { prisma } from "@/lib/prisma";
+import { requireAppRolePage } from "@/lib/app-authorization";
 import AdminSidebar from "../components/AdminSidebar";
 import VerificationToast from "./VerificationToast";
 import { setVenueVerificationStatus } from "./actions";
@@ -17,9 +16,7 @@ export default async function AdminVerificationPage({
 }: {
   searchParams: Promise<{ error?: string }>;
 }) {
-  const user = await currentUser();
-  if (!user) redirect("/sign-in");
-  if (user.publicMetadata?.role !== "admin") redirect("/dashboard");
+  await requireAppRolePage("admin");
 
   const [{ error }, pendingCount, approvedCount, rejectedCount, pendingVenues] =
     await Promise.all([
@@ -120,7 +117,7 @@ export default async function AdminVerificationPage({
                           <span className="text-zinc-500">Courts:</span> {venue.availableCourts} · {venue.courtType}
                         </span>
                         <span className="text-zinc-400">
-                          <span className="text-zinc-500">Starting rate:</span> NPR {venue.startingPrice.toLocaleString("en-NP")} / hr
+                          <span className="text-zinc-500">Starting rate:</span> NPR {Number(venue.startingPrice).toLocaleString("en-NP")} / hr
                         </span>
                         <span className="text-zinc-400">
                           <span className="text-zinc-500">Hours:</span> {venue.timing}

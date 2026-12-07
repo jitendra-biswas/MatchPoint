@@ -1,12 +1,13 @@
 "use client";
 
 import Image from "next/image";
-import { toast } from "react-toastify";
 import {
   LuCreditCard,
+  LuArchive,
   LuMapPin,
   LuPencil,
   LuPlus,
+  LuRotateCcw,
   LuTrash2,
 } from "react-icons/lu";
 import type { BookingRecord, VenueRecord } from "../ownerDashboardTypes";
@@ -15,25 +16,29 @@ interface ArenaSettingsProps {
   venues: VenueRecord[];
   bookings: BookingRecord[];
   deletingVenueId: string | null;
+  archivingVenueId: string | null;
   onRegister: () => void;
   onEdit: (venue: VenueRecord) => void;
   onDelete: (venue: VenueRecord) => void;
+  onToggleArchive: (venue: VenueRecord) => void;
 }
 
 export default function ArenaSettings({
   venues,
   bookings,
   deletingVenueId,
+  archivingVenueId,
   onRegister,
   onEdit,
   onDelete,
+  onToggleArchive,
 }: ArenaSettingsProps) {
   return (
     <div className="space-y-8">
       <div className="flex flex-col justify-between gap-4 border-b border-zinc-800 pb-4 sm:flex-row sm:items-center">
         <div>
           <h1 className="text-2xl font-black text-zinc-200">Arena Settings</h1>
-          <p className="mt-0.5 text-xs text-zinc-400">Manage futsal venue information, court pricing, and payout credentials.</p>
+          <p className="mt-0.5 text-xs text-zinc-400">Manage venue information, court pricing, and operating hours.</p>
         </div>
         <button onClick={onRegister} className="flex items-center gap-1.5 rounded-xl bg-[#B7F34A] px-4 py-2 text-xs font-bold text-zinc-950 shadow-md transition hover:bg-[#c9ff65]">
           <LuPlus /> Register Another Venue
@@ -52,6 +57,7 @@ export default function ArenaSettings({
               (booking) => booking.venueId === venue.id && booking.persisted,
             ).length;
             const deleting = deletingVenueId === venue.id;
+            const archiving = archivingVenueId === venue.id;
             const confirmationStatus = {
               PENDING: {
                 label: "Pending confirmation",
@@ -84,6 +90,11 @@ export default function ArenaSettings({
                     >
                       {confirmationStatus.label}
                     </span>
+                    {venue.isArchived && (
+                      <span className="inline-flex rounded-full border border-zinc-600 bg-zinc-800 px-2.5 py-1 text-[10px] font-bold text-zinc-300">
+                        Archived
+                      </span>
+                    )}
                   </div>
                   <span className="text-xs font-bold text-[#B7F34A]">NPR {venue.startingPrice}/hr</span>
                 </div>
@@ -100,7 +111,7 @@ export default function ArenaSettings({
                     <span key={facility} className="rounded-md border border-zinc-800 bg-[#111820] px-2 py-0.5 text-[10px] text-zinc-400">{facility}</span>
                   ))}
                 </div>
-                <div className="flex items-center justify-between border-t border-zinc-800 pt-3">
+                <div className="flex flex-wrap items-center justify-between gap-2 border-t border-zinc-800 pt-3">
                   <button
                     type="button"
                     onClick={() => onEdit(venue)}
@@ -110,8 +121,20 @@ export default function ArenaSettings({
                   </button>
                   <button
                     type="button"
-                    disabled={bookingCount > 0 || deleting}
-                    title={bookingCount > 0 ? "Venues with booking history cannot be deleted." : undefined}
+                    disabled={deleting || archiving}
+                    onClick={() => onToggleArchive(venue)}
+                    className="inline-flex items-center gap-1.5 rounded-lg border border-zinc-700 px-3 py-2 text-xs font-semibold text-zinc-300 transition hover:border-[#B7F34A]/50 hover:text-[#B7F34A] disabled:cursor-not-allowed disabled:opacity-40"
+                  >
+                    {venue.isArchived ? (
+                      <><LuRotateCcw size={14} /> {archiving ? "Restoring..." : "Restore venue"}</>
+                    ) : (
+                      <><LuArchive size={14} /> {archiving ? "Archiving..." : "Archive venue"}</>
+                    )}
+                  </button>
+                  <button
+                    type="button"
+                    disabled={bookingCount > 0 || deleting || archiving}
+                    title={bookingCount > 0 ? "Archive this venue to stop new bookings while retaining its history." : undefined}
                     onClick={() => onDelete(venue)}
                     className="inline-flex items-center gap-1.5 rounded-lg border border-red-500/20 px-3 py-2 text-xs font-semibold text-red-300 transition hover:bg-red-500/10 disabled:cursor-not-allowed disabled:opacity-40"
                   >
@@ -120,7 +143,7 @@ export default function ArenaSettings({
                 </div>
                 {bookingCount > 0 && (
                   <p className="text-[10px] text-zinc-500">
-                    Deletion is disabled because this venue has booking history.
+                    Archive this venue to stop new bookings while keeping its booking and payment history.
                   </p>
                 )}
               </div>
@@ -131,21 +154,22 @@ export default function ArenaSettings({
       </div>
 
       <div className="max-w-3xl space-y-5 rounded-2xl border border-zinc-800 bg-[#161F29] p-6">
-        <h3 className="flex items-center gap-2 text-sm font-bold text-zinc-200"><LuCreditCard className="text-[#B7F34A]" /> Digital Payout Configuration</h3>
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-          <label className="text-xs font-semibold text-zinc-400">eSewa Merchant Phone / ID<input type="text" defaultValue="9801122334" className="mt-1 w-full rounded-xl border border-zinc-700 bg-[#111820] px-3.5 py-2.5 text-xs text-zinc-200" /></label>
-          <label className="text-xs font-semibold text-zinc-400">Khalti Business Number<input type="text" defaultValue="9801122334" className="mt-1 w-full rounded-xl border border-zinc-700 bg-[#111820] px-3.5 py-2.5 text-xs text-zinc-200" /></label>
+        <h3 className="flex items-center gap-2 text-sm font-bold text-zinc-200">
+          <LuCreditCard className="text-[#B7F34A]" /> Payment Support
+        </h3>
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="rounded-full border border-amber-400/30 bg-amber-400/10 px-3 py-1 text-[10px] font-bold uppercase tracking-wide text-amber-300">
+            eSewa sandbox
+          </span>
+          <span className="text-xs text-zinc-400">
+            Checkout testing only; sandbox transactions do not transfer money.
+          </span>
         </div>
-        <label className="block text-xs font-semibold text-zinc-400">Registered PAN / VAT Number<input type="text" defaultValue="602391204" className="mt-1 w-full rounded-xl border border-zinc-700 bg-[#111820] px-3.5 py-2.5 text-xs text-zinc-200" /></label>
-        <div className="flex items-center justify-between border-t border-zinc-800 pt-4">
-          <span className="text-xs text-zinc-300">Auto-confirm online prepaid bookings</span>
-          <input type="checkbox" defaultChecked className="h-4 w-4 cursor-pointer accent-[#B7F34A]" />
-        </div>
-        <div className="flex items-center gap-3 pt-2">
-          <button type="button" onClick={() => toast.info("Payout settings are not connected yet.")} className="rounded-xl bg-[#B7F34A] px-6 py-2.5 text-xs font-bold text-zinc-950 transition hover:bg-[#c9ff65]">
-            Save Changes
-          </button>
-        </div>
+        <p className="text-xs leading-5 text-zinc-400">
+          Venue payout accounts are not connected. Khalti, automated payouts,
+          walk-in payment tracking, and refunds are not supported. Do not enter
+          provider credentials here.
+        </p>
       </div>
     </div>
   );

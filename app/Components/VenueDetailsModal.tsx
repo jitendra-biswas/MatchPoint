@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect } from "react";
+import Image from "next/image";
 import { motion, AnimatePresence } from "motion/react";
 import { IoCloseOutline } from "react-icons/io5";
 import { BsCheckCircleFill } from "react-icons/bs";
@@ -45,9 +46,11 @@ const VenueDetailsModal = ({
           >
             {/* Header with image */}
             <div className="relative h-48 w-full">
-              <img
+              <Image
                 src={venue.image}
                 alt={venue.name}
+                fill
+                unoptimized
                 className="w-full h-full object-cover"
               />
               <div className="absolute inset-0 bg-linear-to-t from-[#111820] via-black/30 to-transparent" />

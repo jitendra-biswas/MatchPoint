@@ -1,11 +1,12 @@
-import { currentUser } from "@clerk/nextjs/server";
-import { redirect } from "next/navigation";
 import { connection } from "next/server";
 import { prisma } from "@/lib/prisma";
+import { nepalNow } from "@/lib/booking-time";
+import { requireAppRolePage } from "@/lib/app-authorization";
 import OwnerDashboardClient from "./OwnerDashboardClient";
 import type {
   ActiveTab,
   BookingRecord,
+  MaintenanceBlockRecord,
   OwnerUserProps,
   VenueRecord,
 } from "./ownerDashboardTypes";
@@ -15,20 +16,14 @@ export default async function OwnerDashboardPage({
 }: {
   activeTab: ActiveTab;
 }) {
-  const user = await currentUser();
-  if (!user) {
-    redirect("/sign-in?redirect_url=/owner");
-  }
+  const user = await requireAppRolePage("owner");
 
   const ownerUser: OwnerUserProps = {
     id: user.id,
     name: user.firstName ? `${user.firstName} ${user.lastName || ""}`.trim() : "Futsal Owner",
     email: user.emailAddresses[0]?.emailAddress || "",
     avatarUrl: user.imageUrl,
-    role:
-      (user.publicMetadata?.role as string) ??
-      (user.unsafeMetadata?.role as string) ??
-      "owner",
+    role: "owner",
   };
 
   await connection();
@@ -49,6 +44,14 @@ export default async function OwnerDashboardPage({
     },
     orderBy: [{ bookingDate: "desc" }, { startTime: "desc" }],
   });
+  const maintenanceBlocks = await prisma.maintenanceBlock.findMany({
+    where: {
+      venue: { owner: { clerkId: user.id } },
+      bookingDate: { gte: nepalNow().date },
+    },
+    include: { venue: { select: { name: true } } },
+    orderBy: [{ bookingDate: "asc" }, { startTime: "asc" }],
+  });
   const todayParts = new Intl.DateTimeFormat("en-US", {
     timeZone: "Asia/Kathmandu",
     year: "numeric",
@@ -61,14 +64,7 @@ export default async function OwnerDashboardPage({
   const tomorrowDate = new Date(`${today}T00:00:00.000Z`);
   tomorrowDate.setUTCDate(tomorrowDate.getUTCDate() + 1);
   const tomorrow = tomorrowDate.toISOString().slice(0, 10);
-  const initialBookings: BookingRecord[] = bookings
-    .filter(
-      (booking) =>
-        (booking.paymentAttempts[0]?.status !== "FAILED" ||
-          booking.status === "CANCELLED") &&
-        !(booking.status === "PENDING" && booking.paymentAttempts.length === 0),
-    )
-    .map((booking) => {
+  const initialBookings: BookingRecord[] = bookings.map((booking) => {
       const bookingDay = new Date(`${booking.bookingDate}T12:00:00+05:45`);
       const formattedDate =
         booking.bookingDate === today
@@ -79,7 +75,7 @@ export default async function OwnerDashboardPage({
                 month: "short",
                 day: "numeric",
                 timeZone: "Asia/Kathmandu",
-            });
+  });
       const startMinutes =
         Number(booking.startTime.slice(0, 2)) * 60 +
         Number(booking.startTime.slice(3, 5));
@@ -103,11 +99,7 @@ export default async function OwnerDashboardPage({
         startTime: booking.startTime,
         timeSlot: `${formatTime(startMinutes)} - ${formatTime(endMinutes)}`,
         duration: booking.duration,
-        amount: booking.amount,
-        paymentMethod:
-          booking.paymentAttempts[0]?.status === "COMPLETE"
-            ? "eSewa"
-            : "Not paid",
+        amount: Number(booking.amount),
         paymentStatus: booking.paymentAttempts[0]?.status ?? null,
         hasPaymentHistory: booking.paymentAttempts.length > 0,
         status: booking.status,
@@ -124,17 +116,27 @@ export default async function OwnerDashboardPage({
     contactPhone: venue.contactPhone,
     contactEmail: venue.contactEmail || undefined,
     courtsCount: venue.availableCourts,
-    startingPrice: venue.startingPrice,
+    startingPrice: Number(venue.startingPrice),
     timing: venue.timing,
     verificationStatus: venue.verificationStatus,
+    isArchived: venue.isArchived,
     image:
       venue.image ||
       "https://images.unsplash.com/photo-1522778119026-d647f0596c20?w=800",
     facilities: venue.facilities,
     panNumber: venue.panNumber || "",
-    esewaId: "",
-    khaltiId: "",
   }));
+  const initialMaintenanceBlocks: MaintenanceBlockRecord[] =
+    maintenanceBlocks.map((block) => ({
+      id: block.id,
+      venueId: block.venueId,
+      venueName: block.venue.name,
+      bookingDate: block.bookingDate,
+      startTime: block.startTime,
+      endTime: block.endTime,
+      courtNumber: block.courtNumber,
+      reason: block.reason,
+    }));
 
   return (
     <OwnerDashboardClient
@@ -142,6 +144,7 @@ export default async function OwnerDashboardPage({
       activeTab={activeTab}
       initialBookings={initialBookings}
       initialVenues={initialVenues}
+      initialMaintenanceBlocks={initialMaintenanceBlocks}
     />
   );
 }

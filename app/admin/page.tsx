@@ -1,6 +1,6 @@
-import { clerkClient, currentUser } from "@clerk/nextjs/server";
-import { redirect } from "next/navigation";
+import { clerkClient } from "@clerk/nextjs/server";
 import Link from "next/link";
+import { requireAppRolePage } from "@/lib/app-authorization";
 
 import AdminSidebar from "./components/AdminSidebar";
 import { prisma } from "@/lib/prisma";
@@ -12,20 +12,7 @@ import { BsCheckCircle } from "react-icons/bs";
 export const instant = false;
 
 export default async function AdminPage() {
-  // Get authenticated Clerk user
-  const user = await currentUser();
-
-  // Redirect unauthenticated users
-  if (!user) {
-    redirect("/sign-in");
-  }
-
-  // Verify admin role using trusted public metadata
-  const role = user.publicMetadata?.role;
-
-  if (role !== "admin") {
-    redirect("/dashboard");
-  }
+  const user = await requireAppRolePage("admin");
 
   const today = nepalNow().date;
   const todayUtc = new Date(`${today}T00:00:00.000Z`);

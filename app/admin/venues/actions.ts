@@ -1,15 +1,12 @@
 "use server";
 
-import { currentUser } from "@clerk/nextjs/server";
 import { revalidatePath } from "next/cache";
-import { redirect } from "next/navigation";
 import { Prisma } from "@/app/generated/prisma/client";
 import { prisma } from "@/lib/prisma";
+import { requireAppRoleAction } from "@/lib/app-authorization";
 
 export async function deleteAdminVenue(venueId: string) {
-  const user = await currentUser();
-  if (!user) redirect("/sign-in");
-  if (user.publicMetadata?.role !== "admin") redirect("/dashboard");
+  await requireAppRoleAction("admin");
 
   if (typeof venueId !== "string" || !venueId.trim()) {
     throw new Error("Choose a valid venue.");

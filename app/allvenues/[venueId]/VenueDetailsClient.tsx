@@ -5,16 +5,18 @@ import { useClerk, useUser } from "@clerk/nextjs";
 import Link from "next/link";
 import Image from "next/image";
 import { BsCheckCircleFill, BsStarFill } from "react-icons/bs";
+import { toast } from "react-toastify";
 import { FiArrowLeft, FiClock, FiExternalLink, FiMail, FiMapPin, FiPhone } from "react-icons/fi";
 import Navbar from "@/app/Components/Navbar";
 import Footer from "@/app/Components/Footer";
 import ArenaBookingModal from "@/app/Components/ArenaBookingModal";
 import VenueShareButton from "@/app/Components/VenueShareButton";
+import { canUsePlayerFeatures } from "@/lib/client-authorization";
 import type { PublicVenue } from "@/lib/venue-types";
 
 export default function VenueDetailsClient({ venue }: { venue: PublicVenue }) {
   const [bookingOpen, setBookingOpen] = useState(false);
-  const { isLoaded, isSignedIn } = useUser();
+  const { isLoaded, isSignedIn, user } = useUser();
   const { redirectToSignIn } = useClerk();
   const mapQuery = [venue.name, venue.address, venue.location, venue.city]
     .filter(Boolean)
@@ -26,6 +28,10 @@ export default function VenueDetailsClient({ venue }: { venue: PublicVenue }) {
     if (!isLoaded) return;
     if (!isSignedIn) {
       redirectToSignIn({ redirectUrl: window.location.href });
+      return;
+    }
+    if (!canUsePlayerFeatures(user)) {
+      toast.info("Booking is only available to verified player accounts.");
       return;
     }
     setBookingOpen(true);

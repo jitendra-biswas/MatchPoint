@@ -2,6 +2,7 @@
 "use client";
 
 import React from "react";
+import Image from "next/image";
 import {
   FileUploaderRegular,
 } from "@uploadcare/react-uploader/next";
@@ -43,9 +44,11 @@ export default function UploadcareImageUploader({
     <div className="space-y-3">
       {value ? (
         <div className="relative group w-full h-44 rounded-xl overflow-hidden border border-zinc-700 bg-zinc-900">
-          <img
+          <Image
             src={value}
             alt="Uploaded Futsal Ground"
+            fill
+            unoptimized
             className="w-full h-full object-cover"
           />
 

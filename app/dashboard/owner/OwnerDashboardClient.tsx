@@ -6,6 +6,14 @@ import { AnimatePresence, motion } from "motion/react";
 import { LuMenu, LuSparkles } from "react-icons/lu";
 import { IoCloseOutline } from "react-icons/io5";
 import { toast } from "react-toastify";
+import {
+  formatTime,
+  formatTimeLabel,
+  makeBookableStartTimes,
+  nepalNow,
+  parseTime,
+  parseVenueTiming,
+} from "@/lib/booking-time";
 import UploadcareImageUploader from "@/app/Components/UploadcareImageUploader";
 import OwnerSidebar from "./components/OwnerSidebar";
 import OwnerOverview from "./components/OwnerOverview";
@@ -15,9 +23,12 @@ import OwnerRevenueAnalytics from "./components/OwnerRevenueCharts";
 import SlotsAvailability from "./components/SlotsAvailability";
 import {
   createOwnerWalkin,
+  createMaintenanceBlock,
   createVenueRegistration,
   deleteOwnerVenue,
   deleteOwnerBooking,
+  deleteMaintenanceBlock,
+  setOwnerVenueArchived,
   updateOwnerVenue,
   updateOwnerBookingStatus,
 } from "./actions";
@@ -25,6 +36,8 @@ import { OWNER_TAB_ROUTES } from "./ownerDashboardTypes";
 import type {
   ActiveTab,
   BookingRecord,
+  MaintenanceBlockInput,
+  MaintenanceBlockRecord,
   OwnerUserProps,
   VenueRecord,
 } from "./ownerDashboardTypes";
@@ -52,19 +65,25 @@ export default function OwnerDashboardClient({
   activeTab,
   initialBookings,
   initialVenues,
+  initialMaintenanceBlocks,
 }: {
   user: OwnerUserProps;
   activeTab: ActiveTab;
   initialBookings: BookingRecord[];
   initialVenues: VenueRecord[];
+  initialMaintenanceBlocks: MaintenanceBlockRecord[];
 }) {
   const router = useRouter();
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [venues, setVenues] = useState<VenueRecord[]>(initialVenues);
   const [bookings, setBookings] = useState<BookingRecord[]>(initialBookings);
+  const [maintenanceBlocks, setMaintenanceBlocks] = useState(
+    initialMaintenanceBlocks,
+  );
   const [editingVenueId, setEditingVenueId] = useState<string | null>(null);
   const [savingVenue, setSavingVenue] = useState(false);
   const [deletingVenueId, setDeletingVenueId] = useState<string | null>(null);
+  const [archivingVenueId, setArchivingVenueId] = useState<string | null>(null);
   const [deletingBookingId, setDeletingBookingId] = useState<string | null>(null);
   const [bookingFilterStatus, setBookingFilterStatus] = useState("ALL");
   const [bookingSearch, setBookingSearch] = useState("");
@@ -80,15 +99,21 @@ export default function OwnerDashboardClient({
     courtNumber: 1,
     startTime: "17:00",
     amount: 1600,
-    paymentMethod: "Cash on Arrival" as "Cash on Arrival" | "eSewa" | "Khalti",
   });
   const [newFutsalForm, setNewFutsalForm] = useState(EMPTY_VENUE_FORM);
+  const activeVenues = venues.filter((venue) => !venue.isArchived);
+  const walkinVenue = activeVenues.find((venue) => venue.id === walkinForm.venueId);
+  const walkinHours = parseVenueTiming(walkinVenue?.timing);
+  const walkinTimeOptions =
+    walkinHours && walkinForm.bookingDate
+      ? makeBookableStartTimes(1, walkinForm.bookingDate, walkinHours)
+      : [];
 
   const pendingCount = bookings.filter((booking) => booking.status === "PENDING").length;
-  const totalRevenueToday = bookings
-    .filter((booking) => booking.status === "CONFIRMED" && booking.paymentMethod !== "Not paid" && booking.date === "Today")
+  const verifiedBookingValueToday = bookings
+    .filter((booking) => booking.paymentStatus === "COMPLETE" && booking.status === "CONFIRMED" && booking.date === "Today")
     .reduce((total, booking) => total + booking.amount, 0);
-  const totalCourts = venues.reduce((total, venue) => total + venue.courtsCount, 0);
+  const totalCourts = activeVenues.reduce((total, venue) => total + venue.courtsCount, 0);
 
   const updateBookingStatus = async (id: string, status: "CANCELLED") => {
     try {
@@ -126,6 +151,31 @@ export default function OwnerDashboardClient({
     }
   };
 
+  const saveMaintenanceBlock = async (input: MaintenanceBlockInput) => {
+    const created = await createMaintenanceBlock(input);
+    const venue = venues.find((item) => item.id === input.venueId);
+    if (venue) {
+      setMaintenanceBlocks((current) => [
+        {
+          ...input,
+          id: created.id,
+          venueName: venue.name,
+          reason: input.reason.trim() || null,
+        },
+        ...current,
+      ]);
+    }
+    router.refresh();
+  };
+
+  const removeMaintenanceBlock = async (id: string) => {
+    await deleteMaintenanceBlock(id);
+    setMaintenanceBlocks((current) =>
+      current.filter((block) => block.id !== id),
+    );
+    router.refresh();
+  };
+
   const openWalkinFromSlot = (slot: {
     venueId: string;
     courtNumber: number;
@@ -133,7 +183,7 @@ export default function OwnerDashboardClient({
     startTime: string;
     timeSlot: string;
   }) => {
-    const venue = venues.find((item) => item.id === slot.venueId);
+    const venue = activeVenues.find((item) => item.id === slot.venueId);
     setWalkinForm((current) => ({
       ...current,
       venueId: slot.venueId,
@@ -148,28 +198,30 @@ export default function OwnerDashboardClient({
   };
 
   const openGenericWalkin = () => {
-    const venue = venues[0];
+    const venue = activeVenues[0];
     if (!venue) {
       toast.error("Register a venue before creating a walk-in booking.");
       return;
     }
-    const todayParts = new Intl.DateTimeFormat("en-US", {
-      timeZone: "Asia/Kathmandu",
-      year: "numeric",
-      month: "2-digit",
-      day: "2-digit",
-    }).formatToParts(new Date());
-    const value = (type: Intl.DateTimeFormatPartTypes) =>
-      todayParts.find((part) => part.type === type)?.value ?? "";
-    const today = `${value("year")}-${value("month")}-${value("day")}`;
+    const today = nepalNow().date;
+    const hours = parseVenueTiming(venue.timing);
+    const startTime = hours
+      ? makeBookableStartTimes(1, today, hours)[0]
+      : undefined;
+    if (!startTime) {
+      toast.error("This venue has no upcoming slots within its operating hours.");
+      return;
+    }
+    const start = parseTime(startTime);
+    if (start === null) return;
     setWalkinForm((current) => ({
       ...current,
       venueId: venue.id,
       bookingDate: today,
       courtNumber: 1,
-      startTime: "17:00",
+      startTime,
       courtName: `Court 1 (5A-Side)`,
-      timeSlot: "05:00 PM - 06:00 PM",
+      timeSlot: `${formatTimeLabel(startTime)} - ${formatTimeLabel(formatTime(start + 60))}`,
       amount: venue.startingPrice,
     }));
     setWalkinModalOpen(true);
@@ -208,7 +260,6 @@ export default function OwnerDashboardClient({
         timeSlot: walkinForm.timeSlot,
         duration: 1,
         amount: Number(walkinForm.amount) || venue?.startingPrice || 1600,
-        paymentMethod: walkinForm.paymentMethod,
         paymentStatus: null,
         hasPaymentHistory: false,
         status: "CONFIRMED",
@@ -228,7 +279,6 @@ export default function OwnerDashboardClient({
         courtNumber: 1,
         startTime: "17:00",
         amount: 1600,
-        paymentMethod: "Cash on Arrival",
       });
       toast.success("Walk-in booking created.");
       router.refresh();
@@ -312,6 +362,44 @@ export default function OwnerDashboardClient({
     }
   };
 
+  const handleToggleArchiveVenue = async (venue: VenueRecord) => {
+    const nextArchived = !venue.isArchived;
+    const action = nextArchived ? "Archive" : "Restore";
+    if (
+      !window.confirm(
+        nextArchived
+          ? `Archive "${venue.name}"? It will disappear from public listings and stop accepting new bookings. Existing bookings and payment history will be kept.`
+          : `Restore "${venue.name}"? It will be publicly bookable only if its verification status is approved.`,
+      )
+    ) {
+      return;
+    }
+
+    setArchivingVenueId(venue.id);
+    try {
+      await setOwnerVenueArchived(venue.id, nextArchived);
+      setVenues((current) =>
+        current.map((item) =>
+          item.id === venue.id ? { ...item, isArchived: nextArchived } : item,
+        ),
+      );
+      toast.success(
+        nextArchived
+          ? "Venue archived. Booking history is preserved."
+          : "Venue restored. Verification status is unchanged.",
+      );
+      router.refresh();
+    } catch (error) {
+      toast.error(
+        error instanceof Error
+          ? error.message
+          : `Could not ${action.toLowerCase()} the venue.`,
+      );
+    } finally {
+      setArchivingVenueId(null);
+    }
+  };
+
   const handleRegisterFutsal = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (!newFutsalForm.name.trim() || !newFutsalForm.address.trim()) return;
@@ -358,13 +446,12 @@ export default function OwnerDashboardClient({
             startingPrice: Number(newFutsalForm.startingPrice),
             timing: `${newFutsalForm.openTime} - ${newFutsalForm.closeTime}`,
             verificationStatus: "PENDING",
+            isArchived: false,
             image:
               newFutsalForm.image ||
               "https://images.unsplash.com/photo-1522778119026-d647f0596c20?w=800",
             facilities: newFutsalForm.facilities,
             panNumber: newFutsalForm.panNumber.trim(),
-            esewaId: "",
-            khaltiId: "",
           },
           ...current,
         ]);
@@ -433,9 +520,9 @@ export default function OwnerDashboardClient({
           {activeTab === "overview" && (
             <OwnerOverview
               user={user}
-              venues={venues}
+              venues={activeVenues}
               bookings={bookings}
-              totalRevenueToday={totalRevenueToday}
+              verifiedBookingValueToday={verifiedBookingValueToday}
               totalCourts={totalCourts}
               pendingCount={pendingCount}
               onTabChange={(tab) => router.push(OWNER_TAB_ROUTES[tab])}
@@ -460,9 +547,11 @@ export default function OwnerDashboardClient({
               venues={venues}
               bookings={bookings}
               deletingVenueId={deletingVenueId}
+              archivingVenueId={archivingVenueId}
               onRegister={openVenueRegistration}
               onEdit={openVenueEditor}
               onDelete={handleDeleteVenue}
+              onToggleArchive={handleToggleArchiveVenue}
             />
           )}
           {activeTab === "revenue-analytics" && (
@@ -470,9 +559,12 @@ export default function OwnerDashboardClient({
           )}
           {activeTab === "slots-availability" && (
             <SlotsAvailability
-              venues={venues}
+              venues={activeVenues}
               bookings={bookings}
+              maintenanceBlocks={maintenanceBlocks}
               onWalkin={openWalkinFromSlot}
+              onCreateMaintenance={saveMaintenanceBlock}
+              onDeleteMaintenance={removeMaintenanceBlock}
             />
           )}
         </main>
@@ -505,37 +597,65 @@ export default function OwnerDashboardClient({
                 <label className="block font-semibold text-zinc-300">Phone Number *<input required value={walkinForm.customerPhone} onChange={(event) => setWalkinForm({ ...walkinForm, customerPhone: event.target.value })} className="mt-1 w-full rounded-xl border border-zinc-700 bg-[#161F29] px-3 py-2 text-zinc-200" /></label>
                 <div className="grid grid-cols-2 gap-3">
                   <label className="block font-semibold text-zinc-300">Court<input readOnly value={walkinForm.courtName} className="mt-1 w-full rounded-xl border border-zinc-700 bg-[#161F29] px-3 py-2 text-zinc-200" /></label>
-                  <label className="block font-semibold text-zinc-300">Time Slot<select value={walkinForm.timeSlot} onChange={(event) => {
-                    const label = event.target.value;
-                    const startLabel = label.split(" - ")[0];
-                    const match = startLabel.match(/^(\d{2}):00 (AM|PM)$/);
-                    if (match) {
-                      let hour = Number(match[1]) % 12;
-                      if (match[2] === "PM") hour += 12;
-                      setWalkinForm({ ...walkinForm, timeSlot: label, startTime: `${String(hour).padStart(2, "0")}:00` });
+                  <label className="block font-semibold text-zinc-300">
+                    Time Slot
+                    <select
+                      required
+                      value={walkinTimeOptions.includes(walkinForm.startTime) ? walkinForm.startTime : ""}
+                      onChange={(event) => {
+                        const startTime = event.target.value;
+                        const start = parseTime(startTime);
+                        if (start === null) return;
+                        setWalkinForm({
+                          ...walkinForm,
+                          startTime,
+                          timeSlot: `${formatTimeLabel(startTime)} - ${formatTimeLabel(formatTime(start + 60))}`,
+                        });
+                      }}
+                      className="mt-1 w-full rounded-xl border border-zinc-700 bg-[#161F29] px-3 py-2 text-zinc-200"
+                    >
+                      <option value="" disabled>
+                        Select an upcoming time
+                      </option>
+                      {walkinTimeOptions.map((startTime) => {
+                        const start = parseTime(startTime);
+                        return start === null ? null : (
+                          <option key={startTime} value={startTime}>
+                            {formatTimeLabel(startTime)} -{" "}
+                            {formatTimeLabel(formatTime(start + 60))}
+                          </option>
+                        );
+                      })}
+                    </select>
+                  </label>
+                </div>
+                <label className="block font-semibold text-zinc-300">
+                  Reservation amount (NPR)
+                  <input
+                    type="number"
+                    value={walkinForm.amount}
+                    onChange={(event) =>
+                      setWalkinForm({
+                        ...walkinForm,
+                        amount: Number(event.target.value),
+                      })
                     }
-                  }} className="mt-1 w-full rounded-xl border border-zinc-700 bg-[#161F29] px-3 py-2 text-zinc-200">
-                    {Array.from({ length: 17 }, (_, index) => {
-                      const start = 5 * 60 + index * 60;
-                      const end = start + 60;
-                      const format = (minutes: number) => {
-                        const hours = Math.floor(minutes / 60);
-                        const hour12 = hours % 12 || 12;
-                        const period = hours < 12 ? "AM" : "PM";
-                        return `${String(hour12).padStart(2, "0")}:00 ${period}`;
-                      };
-                      const label = `${format(start)} - ${format(end)}`;
-                      return <option key={start} value={label}>{label}</option>;
-                    })}
-                  </select></label>
-                </div>
-                <div className="grid grid-cols-2 gap-3">
-                  <label className="block font-semibold text-zinc-300">Amount (NPR)<input type="number" value={walkinForm.amount} onChange={(event) => setWalkinForm({ ...walkinForm, amount: Number(event.target.value) })} className="mt-1 w-full rounded-xl border border-zinc-700 bg-[#161F29] px-3 py-2 text-zinc-200" /></label>
-                  <label className="block font-semibold text-zinc-300">Payment Method<select value={walkinForm.paymentMethod} onChange={(event) => setWalkinForm({ ...walkinForm, paymentMethod: event.target.value as typeof walkinForm.paymentMethod })} className="mt-1 w-full rounded-xl border border-zinc-700 bg-[#161F29] px-3 py-2 text-zinc-200"><option>Cash on Arrival</option><option>eSewa</option><option>Khalti</option></select></label>
-                </div>
+                    className="mt-1 w-full rounded-xl border border-zinc-700 bg-[#161F29] px-3 py-2 text-zinc-200"
+                  />
+                </label>
+                <p className="rounded-lg border border-amber-400/20 bg-amber-400/5 p-3 text-[11px] leading-5 text-amber-200/80">
+                  Walk-in bookings record the reservation amount only. MatchPoint
+                  does not record how or whether the customer paid.
+                </p>
                 <div className="flex justify-end gap-2 border-t border-zinc-800 pt-3">
                   <button type="button" onClick={() => setWalkinModalOpen(false)} className="rounded-xl border border-zinc-700 px-4 py-2 text-zinc-300">Cancel</button>
-                  <button type="submit" className="rounded-xl bg-[#B7F34A] px-5 py-2 font-bold text-zinc-950">Lock Slot</button>
+                  <button
+                    type="submit"
+                    disabled={!walkinTimeOptions.includes(walkinForm.startTime)}
+                    className="rounded-xl bg-[#B7F34A] px-5 py-2 font-bold text-zinc-950 disabled:cursor-not-allowed disabled:opacity-50"
+                  >
+                    Lock Slot
+                  </button>
                 </div>
               </form>
             </motion.div>
@@ -578,7 +698,7 @@ export default function OwnerDashboardClient({
                   <label className="text-[11px] font-semibold text-zinc-300">Contact Phone *<input required value={newFutsalForm.contactPhone} onChange={(event) => setNewFutsalForm({ ...newFutsalForm, contactPhone: event.target.value })} className="mt-1 w-full rounded-xl border border-zinc-700 bg-[#161F29] px-3 py-2 text-xs text-zinc-200" /></label>
                   <label className="text-[11px] font-semibold text-zinc-300">Contact Email<input type="email" value={newFutsalForm.contactEmail} onChange={(event) => setNewFutsalForm({ ...newFutsalForm, contactEmail: event.target.value })} className="mt-1 w-full rounded-xl border border-zinc-700 bg-[#161F29] px-3 py-2 text-xs text-zinc-200" /></label>
                   <label className="text-[11px] font-semibold text-zinc-300">Number of Courts<input type="number" min={1} max={10} value={newFutsalForm.courtsCount} onChange={(event) => setNewFutsalForm({ ...newFutsalForm, courtsCount: Number(event.target.value) })} className="mt-1 w-full rounded-xl border border-zinc-700 bg-[#161F29] px-3 py-2 text-xs text-zinc-200" /></label>
-                  <label className="text-[11px] font-semibold text-zinc-300">Base Rate (NPR / hr)<input type="number" min={500} value={newFutsalForm.startingPrice} onChange={(event) => setNewFutsalForm({ ...newFutsalForm, startingPrice: Number(event.target.value) })} className="mt-1 w-full rounded-xl border border-zinc-700 bg-[#161F29] px-3 py-2 text-xs text-zinc-200" /></label>
+                  <label className="text-[11px] font-semibold text-zinc-300">Base Rate (NPR / hr)<input type="number" min={500} step="0.01" value={newFutsalForm.startingPrice} onChange={(event) => setNewFutsalForm({ ...newFutsalForm, startingPrice: Number(event.target.value) })} className="mt-1 w-full rounded-xl border border-zinc-700 bg-[#161F29] px-3 py-2 text-xs text-zinc-200" /></label>
                 </div>
                 <div className="grid grid-cols-1 gap-3 border-t border-zinc-800 pt-3 sm:grid-cols-2">
                   <label className="text-[11px] font-semibold text-zinc-300">Opens<input type="text" required value={newFutsalForm.openTime} onChange={(event) => setNewFutsalForm({ ...newFutsalForm, openTime: event.target.value })} placeholder="06:00 AM" className="mt-1 w-full rounded-xl border border-zinc-700 bg-[#161F29] px-3 py-2 text-xs text-zinc-200" /></label>

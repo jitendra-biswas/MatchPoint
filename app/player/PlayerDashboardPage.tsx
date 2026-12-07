@@ -133,7 +133,7 @@ export default async function PlayerDashboardPage() {
   const summaryValues = [
     futureBookings.length.toLocaleString(),
     bookingCount.toLocaleString(),
-    formatPrice(bookingCost._sum.amount ?? 0),
+    formatPrice(Number(bookingCost._sum.amount ?? 0)),
     activeTeamCount.toLocaleString(),
   ];
 

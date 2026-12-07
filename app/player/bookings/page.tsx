@@ -41,6 +41,7 @@ export default async function PlayerBookingsPage({
         paymentNotice={payment}
         bookings={bookings.map((booking) => ({
           ...booking,
+          amount: Number(booking.amount),
           paymentAttemptStatus: booking.paymentAttempts[0]?.status ?? null,
           hasPaymentAttempt: booking.paymentAttempts.length > 0,
         }))}

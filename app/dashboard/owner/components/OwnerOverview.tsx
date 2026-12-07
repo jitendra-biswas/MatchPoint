@@ -22,7 +22,7 @@ interface OwnerOverviewProps {
   user: OwnerUserProps;
   venues: VenueRecord[];
   bookings: BookingRecord[];
-  totalRevenueToday: number;
+  verifiedBookingValueToday: number;
   totalCourts: number;
   pendingCount: number;
   onTabChange: (tab: ActiveTab) => void;
@@ -39,7 +39,7 @@ export default function OwnerOverview({
   user,
   venues,
   bookings,
-  totalRevenueToday,
+  verifiedBookingValueToday,
   totalCourts,
   pendingCount,
   onTabChange,
@@ -54,9 +54,9 @@ export default function OwnerOverview({
 
   const metrics = [
     {
-      label: "Revenue today",
-      value: `NPR ${totalRevenueToday.toLocaleString()}`,
-      detail: "From confirmed bookings",
+      label: "Verified booking value today",
+      value: `NPR ${verifiedBookingValueToday.toLocaleString()}`,
+      detail: "Confirmed eSewa sandbox only",
       icon: LuDollarSign,
       iconTone: "text-[#B7F34A] bg-[#B7F34A]/10",
     },

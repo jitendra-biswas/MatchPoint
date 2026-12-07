@@ -1,6 +1,7 @@
-import { clerkClient, currentUser } from "@clerk/nextjs/server";
+import { clerkClient } from "@clerk/nextjs/server";
 import { redirect } from "next/navigation";
 import Link from "next/link";
+import { requireAppRolePage } from "@/lib/app-authorization";
 import AdminSidebar from "../components/AdminSidebar";
 import AdminUsersTable from "./users-table";
 
@@ -19,9 +20,7 @@ export default async function AdminUsersPage({
 }: {
   searchParams: Promise<{ query?: string; offset?: string }>;
 }) {
-  const user = await currentUser();
-  if (!user) redirect("/sign-in");
-  if (user.publicMetadata?.role !== "admin") redirect("/dashboard");
+  await requireAppRolePage("admin");
 
   const params = await searchParams;
   const query = params.query?.trim().slice(0, 100) ?? "";
@@ -56,9 +55,7 @@ export default async function AdminUsersPage({
     phone: account.primaryPhoneNumber?.phoneNumber ?? "—",
     imageUrl: account.imageUrl,
     role:
-      account.publicMetadata?.role ??
-      account.unsafeMetadata?.role ??
-      "player",
+      account.publicMetadata?.role ?? "player",
     createdAt: account.createdAt,
     lastSignInAt: account.lastSignInAt,
   }));

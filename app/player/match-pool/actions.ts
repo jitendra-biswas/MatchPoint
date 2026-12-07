@@ -1,11 +1,11 @@
 "use server";
 
-import { currentUser } from "@clerk/nextjs/server";
 import { revalidatePath } from "next/cache";
 import { Prisma } from "@/app/generated/prisma/client";
 import { ensurePlayerAccount } from "@/lib/player-account";
 import { nepalNow, parseTime } from "@/lib/booking-time";
 import { prisma } from "@/lib/prisma";
+import { requirePlayerUser } from "@/lib/player-authorization";
 
 function isUpcoming(booking: {
   bookingDate: string;
@@ -28,8 +28,7 @@ function refreshPlayerMatchPages() {
 }
 
 export async function publishOpenMatch(bookingId: string, maxPlayers: number) {
-  const user = await currentUser();
-  if (!user) throw new Error("Sign in to publish an open match.");
+  const user = await requirePlayerUser();
   if (typeof bookingId !== "string" || !bookingId.trim()) {
     throw new Error("Choose a valid booking.");
   }
@@ -81,8 +80,7 @@ export async function publishOpenMatch(bookingId: string, maxPlayers: number) {
 }
 
 export async function joinOpenMatch(matchId: string) {
-  const user = await currentUser();
-  if (!user) throw new Error("Sign in to join a match.");
+  const user = await requirePlayerUser();
   if (typeof matchId !== "string" || !matchId.trim()) {
     throw new Error("Choose a valid match.");
   }
@@ -145,8 +143,7 @@ export async function joinOpenMatch(matchId: string) {
 }
 
 export async function leaveOpenMatch(matchId: string) {
-  const user = await currentUser();
-  if (!user) throw new Error("Sign in to manage your matches.");
+  const user = await requirePlayerUser();
   if (typeof matchId !== "string" || !matchId.trim()) {
     throw new Error("Choose a valid match.");
   }
@@ -161,8 +158,7 @@ export async function leaveOpenMatch(matchId: string) {
 }
 
 export async function closeOpenMatch(matchId: string) {
-  const user = await currentUser();
-  if (!user) throw new Error("Sign in to manage your matches.");
+  const user = await requirePlayerUser();
   if (typeof matchId !== "string" || !matchId.trim()) {
     throw new Error("Choose a valid match.");
   }

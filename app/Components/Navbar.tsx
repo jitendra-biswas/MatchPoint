@@ -6,11 +6,17 @@ import { SlTrophy } from "react-icons/sl";
 import { motion } from "motion/react";
 import { Show, UserButton } from "@clerk/nextjs";
 import RoleModal from "./RoleModal";
+import PlayerFeatureLink from "./PlayerFeatureLink";
 
-const navElem = [
+type NavigationItem = {
+  name: string;
+  link: string;
+  playerOnly?: boolean;
+};
+const navElem: NavigationItem[] = [
   { name: "Explore Venues", link: "/allvenues" },
-  { name: "Find Matches", link: "/#findMatches" },
-  { name: "Teams", link: "/#teams" },
+  { name: "Find Matches", link: "/player/match-pool", playerOnly: true },
+  { name: "Teams", link: "/player/teams", playerOnly: true },
   { name: "How It Works", link: "/#howItWorks" },
 ];
 
@@ -41,14 +47,24 @@ const Navbar = () => {
         </Link>
 
         <div className="elems flex gap-5 max-md:hidden">
-          {navElem.map((elem, idx) => (
-            <Link
-              key={idx}
-              href={elem.link}
-              className="text-sm font-semibold text-zinc-400 hover:scale-110 transition-all duration-300"
-            >
-              {elem.name}
-            </Link>
+          {navElem.map((elem) => (
+            elem.playerOnly ? (
+              <PlayerFeatureLink
+                key={elem.name}
+                href={elem.link}
+                className="text-sm font-semibold text-zinc-400 hover:scale-110 transition-all duration-300"
+              >
+                {elem.name}
+              </PlayerFeatureLink>
+            ) : (
+              <Link
+                key={elem.name}
+                href={elem.link}
+                className="text-sm font-semibold text-zinc-400 hover:scale-110 transition-all duration-300"
+              >
+                {elem.name}
+              </Link>
+            )
           ))}
         </div>
 
@@ -95,15 +111,26 @@ const Navbar = () => {
       {/* Small screens */}
       {Active && (
         <div className="w-full h-fit text-white px-10 flex flex-col gap-2 py-5 transition-all duration-500">
-          {navElem.map((elem, idx) => (
-            <Link
-              key={idx}
-              href={elem.link}
-              onClick={() => setActive(false)}
-              className="text-md font-semibold text-zinc-400"
-            >
-              {elem.name}
-            </Link>
+          {navElem.map((elem) => (
+            elem.playerOnly ? (
+              <PlayerFeatureLink
+                key={elem.name}
+                href={elem.link}
+                className="text-md font-semibold text-zinc-400"
+                onClick={() => setActive(false)}
+              >
+                {elem.name}
+              </PlayerFeatureLink>
+            ) : (
+              <Link
+                key={elem.name}
+                href={elem.link}
+                onClick={() => setActive(false)}
+                className="text-md font-semibold text-zinc-400"
+              >
+                {elem.name}
+              </Link>
+            )
           ))}
 
           <div className="buttons flex gap-3 items-center mt-2">

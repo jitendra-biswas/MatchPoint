@@ -1,5 +1,5 @@
-import { clerkClient, currentUser } from "@clerk/nextjs/server";
-import { redirect } from "next/navigation";
+import { clerkClient } from "@clerk/nextjs/server";
+import { requireAppRolePage } from "@/lib/app-authorization";
 import AdminSidebar from "../components/AdminSidebar";
 import AnalyticsCharts from "./analytics-charts";
 import { prisma } from "@/lib/prisma";
@@ -35,9 +35,7 @@ function formatAmount(value: number) {
 }
 
 export default async function AdminAnalyticsPage() {
-  const user = await currentUser();
-  if (!user) redirect("/sign-in");
-  if (user.publicMetadata?.role !== "admin") redirect("/dashboard");
+  await requireAppRolePage("admin");
 
   const today = nepalNow().date;
   const currentMonthStart = addMonths(today, 0);

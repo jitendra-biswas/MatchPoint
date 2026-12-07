@@ -1,9 +1,10 @@
-import { currentUser } from "@clerk/nextjs/server";
 import { redirect } from "next/navigation";
 import Link from "next/link";
 import { LuClock3, LuSearch, LuWallet } from "react-icons/lu";
 import { formatTimeLabel } from "@/lib/booking-time";
 import { prisma } from "@/lib/prisma";
+import { requireAppRolePage } from "@/lib/app-authorization";
+import { Prisma } from "@/app/generated/prisma/client";
 import AdminSidebar from "../components/AdminSidebar";
 
 export const instant = false;
@@ -24,8 +25,8 @@ function getSafeOffset(value?: string) {
   return Math.floor(parsed / PAYMENTS_PER_PAGE) * PAYMENTS_PER_PAGE;
 }
 
-function formatAmount(value: number) {
-  return `NPR ${value.toLocaleString("en-NP", { maximumFractionDigits: 2 })}`;
+function formatAmount(value: Prisma.Decimal | number) {
+  return `NPR ${Number(value).toLocaleString("en-NP", { maximumFractionDigits: 2 })}`;
 }
 
 function formatBookingDate(value: string) {
@@ -57,9 +58,7 @@ export default async function AdminPaymentsPage({
 }: {
   searchParams: Promise<{ query?: string; status?: string; offset?: string }>;
 }) {
-  const user = await currentUser();
-  if (!user) redirect("/sign-in");
-  if (user.publicMetadata?.role !== "admin") redirect("/dashboard");
+  await requireAppRolePage("admin");
 
   const params = await searchParams;
   const query = params.query?.trim().slice(0, 100) ?? "";
@@ -122,16 +121,16 @@ export default async function AdminPaymentsPage({
   const totals = new Map(
     amountsByStatus.map(({ status: bookingStatus, _count, _sum }) => [
       bookingStatus,
-      { count: _count._all, amount: _sum.amount ?? 0 },
+      { count: _count._all, amount: _sum.amount ?? new Prisma.Decimal(0) },
     ]),
   );
   const totalCount = amountsByStatus.reduce(
     (total, { _count }) => total + _count._all,
     0,
   );
-  const totalAmount = amountsByStatus.reduce(
-    (total, { _sum }) => total + (_sum.amount ?? 0),
-    0,
+  const totalAmount = amountsByStatus.reduce<Prisma.Decimal>(
+    (total, { _sum }) => total.plus(_sum.amount ?? 0),
+    new Prisma.Decimal(0),
   );
   const getTotal = (bookingStatus: BookingStatus) =>
     totals.get(bookingStatus) ?? { count: 0, amount: 0 };

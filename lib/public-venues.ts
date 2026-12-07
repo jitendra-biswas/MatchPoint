@@ -3,7 +3,7 @@ import type { PublicVenue } from "@/lib/venue-types";
 
 export async function getPublicVenues(): Promise<PublicVenue[]> {
   const venues = await prisma.venue.findMany({
-    where: { verificationStatus: "APPROVED" },
+    where: { verificationStatus: "APPROVED", isArchived: false },
     orderBy: [{ rating: "desc" }, { reviewsCount: "desc" }, { name: "asc" }],
   });
 
@@ -16,7 +16,7 @@ export async function getPublicVenues(): Promise<PublicVenue[]> {
     description: venue.description,
     availableCourts: venue.availableCourts,
     facilities: venue.facilities,
-    startingPrice: venue.startingPrice,
+    startingPrice: Number(venue.startingPrice),
     city: venue.city,
     rating: venue.rating,
     reviewsCount: venue.reviewsCount,
@@ -29,7 +29,7 @@ export async function getPublicVenues(): Promise<PublicVenue[]> {
 
 export async function getPublicVenueById(id: string): Promise<PublicVenue | null> {
   const venue = await prisma.venue.findFirst({
-    where: { id, verificationStatus: "APPROVED" },
+    where: { id, verificationStatus: "APPROVED", isArchived: false },
   });
 
   if (!venue) return null;
@@ -43,7 +43,7 @@ export async function getPublicVenueById(id: string): Promise<PublicVenue | null
     description: venue.description,
     availableCourts: venue.availableCourts,
     facilities: venue.facilities,
-    startingPrice: venue.startingPrice,
+    startingPrice: Number(venue.startingPrice),
     city: venue.city,
     rating: venue.rating,
     reviewsCount: venue.reviewsCount,

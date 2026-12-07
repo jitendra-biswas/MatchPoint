@@ -1,16 +1,21 @@
 "use server";
 
-import { currentUser } from "@clerk/nextjs/server";
 import { revalidatePath } from "next/cache";
 import { prisma } from "@/lib/prisma";
 import { Prisma } from "@/app/generated/prisma/client";
 import { assertBookingPaymentAttemptsFailed } from "@/lib/esewa-payment-service";
+import { requireAppRoleAction } from "@/lib/app-authorization";
+import { parseNprAmount } from "@/lib/money";
 import {
-  BOOKING_HOURS,
+  isWithinOperatingHours,
   isValidDateKey,
   nepalNow,
+  overlapsMaintenance,
+  parse12HourTime,
   parseTime,
+  parseVenueTiming,
 } from "@/lib/booking-time";
+import type { MaintenanceBlockInput } from "./ownerDashboardTypes";
 
 interface VenueRegistrationInput {
   name: string;
@@ -30,13 +35,6 @@ interface VenueRegistrationInput {
 
 type VenueUpdateInput = VenueRegistrationInput;
 
-function parseVenueTime(value: string) {
-  const match = value.match(/^(0[1-9]|1[0-2]):([0-5]\d) (AM|PM)$/);
-  if (!match) return null;
-  const hour = Number(match[1]) % 12 + (match[3] === "PM" ? 12 : 0);
-  return hour * 60 + Number(match[2]);
-}
-
 interface OwnerWalkinInput {
   venueId: string;
   bookingDate: string;
@@ -48,8 +46,7 @@ interface OwnerWalkinInput {
 }
 
 export async function createOwnerWalkin(input: OwnerWalkinInput) {
-  const user = await currentUser();
-  if (!user) throw new Error("You must be signed in to create a walk-in booking.");
+  const user = await requireAppRoleAction("owner");
   if (!input || typeof input !== "object") {
     throw new Error("Walk-in booking details are required.");
   }
@@ -64,7 +61,7 @@ export async function createOwnerWalkin(input: OwnerWalkinInput) {
   const customerPhone =
     typeof input.customerPhone === "string" ? input.customerPhone.trim() : "";
   const courtNumber = Number(input.courtNumber);
-  const amount = Number(input.amount);
+  const amount = parseNprAmount(input.amount);
 
   if (
     !venueId ||
@@ -74,39 +71,45 @@ export async function createOwnerWalkin(input: OwnerWalkinInput) {
     !customerPhone ||
     !Number.isInteger(courtNumber) ||
     courtNumber < 1 ||
-    !Number.isFinite(amount) ||
-    amount < 0
+    amount === null
   ) {
     throw new Error("Review the venue, court, date, time, and customer details.");
   }
 
-  const start = parseTime(startTime);
-  if (
-    start === null ||
-    start < BOOKING_HOURS.open ||
-    start + 60 > BOOKING_HOURS.close
-  ) {
-    throw new Error("Choose a valid one-hour slot.");
-  }
-
   const venue = await prisma.venue.findFirst({
     where: { id: venueId, owner: { clerkId: user.id } },
-    select: { id: true, availableCourts: true, startingPrice: true },
+    select: {
+      id: true,
+      availableCourts: true,
+      startingPrice: true,
+      timing: true,
+      isArchived: true,
+    },
   });
   if (!venue) throw new Error("Venue not found for your account.");
+  if (venue.isArchived) {
+    throw new Error("This venue is archived and cannot accept new bookings.");
+  }
   if (courtNumber > venue.availableCourts) {
     throw new Error("That court does not exist.");
   }
-
-  const storedCustomer = await prisma.user.upsert({
-    where: { clerkId: `walkin:${customerPhone}:${customerName}` },
-    update: { name: customerName, phone: customerPhone },
-    create: {
-      clerkId: `walkin:${customerPhone}:${customerName}`,
-      name: customerName,
-      phone: customerPhone,
-    },
-  });
+  const start = parseTime(startTime);
+  const hours = parseVenueTiming(venue.timing);
+  if (!hours) throw new Error("This venue's operating hours need to be updated.");
+  if (start === null || !isWithinOperatingHours(start, start + 60, hours)) {
+    throw new Error("Choose a one-hour slot within this venue's operating hours.");
+  }
+  const now = nepalNow();
+  const today = new Date(`${now.date}T00:00:00.000Z`);
+  const selectedDate = new Date(`${bookingDate}T00:00:00.000Z`);
+  const daysAhead = (selectedDate.getTime() - today.getTime()) / 86_400_000;
+  if (
+    daysAhead < 0 ||
+    daysAhead > 7 ||
+    (bookingDate === now.date && start <= now.minutes)
+  ) {
+    throw new Error("Choose a future walk-in slot within the next seven days.");
+  }
 
   const booking = await prisma.$transaction(
     async (transaction) => {
@@ -130,6 +133,23 @@ export async function createOwnerWalkin(input: OwnerWalkinInput) {
       if (overlaps) {
         throw new Error("That court and time are no longer available.");
       }
+      const maintenanceBlocks = await transaction.maintenanceBlock.findMany({
+        where: { venueId, bookingDate },
+        select: { courtNumber: true, startTime: true, endTime: true },
+      });
+      if (overlapsMaintenance(start, start + 60, courtNumber, maintenanceBlocks)) {
+        throw new Error("That court is unavailable for maintenance during this time.");
+      }
+
+      const storedCustomer = await transaction.user.upsert({
+        where: { clerkId: `walkin:${customerPhone}:${customerName}` },
+        update: { name: customerName, phone: customerPhone },
+        create: {
+          clerkId: `walkin:${customerPhone}:${customerName}`,
+          name: customerName,
+          phone: customerPhone,
+        },
+      });
 
       return transaction.booking.create({
         data: {
@@ -139,7 +159,7 @@ export async function createOwnerWalkin(input: OwnerWalkinInput) {
           startTime,
           duration: 1,
           courtNumber,
-          amount: amount || venue.startingPrice,
+          amount: amount.isZero() ? venue.startingPrice : amount,
           status: "CONFIRMED",
         },
         select: { id: true, bookingDate: true, startTime: true, courtNumber: true },
@@ -156,18 +176,155 @@ export async function createOwnerWalkin(input: OwnerWalkinInput) {
   return booking;
 }
 
-export async function createVenueRegistration(input: VenueRegistrationInput) {
-  const user = await currentUser();
-  if (!user) throw new Error("You must be signed in to register a venue.");
+export async function createMaintenanceBlock(input: MaintenanceBlockInput) {
+  const user = await requireAppRoleAction("owner");
   if (!input || typeof input !== "object") {
-    throw new Error("Venue registration details are required.");
+    throw new Error("Maintenance details are required.");
   }
 
-  const role = String(
-    user.publicMetadata?.role ?? user.unsafeMetadata?.role ?? "",
-  ).toLowerCase();
-  if (role !== "owner" && role !== "futsal_owner") {
-    throw new Error("Only venue owners can register venues.");
+  const venueId = typeof input.venueId === "string" ? input.venueId.trim() : "";
+  const bookingDate =
+    typeof input.bookingDate === "string" ? input.bookingDate.trim() : "";
+  const startTime =
+    typeof input.startTime === "string" ? input.startTime.trim() : "";
+  const endTime =
+    typeof input.endTime === "string" ? input.endTime.trim() : "";
+  const reason = typeof input.reason === "string" ? input.reason.trim() : "";
+  const courtNumber =
+    input.courtNumber === null ? null : Number(input.courtNumber);
+  if (
+    !venueId ||
+    !isValidDateKey(bookingDate) ||
+    parseTime(startTime) === null ||
+    parseTime(endTime) === null ||
+    (courtNumber !== null &&
+      (!Number.isInteger(courtNumber) || courtNumber < 1)) ||
+    reason.length > 200
+  ) {
+    throw new Error("Review the venue, date, time range, court, and reason.");
+  }
+
+  const now = nepalNow();
+  const today = new Date(`${now.date}T00:00:00.000Z`);
+  const selectedDate = new Date(`${bookingDate}T00:00:00.000Z`);
+  const daysAhead = (selectedDate.getTime() - today.getTime()) / 86_400_000;
+  if (daysAhead < 0 || daysAhead > 7) {
+    throw new Error("Choose a maintenance date within the next seven days.");
+  }
+
+  const venue = await prisma.venue.findFirst({
+    where: { id: venueId, owner: { clerkId: user.id } },
+    select: { id: true, availableCourts: true, timing: true, isArchived: true },
+  });
+  if (!venue) throw new Error("Venue not found for your account.");
+  if (venue.isArchived) {
+    throw new Error("This venue is archived and cannot accept new maintenance blocks.");
+  }
+  if (courtNumber !== null && courtNumber > venue.availableCourts) {
+    throw new Error("That court does not exist.");
+  }
+
+  const hours = parseVenueTiming(venue.timing);
+  const start = parseTime(startTime);
+  const end = parseTime(endTime);
+  if (
+    !hours ||
+    start === null ||
+    end === null ||
+    !isWithinOperatingHours(start, end, hours)
+  ) {
+    throw new Error("Choose a maintenance range within this venue's operating hours.");
+  }
+  if (bookingDate === now.date && start <= now.minutes) {
+    throw new Error("Maintenance must start in the future.");
+  }
+
+  try {
+    const block = await prisma.$transaction(
+      async (transaction) => {
+        const existingBookings = await transaction.booking.findMany({
+          where: {
+            venueId,
+            bookingDate,
+            status: { in: ["PENDING", "CONFIRMED"] },
+            ...(courtNumber === null ? {} : { courtNumber }),
+          },
+          select: { startTime: true, duration: true },
+        });
+        const overlapsBooking = existingBookings.some((booking) => {
+          const bookingStart = parseTime(booking.startTime);
+          if (bookingStart === null) return true;
+          const bookingEnd = bookingStart + booking.duration * 60;
+          return start < bookingEnd && end > bookingStart;
+        });
+        if (overlapsBooking) {
+          throw new Error("Maintenance cannot overlap an existing booking.");
+        }
+
+        const existingBlocks = await transaction.maintenanceBlock.findMany({
+          where: { venueId, bookingDate },
+          select: { courtNumber: true, startTime: true, endTime: true },
+        });
+        if (overlapsMaintenance(start, end, courtNumber, existingBlocks)) {
+          throw new Error("This maintenance range overlaps an existing block.");
+        }
+
+        return transaction.maintenanceBlock.create({
+          data: {
+            venueId,
+            bookingDate,
+            startTime,
+            endTime,
+            courtNumber,
+            reason: reason || null,
+          },
+          select: { id: true },
+        });
+      },
+      { isolationLevel: Prisma.TransactionIsolationLevel.Serializable },
+    );
+    revalidatePath("/owner");
+    revalidatePath("/owner/slots-availability");
+    revalidatePath("/player");
+    revalidatePath("/player/bookings");
+    return block;
+  } catch (error) {
+    if (
+      error instanceof Prisma.PrismaClientKnownRequestError &&
+      error.code === "P2034"
+    ) {
+      throw new Error(
+        "The schedule changed while saving maintenance. Refresh and try again.",
+      );
+    }
+    throw error;
+  }
+}
+
+export async function deleteMaintenanceBlock(blockId: string) {
+  const user = await requireAppRoleAction("owner");
+  if (typeof blockId !== "string" || !blockId.trim()) {
+    throw new Error("Choose a valid maintenance block.");
+  }
+  const deleted = await prisma.maintenanceBlock.deleteMany({
+    where: {
+      id: blockId,
+      venue: { owner: { clerkId: user.id } },
+    },
+  });
+  if (deleted.count !== 1) {
+    throw new Error("Maintenance block not found for your account.");
+  }
+  revalidatePath("/owner");
+  revalidatePath("/owner/slots-availability");
+  revalidatePath("/player");
+  revalidatePath("/player/bookings");
+}
+
+export async function createVenueRegistration(input: VenueRegistrationInput) {
+  const user = await requireAppRoleAction("owner");
+  if (!input || typeof input !== "object") {
+    throw new Error("Venue registration details are required.");
   }
 
   const clean = (value: unknown) =>
@@ -182,11 +339,11 @@ export async function createVenueRegistration(input: VenueRegistrationInput) {
   const phone =
     clean(input?.contactPhone) || user.primaryPhoneNumber?.phoneNumber || "";
   const courtsCount = Number(input.courtsCount);
-  const startingPrice = Number(input.startingPrice);
+  const startingPrice = parseNprAmount(input.startingPrice);
   const openTime = clean(input?.openTime);
   const closeTime = clean(input?.closeTime);
-  const openingMinutes = parseVenueTime(openTime);
-  const closingMinutes = parseVenueTime(closeTime);
+  const openingMinutes = parse12HourTime(openTime);
+  const closingMinutes = parse12HourTime(closeTime);
   if (!name || !city || !address || !phone || !openTime || !closeTime) {
     throw new Error(
       "Venue name, city, address, contact phone, and operating hours are required.",
@@ -202,8 +359,10 @@ export async function createVenueRegistration(input: VenueRegistrationInput) {
   if (!Number.isInteger(courtsCount) || courtsCount < 1 || courtsCount > 10) {
     throw new Error("The number of courts must be between 1 and 10.");
   }
-  if (!Number.isFinite(startingPrice) || startingPrice < 500) {
-    throw new Error("The starting rate must be at least NPR 500 per hour.");
+  if (!startingPrice || startingPrice.lessThan(500)) {
+    throw new Error(
+      "The starting rate must be at least NPR 500 with at most two decimal places.",
+    );
   }
 
   const email =
@@ -270,8 +429,7 @@ export async function updateOwnerVenue(
   venueId: string,
   input: VenueUpdateInput,
 ) {
-  const user = await currentUser();
-  if (!user) throw new Error("You must be signed in to update a venue.");
+  const user = await requireAppRoleAction("owner");
   if (typeof venueId !== "string" || !venueId.trim()) {
     throw new Error("Choose a valid venue.");
   }
@@ -292,9 +450,9 @@ export async function updateOwnerVenue(
   const openTime = clean(input.openTime);
   const closeTime = clean(input.closeTime);
   const courtsCount = Number(input.courtsCount);
-  const startingPrice = Number(input.startingPrice);
-  const openingMinutes = parseVenueTime(openTime);
-  const closingMinutes = parseVenueTime(closeTime);
+  const startingPrice = parseNprAmount(input.startingPrice);
+  const openingMinutes = parse12HourTime(openTime);
+  const closingMinutes = parse12HourTime(closeTime);
 
   if (
     !name ||
@@ -313,8 +471,10 @@ export async function updateOwnerVenue(
   if (!Number.isInteger(courtsCount) || courtsCount < 1 || courtsCount > 10) {
     throw new Error("The number of courts must be between 1 and 10.");
   }
-  if (!Number.isFinite(startingPrice) || startingPrice < 500) {
-    throw new Error("The starting rate must be at least NPR 500 per hour.");
+  if (!startingPrice || startingPrice.lessThan(500)) {
+    throw new Error(
+      "The starting rate must be at least NPR 500 with at most two decimal places.",
+    );
   }
   if (image.length > 2048) {
     throw new Error("Venue image URL must be 2,048 characters or fewer.");
@@ -322,9 +482,46 @@ export async function updateOwnerVenue(
 
   const venue = await prisma.venue.findFirst({
     where: { id: venueId, owner: { clerkId: user.id } },
-    select: { id: true },
+    select: { id: true, timing: true },
   });
   if (!venue) throw new Error("Venue not found for your account.");
+
+  const updatedTiming = `${openTime} - ${closeTime}`;
+  if (venue.timing !== updatedTiming) {
+    const now = nepalNow();
+    const activeBookings = await prisma.booking.findMany({
+      where: {
+        venueId,
+        bookingDate: { gte: now.date },
+        status: { in: ["PENDING", "CONFIRMED"] },
+      },
+      select: { bookingDate: true, startTime: true, duration: true },
+    });
+    const hours = { open: openingMinutes, close: closingMinutes };
+    const invalidatesBooking = activeBookings.some((booking) => {
+      const start = parseTime(booking.startTime);
+      if (
+        booking.bookingDate === now.date &&
+        start !== null &&
+        start + booking.duration * 60 <= now.minutes
+      ) {
+        return false;
+      }
+      return (
+        start === null ||
+        !isWithinOperatingHours(
+          start,
+          start + booking.duration * 60,
+          hours,
+        )
+      );
+    });
+    if (invalidatesBooking) {
+      throw new Error(
+        "Operating hours cannot exclude an existing upcoming booking. Cancel or move that booking first.",
+      );
+    }
+  }
 
   const courtConflict = await prisma.booking.findFirst({
     where: { venueId, courtNumber: { gt: courtsCount } },
@@ -357,7 +554,7 @@ export async function updateOwnerVenue(
       image: image || null,
       availableCourts: courtsCount,
       startingPrice,
-      timing: `${openTime} - ${closeTime}`,
+      timing: updatedTiming,
       facilities,
     },
   });
@@ -367,13 +564,13 @@ export async function updateOwnerVenue(
   revalidatePath("/owner/arena-settings");
   revalidatePath("/owner/slots-availability");
   revalidatePath("/allvenues");
+  revalidatePath("/allvenues/[venueId]", "page");
   revalidatePath("/admin/venues");
   revalidatePath("/admin/verification");
 }
 
 export async function deleteOwnerVenue(venueId: string) {
-  const user = await currentUser();
-  if (!user) throw new Error("You must be signed in to delete a venue.");
+  const user = await requireAppRoleAction("owner");
   if (typeof venueId !== "string" || !venueId.trim()) {
     throw new Error("Choose a valid venue.");
   }
@@ -419,12 +616,39 @@ export async function deleteOwnerVenue(venueId: string) {
   revalidatePath("/admin/verification");
 }
 
+export async function setOwnerVenueArchived(
+  venueId: string,
+  isArchived: boolean,
+) {
+  const user = await requireAppRoleAction("owner");
+  if (
+    typeof venueId !== "string" ||
+    !venueId.trim() ||
+    typeof isArchived !== "boolean"
+  ) {
+    throw new Error("Choose a valid venue and archive state.");
+  }
+
+  const updated = await prisma.venue.updateMany({
+    where: { id: venueId, owner: { clerkId: user.id } },
+    data: { isArchived },
+  });
+  if (updated.count !== 1) throw new Error("Venue not found for your account.");
+
+  revalidatePath("/owner");
+  revalidatePath("/owner/arena-settings");
+  revalidatePath("/owner/slots-availability");
+  revalidatePath("/allvenues");
+  revalidatePath("/allvenues/[venueId]", "page");
+  revalidatePath("/admin/venues");
+  revalidatePath("/");
+}
+
 export async function updateOwnerBookingStatus(
   bookingId: string,
   status: "CANCELLED",
 ) {
-  const user = await currentUser();
-  if (!user) throw new Error("You must be signed in to manage bookings.");
+  const user = await requireAppRoleAction("owner");
   if (typeof bookingId !== "string" || !bookingId.trim()) {
     throw new Error("Choose a valid booking.");
   }
@@ -515,8 +739,7 @@ export async function updateOwnerBookingStatus(
 }
 
 export async function deleteOwnerBooking(bookingId: string) {
-  const user = await currentUser();
-  if (!user) throw new Error("You must be signed in to manage bookings.");
+  const user = await requireAppRoleAction("owner");
   if (typeof bookingId !== "string" || !bookingId.trim()) {
     throw new Error("Choose a valid booking.");
   }

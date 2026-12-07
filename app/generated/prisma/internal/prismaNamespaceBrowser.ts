@@ -54,6 +54,7 @@ export const ModelName = {
   User: 'User',
   Venue: 'Venue',
   Booking: 'Booking',
+  MaintenanceBlock: 'MaintenanceBlock',
   PaymentAttempt: 'PaymentAttempt',
   Team: 'Team',
   TeamMember: 'TeamMember',
@@ -113,6 +114,7 @@ export const VenueScalarFieldEnum = {
   ownerId: 'ownerId',
   verificationStatus: 'verificationStatus',
   reviewedAt: 'reviewedAt',
+  isArchived: 'isArchived',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const
@@ -135,6 +137,20 @@ export const BookingScalarFieldEnum = {
 } as const
 
 export type BookingScalarFieldEnum = (typeof BookingScalarFieldEnum)[keyof typeof BookingScalarFieldEnum]
+
+
+export const MaintenanceBlockScalarFieldEnum = {
+  id: 'id',
+  venueId: 'venueId',
+  bookingDate: 'bookingDate',
+  startTime: 'startTime',
+  endTime: 'endTime',
+  courtNumber: 'courtNumber',
+  reason: 'reason',
+  createdAt: 'createdAt'
+} as const
+
+export type MaintenanceBlockScalarFieldEnum = (typeof MaintenanceBlockScalarFieldEnum)[keyof typeof MaintenanceBlockScalarFieldEnum]
 
 
 export const PaymentAttemptScalarFieldEnum = {

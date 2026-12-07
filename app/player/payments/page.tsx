@@ -46,7 +46,7 @@ export default async function PlayerPaymentsPage() {
     bookingDate: booking.bookingDate,
     startTime: booking.startTime,
     duration: booking.duration,
-    amount: booking.amount,
+    amount: Number(booking.amount),
     status: booking.status,
     paymentAttemptStatus: booking.paymentAttempts[0]?.status ?? null,
     venueName: booking.venue.name,

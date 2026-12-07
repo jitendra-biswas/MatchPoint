@@ -2,6 +2,7 @@
 
 import { LuPlus, LuSearch, LuTrash2, LuX } from "react-icons/lu";
 import { nepalNow, parseTime } from "@/lib/booking-time";
+import { getOwnerPaymentLabel } from "@/lib/owner-payments";
 import type { BookingRecord } from "../ownerDashboardTypes";
 
 const STATUS_FILTERS = [
@@ -103,7 +104,7 @@ export default function BookingDesk({
         <div className="overflow-x-auto">
           <table className="w-full min-w-[980px] text-left text-xs">
             <thead className="border-b border-zinc-800 bg-[#111820] text-[12px] font-bold uppercase tracking-wider text-zinc-400">
-              <tr>{["Booking ID", "Customer", "Court & venue", "Date & time", "Payment", "Status", "Actions"].map((heading) => <th key={heading} scope="col" className={`p-4 ${heading === "Actions" ? "text-right" : ""}`}>{heading}</th>)}</tr>
+              <tr>{["Booking ID", "Customer", "Court & venue", "Date & time", "Amount / payment", "Status", "Actions"].map((heading) => <th key={heading} scope="col" className={`p-4 ${heading === "Actions" ? "text-right" : ""}`}>{heading}</th>)}</tr>
             </thead>
             <tbody className="divide-y divide-zinc-800/80">
               {filtered.length === 0 ? (
@@ -116,7 +117,7 @@ export default function BookingDesk({
                   <td className="p-4"><span className="block font-bold text-zinc-200">{booking.customerName}</span><span className="font-mono text-[10px] text-zinc-400">{booking.customerPhone}</span></td>
                   <td className="p-4"><span className="block font-medium text-zinc-200">{booking.courtName}</span><span className="text-[10px] text-zinc-500">{booking.venueName}</span></td>
                   <td className="p-4"><span className="block font-bold text-zinc-200">{booking.date}</span><span className="font-mono text-[11px] text-zinc-400">{booking.timeSlot}</span></td>
-                  <td className="p-4"><span className="block font-bold text-zinc-200">NPR {booking.amount}</span><span className={`text-[10px] ${booking.paymentMethod === "Not paid" ? "text-amber-300" : "text-emerald-400"}`}>{booking.paymentMethod}</span></td>
+                  <td className="p-4"><span className="block font-bold text-zinc-200">NPR {booking.amount}</span><span className={`text-[10px] ${booking.paymentStatus === "COMPLETE" ? "text-emerald-400" : "text-amber-300"}`}>{getOwnerPaymentLabel(booking.paymentStatus)}</span></td>
                   <td className="p-4"><span className={`inline-flex rounded-full border px-2.5 py-1 text-[10px] font-bold uppercase tracking-wide ${STATUS_STYLES[booking.status]}`}>                  {booking.status === "PENDING" ? "Awaiting payment" : booking.status}</span></td>
                   <td className="p-4 text-right">
                     {canDelete ? (

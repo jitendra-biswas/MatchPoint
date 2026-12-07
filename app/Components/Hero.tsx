@@ -4,6 +4,7 @@ import React from 'react'
 import { GoArrowRight } from 'react-icons/go'
 import { LuSparkles } from 'react-icons/lu'
 import { motion } from "motion/react"
+import PlayerFeatureLink from "./PlayerFeatureLink"
 
 const Hero = () => {
   return (
@@ -26,11 +27,11 @@ const Hero = () => {
             Find a Futsal <GoArrowRight />
         </motion.div>
         </Link>
-        <Link href="/owner">
+        <PlayerFeatureLink href="/player/match-pool">
         <motion.div whileHover={{scale:1.1}} className='bg-[#161E27]  font-semibold px-7 py-3 max-md:px-3 max-md:py-1 max-md:rounded-md  rounded-xl outline-2 outline-zinc-500'>
             Organize a Match
         </motion.div>
-        </Link>
+        </PlayerFeatureLink>
      </div>
      <div className="hero-footer flex gap-20 max-md:gap-5 pt-5 mt-5 border-t border-t-zinc-800">
       <div className="div text-center">
@@ -43,8 +44,8 @@ const Hero = () => {
       </div>
      
       <div className="div text-center">
-         <h1 className='text-2xl max-md:text-xl font-bold'>eSewa/Khalti</h1>
-         <p className='text-xs text-zinc-400'>Instant Payments</p>
+         <h1 className='text-2xl max-md:text-xl font-bold'>eSewa Sandbox</h1>
+         <p className='text-xs text-zinc-400'>Checkout testing only</p>
       </div>
      </div>
     </div>

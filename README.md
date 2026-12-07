@@ -29,8 +29,12 @@ does not confirm a booking by itself: the backend queries eSewa's transaction
 status API and confirms the booking only when the verified amount, product code,
 and transaction UUID match the saved payment attempt.
 
-Payments are sandbox-only. MatchPoint currently does not process refunds; paid
-bookings cannot be cancelled or deleted through the player/owner booking controls.
+Payments are sandbox-only and do not transfer real money. Khalti, venue payout
+accounts, automated payouts, and walk-in payment collection tracking are not
+implemented. Owner payment analytics include only confirmed eSewa sandbox
+transactions; reservation amounts and walk-in bookings are not proof of money
+collected. MatchPoint currently does not process refunds; paid bookings cannot
+be cancelled or deleted through the player/owner booking controls.
 Players may cancel a booking while an eSewa payment is still processing, but the
 payment could complete afterward. Such payments do not confirm the cancelled
 booking and require manual support to resolve.

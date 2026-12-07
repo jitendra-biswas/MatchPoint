@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
+import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { IoCloseOutline, IoLocationOutline } from "react-icons/io5";
 import { BsCalendar3, BsClock, BsCheckCircleFill } from "react-icons/bs";
@@ -133,9 +134,11 @@ const ArenaBookingModal = ({ arena, onClose }: ArenaBookingModalProps) => {
       >
         {/* Header */}
         <div className="relative h-44 overflow-hidden">
-          <img
+          <Image
             src={arena.image}
             alt={arena.name}
+            fill
+            unoptimized
             className="h-full w-full object-cover opacity-60"
           />
 
