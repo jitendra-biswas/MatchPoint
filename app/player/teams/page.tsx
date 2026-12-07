@@ -43,8 +43,6 @@ export default async function PlayerTeamsPage() {
     <PlayerDashboardShell
       playerName={user.fullName || user.firstName || "Player"}
       email={user.emailAddresses[0]?.emailAddress || ""}
-      pageTitle="My Teams"
-      pageDescription="Create a squad, invite players, and manage your team memberships."
     >
       <PlayerTeamsPanel teams={teams} />
     </PlayerDashboardShell>

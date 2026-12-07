@@ -26,24 +26,26 @@ export interface VenueRecord {
   name: string;
   city: string;
   address: string;
+  description?: string;
   contactPhone: string;
   contactEmail?: string;
   courtsCount: number;
   startingPrice: number;
   timing: string;
-  status: "ACTIVE" | "PENDING_APPROVAL" | "MAINTENANCE";
+  verificationStatus: "PENDING" | "APPROVED" | "REJECTED";
+  isArchived: boolean;
   image: string;
   facilities: string[];
   panNumber: string;
-  esewaId: string;
-  khaltiId: string;
 }
 
 export interface BookingRecord {
   id: string;
   customerName: string;
   customerPhone: string;
+  venueId?: string;
   venueName: string;
+  courtNumber?: number;
   courtName: string;
   date: string;
   bookingDate?: string;
@@ -51,8 +53,29 @@ export interface BookingRecord {
   timeSlot: string;
   duration: number;
   amount: number;
-  paymentMethod: "eSewa" | "Khalti" | "Cash on Arrival" | "Not paid";
+  paymentStatus: "INITIATED" | "COMPLETE" | "FAILED" | null;
+  hasPaymentHistory: boolean;
   status: "CONFIRMED" | "PENDING" | "CANCELLED";
   createdAt: string;
   persisted: boolean;
+}
+
+export interface MaintenanceBlockRecord {
+  id: string;
+  venueId: string;
+  venueName: string;
+  bookingDate: string;
+  startTime: string;
+  endTime: string;
+  courtNumber: number | null;
+  reason: string | null;
+}
+
+export interface MaintenanceBlockInput {
+  venueId: string;
+  bookingDate: string;
+  startTime: string;
+  endTime: string;
+  courtNumber: number | null;
+  reason: string;
 }

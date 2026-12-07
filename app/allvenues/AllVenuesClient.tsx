@@ -6,8 +6,10 @@ import Footer from "@/app/Components/Footer";
 import ArenaBookingModal from "@/app/Components/ArenaBookingModal";
 import FootsalArenaCard from "@/app/Components/FootsalArenaCard";
 import { useUser, useClerk } from "@clerk/nextjs";
+import { toast } from "react-toastify";
 import { FiSearch, FiSliders, FiX } from "react-icons/fi";
 import { LuSparkles } from "react-icons/lu";
+import { canUsePlayerFeatures } from "@/lib/client-authorization";
 import type { FutsalArena, PublicVenue } from "@/lib/venue-types";
 
 type VenueItem = PublicVenue;
@@ -26,7 +28,7 @@ export default function AllVenuesClient({ venues }: { venues: VenueItem[] }) {
   const [selectedFacility, setSelectedFacility] = useState("all");
   const [selectedArenaForBooking, setSelectedArenaForBooking] = useState<FutsalArena | null>(null);
 
-  const { isLoaded, isSignedIn } = useUser();
+  const { isLoaded, isSignedIn, user } = useUser();
   const { redirectToSignIn } = useClerk();
   const cities = ["All Cities", ...Array.from(new Set(venues.map((venue) => venue.city))).sort()];
 
@@ -92,6 +94,10 @@ export default function AllVenuesClient({ venues }: { venues: VenueItem[] }) {
       redirectToSignIn({
         redirectUrl: window.location.href,
       });
+      return;
+    }
+    if (!canUsePlayerFeatures(user)) {
+      toast.info("Booking is only available to verified player accounts.");
       return;
     }
 

@@ -1,15 +1,14 @@
 "use server";
 
 import { randomUUID } from "node:crypto";
-import { currentUser } from "@clerk/nextjs/server";
 import { revalidatePath } from "next/cache";
 import { Prisma } from "@/app/generated/prisma/client";
 import { ensurePlayerAccount } from "@/lib/player-account";
 import { prisma } from "@/lib/prisma";
+import { requirePlayerUser } from "@/lib/player-authorization";
 
 export async function createPlayerTeam(name: string) {
-  const user = await currentUser();
-  if (!user) throw new Error("Sign in to create a team.");
+  const user = await requirePlayerUser();
 
   const cleanName = typeof name === "string" ? name.trim() : "";
   if (cleanName.length < 2 || cleanName.length > 40) {
@@ -41,8 +40,7 @@ export async function createPlayerTeam(name: string) {
 }
 
 export async function joinPlayerTeam(joinCode: string) {
-  const user = await currentUser();
-  if (!user) throw new Error("Sign in to join a team.");
+  const user = await requirePlayerUser();
 
   const cleanCode =
     typeof joinCode === "string" ? joinCode.trim().toUpperCase() : "";
@@ -82,8 +80,7 @@ export async function joinPlayerTeam(joinCode: string) {
 }
 
 export async function leavePlayerTeam(teamId: string) {
-  const user = await currentUser();
-  if (!user) throw new Error("Sign in to manage your teams.");
+  const user = await requirePlayerUser();
   if (typeof teamId !== "string" || !teamId.trim()) {
     throw new Error("Choose a valid team.");
   }
@@ -108,8 +105,7 @@ export async function leavePlayerTeam(teamId: string) {
 }
 
 export async function disbandPlayerTeam(teamId: string) {
-  const user = await currentUser();
-  if (!user) throw new Error("Sign in to manage your teams.");
+  const user = await requirePlayerUser();
   if (typeof teamId !== "string" || !teamId.trim()) {
     throw new Error("Choose a valid team.");
   }

@@ -2,19 +2,19 @@ import React from 'react'
 import Link from 'next/link'
 import { AiOutlineTrophy } from 'react-icons/ai'
 import { FiShield, FiMapPin } from 'react-icons/fi'
+import PlayerFeatureLink from "./PlayerFeatureLink";
 
 const Footer = () => {
   const exploreLinks = [
     { name: "Futsal Venues", href: "/allvenues" },
-    { name: "Join Public Matches", href: "/matches" },
-    { name: "Find Teams & Clubs", href: "/teams" },
-    { name: "Organize a Tournament", href: "/tournaments" }
+    { name: "Join Public Matches", href: "/player/match-pool", playerOnly: true },
+    { name: "Find Teams & Clubs", href: "/player/teams", playerOnly: true },
   ]
 
   const ownerLinks = [
     { name: "Owner Dashboard", href: "/owner" },
-    { name: "Slot Calendar", href: "/owner" },
-    { name: "Revenue Analytics", href: "/owner" }
+    { name: "Slot Calendar", href: "/owner/slots-availability" },
+    { name: "Revenue Analytics", href: "/owner/revenue-analytics" }
   ]
 
   const locations = ["Kathmandu (Baluwatar, Hadigaun)", "Lalitpur (Sanepa, Jhamsikhel)", "Bhaktapur (Sallaghari)", "Pokhara (Lakeside)"]
@@ -55,7 +55,11 @@ const Footer = () => {
             <h2 className='font-bold text-zinc-100 uppercase'>Explore</h2>
             <div className="flex flex-col gap-3 mt-5 text-sm">
               {exploreLinks.map((link) => {
-                return <Link key={link.href} href={link.href} className='text-zinc-400 hover:text-[#B7F34A] transition-all'>{link.name}</Link>
+                return link.playerOnly ? (
+                  <PlayerFeatureLink key={link.href} href={link.href} className='text-zinc-400 hover:text-[#B7F34A] transition-all'>{link.name}</PlayerFeatureLink>
+                ) : (
+                  <Link key={link.href} href={link.href} className='text-zinc-400 hover:text-[#B7F34A] transition-all'>{link.name}</Link>
+                )
               })}
             </div>
           </div>

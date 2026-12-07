@@ -22,7 +22,7 @@ interface OwnerOverviewProps {
   user: OwnerUserProps;
   venues: VenueRecord[];
   bookings: BookingRecord[];
-  totalRevenueToday: number;
+  verifiedBookingValueToday: number;
   totalCourts: number;
   pendingCount: number;
   onTabChange: (tab: ActiveTab) => void;
@@ -39,7 +39,7 @@ export default function OwnerOverview({
   user,
   venues,
   bookings,
-  totalRevenueToday,
+  verifiedBookingValueToday,
   totalCourts,
   pendingCount,
   onTabChange,
@@ -54,9 +54,9 @@ export default function OwnerOverview({
 
   const metrics = [
     {
-      label: "Revenue today",
-      value: `NPR ${totalRevenueToday.toLocaleString()}`,
-      detail: "From confirmed bookings",
+      label: "Verified booking value today",
+      value: `NPR ${verifiedBookingValueToday.toLocaleString()}`,
+      detail: "Confirmed eSewa sandbox only",
       icon: LuDollarSign,
       iconTone: "text-[#B7F34A] bg-[#B7F34A]/10",
     },
@@ -68,9 +68,9 @@ export default function OwnerOverview({
       iconTone: "text-sky-400 bg-sky-400/10",
     },
     {
-      label: "Needs review",
+      label: "Payment pending",
       value: pendingCount.toString(),
-      detail: pendingCount === 1 ? "Booking awaiting action" : "Bookings awaiting action",
+      detail: pendingCount === 1 ? "Booking awaiting eSewa payment" : "Bookings awaiting eSewa payment",
       icon: LuClock3,
       iconTone: pendingCount > 0
         ? "text-amber-400 bg-amber-400/10"
@@ -192,10 +192,10 @@ export default function OwnerOverview({
             >
               <span>
                 <span className="block text-xs font-bold text-amber-300">
-                  {pendingCount} {pendingCount === 1 ? "booking needs" : "bookings need"} your review
+                  {pendingCount} {pendingCount === 1 ? "booking is" : "bookings are"} awaiting payment
                 </span>
                 <span className="mt-1 block text-[11px] text-zinc-500">
-                  Confirm or decline pending reservations.
+                  Payments are verified automatically; reject bookings you cannot accommodate.
                 </span>
               </span>
               <LuArrowRight className="shrink-0 text-amber-300" size={16} />

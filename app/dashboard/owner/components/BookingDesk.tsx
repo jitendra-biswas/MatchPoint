@@ -1,13 +1,14 @@
 "use client";
 
-import { LuCheck, LuPlus, LuSearch, LuTrash2, LuX } from "react-icons/lu";
+import { LuPlus, LuSearch, LuTrash2, LuX } from "react-icons/lu";
 import { nepalNow, parseTime } from "@/lib/booking-time";
+import { getOwnerPaymentLabel } from "@/lib/owner-payments";
 import type { BookingRecord } from "../ownerDashboardTypes";
 
 const STATUS_FILTERS = [
   { value: "ALL", label: "All bookings" },
   { value: "CONFIRMED", label: "Confirmed" },
-  { value: "PENDING", label: "Awaiting confirmation" },
+  { value: "PENDING", label: "Awaiting payment" },
   { value: "CANCELLED", label: "Cancelled" },
 ];
 
@@ -19,7 +20,10 @@ const STATUS_STYLES: Record<BookingRecord["status"], string> = {
 
 function canDeleteBooking(booking: BookingRecord) {
   if (!booking.persisted) return false;
-  if (booking.status === "CANCELLED") return true;
+  if (booking.status === "CANCELLED") {
+    return booking.paymentStatus !== "COMPLETE";
+  }
+  if (booking.hasPaymentHistory) return false;
   if (!booking.bookingDate || !booking.startTime) return false;
 
   const now = nepalNow();
@@ -33,20 +37,18 @@ function canDeleteBooking(booking: BookingRecord) {
 interface BookingDeskProps {
   bookings: BookingRecord[];
   deletingId: string | null;
-  errorMessage: string;
   filterStatus: string;
   search: string;
   onFilterChange: (status: string) => void;
   onSearchChange: (search: string) => void;
   onDelete: (id: string) => void;
-  onStatusChange: (id: string, status: "CONFIRMED" | "CANCELLED") => void;
+  onStatusChange: (id: string, status: "CANCELLED") => void;
   onWalkin: () => void;
 }
 
 export default function BookingDesk({
   bookings,
   deletingId,
-  errorMessage,
   filterStatus,
   search,
   onFilterChange,
@@ -98,17 +100,11 @@ export default function BookingDesk({
         </div>
       </div>
 
-      {errorMessage && (
-        <p role="alert" className="rounded-xl border border-red-500/20 bg-red-500/5 px-4 py-3 text-xs text-red-300">
-          {errorMessage}
-        </p>
-      )}
-
       <div className="overflow-hidden rounded-2xl border border-zinc-800 bg-[#161F29] shadow-lg">
         <div className="overflow-x-auto">
           <table className="w-full min-w-[980px] text-left text-xs">
             <thead className="border-b border-zinc-800 bg-[#111820] text-[12px] font-bold uppercase tracking-wider text-zinc-400">
-              <tr>{["Booking ID", "Customer", "Court & venue", "Date & time", "Payment", "Status", "Actions"].map((heading) => <th key={heading} scope="col" className={`p-4 ${heading === "Actions" ? "text-right" : ""}`}>{heading}</th>)}</tr>
+              <tr>{["Booking ID", "Customer", "Court & venue", "Date & time", "Amount / payment", "Status", "Actions"].map((heading) => <th key={heading} scope="col" className={`p-4 ${heading === "Actions" ? "text-right" : ""}`}>{heading}</th>)}</tr>
             </thead>
             <tbody className="divide-y divide-zinc-800/80">
               {filtered.length === 0 ? (
@@ -121,8 +117,8 @@ export default function BookingDesk({
                   <td className="p-4"><span className="block font-bold text-zinc-200">{booking.customerName}</span><span className="font-mono text-[10px] text-zinc-400">{booking.customerPhone}</span></td>
                   <td className="p-4"><span className="block font-medium text-zinc-200">{booking.courtName}</span><span className="text-[10px] text-zinc-500">{booking.venueName}</span></td>
                   <td className="p-4"><span className="block font-bold text-zinc-200">{booking.date}</span><span className="font-mono text-[11px] text-zinc-400">{booking.timeSlot}</span></td>
-                  <td className="p-4"><span className="block font-bold text-zinc-200">NPR {booking.amount}</span><span className={`text-[10px] ${booking.paymentMethod === "Not paid" ? "text-amber-300" : "text-emerald-400"}`}>{booking.paymentMethod}</span></td>
-                  <td className="p-4"><span className={`inline-flex rounded-full border px-2.5 py-1 text-[10px] font-bold uppercase tracking-wide ${STATUS_STYLES[booking.status]}`}>{booking.status === "PENDING" ? "Awaiting confirmation" : booking.status}</span></td>
+                  <td className="p-4"><span className="block font-bold text-zinc-200">NPR {booking.amount}</span><span className={`text-[10px] ${booking.paymentStatus === "COMPLETE" ? "text-emerald-400" : "text-amber-300"}`}>{getOwnerPaymentLabel(booking.paymentStatus)}</span></td>
+                  <td className="p-4"><span className={`inline-flex rounded-full border px-2.5 py-1 text-[10px] font-bold uppercase tracking-wide ${STATUS_STYLES[booking.status]}`}>                  {booking.status === "PENDING" ? "Awaiting payment" : booking.status}</span></td>
                   <td className="p-4 text-right">
                     {canDelete ? (
                       <div className="flex justify-end">
@@ -137,13 +133,26 @@ export default function BookingDesk({
                         </button>
                       </div>
                     ) : booking.status === "PENDING" ? (
-                      <div className="flex justify-end gap-2">
-                        <button type="button" onClick={() => onStatusChange(booking.id, "CONFIRMED")} className="inline-flex items-center gap-1 rounded-lg border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-1.5 font-bold text-emerald-300 transition hover:bg-emerald-500/20 focus-visible:outline focus-visible:outline-2 focus-visible:outline-emerald-400"><LuCheck size={13} /> Confirm</button>
-                        <button type="button" onClick={() => onStatusChange(booking.id, "CANCELLED")} className="inline-flex items-center gap-1 rounded-lg border border-red-500/30 bg-red-500/10 px-2.5 py-1.5 font-bold text-red-300 transition hover:bg-red-500/20 focus-visible:outline focus-visible:outline-2 focus-visible:outline-red-400"><LuX size={13} /> Reject</button>
+                      <div className="flex justify-end">
+                        {booking.paymentStatus === "INITIATED" ? (
+                          <span className="text-[11px] text-amber-300">Payment processing</span>
+                        ) : (
+                          <button
+                            type="button"
+                            onClick={() => onStatusChange(booking.id, "CANCELLED")}
+                            className="inline-flex items-center gap-1 rounded-lg border border-red-500/30 bg-red-500/10 px-2.5 py-1.5 font-bold text-red-300 transition hover:bg-red-500/20 focus-visible:outline focus-visible:outline-2 focus-visible:outline-red-400"
+                          >
+                            <LuX size={13} /> Reject
+                          </button>
+                        )}
                       </div>
                     ) : booking.status === "CONFIRMED" ? (
                       <div className="flex justify-end">
-                        <button type="button" onClick={() => onStatusChange(booking.id, "CANCELLED")} className="text-[11px] font-semibold text-zinc-500 transition hover:text-red-400 focus-visible:outline focus-visible:outline-2 focus-visible:outline-red-400">Cancel booking</button>
+                        {booking.paymentStatus === "COMPLETE" ? (
+                          <span className="text-[11px] text-zinc-500">Contact support for refunds</span>
+                        ) : (
+                          <button type="button" onClick={() => onStatusChange(booking.id, "CANCELLED")} className="text-[11px] font-semibold text-zinc-500 transition hover:text-red-400 focus-visible:outline focus-visible:outline-2 focus-visible:outline-red-400">Cancel booking</button>
+                        )}
                       </div>
                     ) : (
                       <span className="text-[11px] text-zinc-600">No actions</span>

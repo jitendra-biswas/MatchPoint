@@ -1,13 +1,44 @@
 const NEPAL_TIME_ZONE = "Asia/Kathmandu";
-export const BOOKING_HOURS = {
-  open: 5 * 60,
-  close: 22 * 60,
-} as const;
+
+export interface BookingHours {
+  open: number;
+  close: number;
+}
+
+export interface MaintenanceInterval {
+  courtNumber: number | null;
+  startTime: string;
+  endTime: string;
+}
 
 export function parseTime(value: string) {
   const match = value.match(/^([01]\d|2[0-3]):([0-5]\d)$/);
   if (!match) return null;
   return Number(match[1]) * 60 + Number(match[2]);
+}
+
+export function parse12HourTime(value: string) {
+  const match = value.match(/^(\d{1,2}):([0-5]\d) (AM|PM)$/i);
+  if (!match) return null;
+  const hour = Number(match[1]);
+  if (hour < 1 || hour > 12) return null;
+  return (
+    ((hour % 12) + (match[3].toUpperCase() === "PM" ? 12 : 0)) * 60 +
+    Number(match[2])
+  );
+}
+
+export function parseVenueTiming(value: string | null | undefined): BookingHours | null {
+  if (!value) return null;
+  const match = value.match(
+    /^(\d{1,2}):([0-5]\d) (AM|PM) - (\d{1,2}):([0-5]\d) (AM|PM)$/i,
+  );
+  if (!match) return null;
+
+  const open = parse12HourTime(`${match[1]}:${match[2]} ${match[3]}`);
+  const close = parse12HourTime(`${match[4]}:${match[5]} ${match[6]}`);
+  if (open === null || close === null || close <= open) return null;
+  return { open, close };
 }
 
 export function formatTime(minutes: number) {
@@ -58,17 +89,74 @@ export function nepalNow() {
 export function makeBookableStartTimes(
   duration: number,
   bookingDate: string,
+  hours: BookingHours,
 ) {
-  const latestStart = BOOKING_HOURS.close - duration * 60;
+  if (!Number.isInteger(duration) || duration < 1 || hours.close <= hours.open) {
+    return [];
+  }
+  const latestStart = hours.close - duration * 60;
   const now = nepalNow();
   const earliestStart =
     bookingDate === now.date
-      ? Math.max(BOOKING_HOURS.open, Math.ceil((now.minutes + 1) / 60) * 60)
-      : BOOKING_HOURS.open;
+      ? Math.max(
+          hours.open,
+          hours.open +
+            Math.ceil((now.minutes + 1 - hours.open) / 60) * 60,
+        )
+      : hours.open;
   const starts: string[] = [];
 
   for (let minute = earliestStart; minute <= latestStart; minute += 60) {
     starts.push(formatTime(minute));
   }
   return starts;
+}
+
+export function makeOperatingTimeBoundaries(hours: BookingHours) {
+  if (hours.close <= hours.open) return [];
+  const boundaries: string[] = [];
+  for (let minute = hours.open; minute < hours.close; minute += 60) {
+    boundaries.push(formatTime(minute));
+  }
+  boundaries.push(formatTime(hours.close));
+  return boundaries;
+}
+
+export function isWithinOperatingHours(
+  start: number,
+  end: number,
+  hours: BookingHours,
+) {
+  return (
+    Number.isInteger(start) &&
+    Number.isInteger(end) &&
+    start >= hours.open &&
+    end <= hours.close &&
+    end > start &&
+    (start - hours.open) % 60 === 0 &&
+    ((end - hours.open) % 60 === 0 || end === hours.close)
+  );
+}
+
+export function overlapsMaintenance(
+  start: number,
+  end: number,
+  courtNumber: number | null,
+  intervals: MaintenanceInterval[],
+) {
+  return intervals.some((interval) => {
+    if (
+      courtNumber !== null &&
+      interval.courtNumber !== null &&
+      interval.courtNumber !== courtNumber
+    ) {
+      return false;
+    }
+    const intervalStart = parseTime(interval.startTime);
+    const intervalEnd = parseTime(interval.endTime);
+    if (intervalStart === null || intervalEnd === null || intervalEnd <= intervalStart) {
+      return true;
+    }
+    return start < intervalEnd && end > intervalStart;
+  });
 }

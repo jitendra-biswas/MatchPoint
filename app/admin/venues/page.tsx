@@ -1,13 +1,13 @@
-import { currentUser } from "@clerk/nextjs/server";
 import { redirect } from "next/navigation";
 import Link from "next/link";
 import Image from "next/image";
-import { UserButton } from "@clerk/nextjs";
 import { prisma } from "@/lib/prisma";
+import { requireAppRolePage } from "@/lib/app-authorization";
 import AdminSidebar from "../components/AdminSidebar";
 import { setVenueVerificationStatus } from "../verification/actions";
 import VenueRemoveButton from "./VenueRemoveButton";
-import { LuBuilding2, LuCheck, LuMapPin, LuPhone, LuSearch, LuUsers, LuX } from "react-icons/lu";
+import VenueFilters from "./VenueFilters";
+import { LuBuilding2, LuCheck, LuMapPin, LuPhone, LuUsers, LuX } from "react-icons/lu";
 
 export const instant = false;
 
@@ -49,9 +49,7 @@ export default async function AdminVenuesPage({
 }: {
   searchParams: Promise<{ query?: string; city?: string; status?: string; offset?: string }>;
 }) {
-  const user = await currentUser();
-  if (!user) redirect("/sign-in");
-  if (user.publicMetadata?.role !== "admin") redirect("/dashboard");
+  await requireAppRolePage("admin");
 
   const params = await searchParams;
   const query = params.query?.trim().slice(0, 100) ?? "";
@@ -119,20 +117,7 @@ export default async function AdminVenuesPage({
       <AdminSidebar />
 
       <div className="min-h-screen lg:pl-[260px]">
-        <header className="sticky top-0 z-40 flex h-20 items-center justify-between border-b border-zinc-800 bg-[#0C1114]/90 px-6 pl-16 backdrop-blur-xl lg:px-8">
-          <div>
-            <p className="text-sm font-bold text-white">Venue Management</p>
-            <p className="text-xs text-zinc-500">Review registered venues and owner details</p>
-          </div>
-          <div className="flex items-center gap-4">
-            <span className="hidden rounded-lg border border-[#B7F34A]/20 bg-[#B7F34A]/10 px-3 py-1.5 text-[10px] font-bold uppercase tracking-wider text-[#B7F34A] sm:block">
-              {totalCount.toLocaleString()} Venues
-            </span>
-            <UserButton />
-          </div>
-        </header>
-
-        <main className="mx-auto max-w-[1600px] space-y-6 p-5 sm:p-8">
+        <main className="mx-auto max-w-[1600px] space-y-6 p-5 pt-20 lg:p-8">
           <section className="rounded-2xl border border-zinc-800 bg-[#111820] p-6 sm:p-8">
             <span className="mb-3 inline-block rounded-md border border-[#B7F34A]/30 bg-[#B7F34A]/10 px-3 py-1 text-xs font-bold uppercase tracking-wider text-[#B7F34A]">
               Platform Directory
@@ -177,52 +162,12 @@ export default async function AdminVenuesPage({
                   {status !== "ALL" ? ` · ${status.toLowerCase()}` : ""}
                 </p>
               </div>
-              <form action="/admin/venues" method="get" className="flex flex-col gap-2 sm:flex-row">
-                <label className="sr-only" htmlFor="venue-city">Filter by city</label>
-                <select
-                  id="venue-city"
-                  name="city"
-                  defaultValue={city}
-                  className="rounded-xl border border-zinc-700 bg-[#0C1114] px-3 py-2.5 text-xs text-zinc-200 focus:border-[#B7F34A] focus:outline-none"
-                >
-                  <option value="">All cities</option>
-                  {cities.map(({ city: venueCity }) => (
-                    <option key={venueCity} value={venueCity}>{venueCity}</option>
-                  ))}
-                </select>
-                <label className="sr-only" htmlFor="venue-status">Filter by verification status</label>
-                <select
-                  id="venue-status"
-                  name="status"
-                  defaultValue={status}
-                  className="rounded-xl border border-zinc-700 bg-[#0C1114] px-3 py-2.5 text-xs text-zinc-200 focus:border-[#B7F34A] focus:outline-none"
-                >
-                  <option value="ALL">All statuses</option>
-                  <option value="PENDING">Pending review</option>
-                  <option value="APPROVED">Approved</option>
-                  <option value="REJECTED">Rejected</option>
-                </select>
-                <div className="flex gap-2">
-                  <label className="relative min-w-0 flex-1 sm:w-64">
-                    <LuSearch className="absolute left-3 top-1/2 -translate-y-1/2 text-zinc-500" />
-                    <input
-                      type="search"
-                      name="query"
-                      defaultValue={query}
-                      placeholder="Search venue, address, phone"
-                      className="w-full rounded-xl border border-zinc-700 bg-[#0C1114] py-2.5 pl-9 pr-3 text-xs text-white placeholder:text-zinc-500 focus:border-[#B7F34A] focus:outline-none"
-                    />
-                  </label>
-                  <button type="submit" className="rounded-xl bg-[#B7F34A] px-4 py-2.5 text-xs font-bold text-zinc-950 transition hover:bg-[#c9ff65]">
-                    Filter
-                  </button>
-                  {(query || city || status !== "ALL") && (
-                    <Link href="/admin/venues" className="inline-flex items-center rounded-xl border border-zinc-700 px-3 py-2.5 text-xs font-semibold text-zinc-300 hover:border-zinc-500">
-                      Clear
-                    </Link>
-                  )}
-                </div>
-              </form>
+              <VenueFilters
+                cities={cities}
+                city={city}
+                status={status}
+                query={query}
+              />
             </div>
 
             {venues.length === 0 ? (
@@ -259,14 +204,21 @@ export default async function AdminVenuesPage({
                           <h3 className="truncate text-base font-bold text-zinc-100">{venue.name}</h3>
                           <p className="mt-1 line-clamp-2 text-xs text-zinc-400">{venue.address}</p>
                         </div>
-                        {(() => {
+                        <div className="flex shrink-0 flex-col items-end gap-1">
+                          {(() => {
                           const verification = getVerificationBadge(venue.verificationStatus);
                           return (
-                            <span className={`shrink-0 rounded-full border px-2.5 py-1 text-[10px] font-bold ${verification.className}`}>
+                            <span className={`rounded-full border px-2.5 py-1 text-[10px] font-bold ${verification.className}`}>
                               {verification.label}
                             </span>
                           );
-                        })()}
+                          })()}
+                          {venue.isArchived && (
+                            <span className="rounded-full border border-zinc-600 bg-zinc-800 px-2.5 py-1 text-[10px] font-bold text-zinc-300">
+                              Archived
+                            </span>
+                          )}
+                        </div>
                       </div>
                       {venue.verificationStatus === "PENDING" && (
                         <div className="rounded-xl border border-amber-400/20 bg-amber-400/5 p-3">
@@ -306,7 +258,7 @@ export default async function AdminVenuesPage({
                         </div>
                         <div>
                           <p className="text-[10px] uppercase tracking-wide text-zinc-500">Starting rate</p>
-                          <p className="mt-1 text-xs font-bold text-[#B7F34A]">{formatPrice(venue.startingPrice)} / hr</p>
+                          <p className="mt-1 text-xs font-bold text-[#B7F34A]">{formatPrice(Number(venue.startingPrice))} / hr</p>
                         </div>
                       </div>
                       <div className="space-y-2 text-xs">

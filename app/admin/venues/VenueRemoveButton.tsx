@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { LuTrash2 } from "react-icons/lu";
+import { toast } from "react-toastify";
 import { deleteAdminVenue } from "./actions";
 
 export default function VenueRemoveButton({
@@ -12,7 +13,6 @@ export default function VenueRemoveButton({
   venueName: string;
 }) {
   const [isRemoving, setIsRemoving] = useState(false);
-  const [errorMessage, setErrorMessage] = useState("");
 
   async function handleRemove() {
     if (
@@ -24,11 +24,11 @@ export default function VenueRemoveButton({
     }
 
     setIsRemoving(true);
-    setErrorMessage("");
     try {
       await deleteAdminVenue(venueId);
+      toast.success("Venue removed.");
     } catch (error) {
-      setErrorMessage(
+      toast.error(
         error instanceof Error ? error.message : "Could not remove this venue.",
       );
     } finally {
@@ -47,11 +47,6 @@ export default function VenueRemoveButton({
         <LuTrash2 size={14} />
         {isRemoving ? "Removing..." : "Remove venue"}
       </button>
-      {errorMessage && (
-        <p role="alert" className="mt-2 text-xs text-red-300">
-          {errorMessage}
-        </p>
-      )}
     </div>
   );
 }

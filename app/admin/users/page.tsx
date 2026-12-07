@@ -1,7 +1,7 @@
-import { clerkClient, currentUser } from "@clerk/nextjs/server";
+import { clerkClient } from "@clerk/nextjs/server";
 import { redirect } from "next/navigation";
 import Link from "next/link";
-import { UserButton } from "@clerk/nextjs";
+import { requireAppRolePage } from "@/lib/app-authorization";
 import AdminSidebar from "../components/AdminSidebar";
 import AdminUsersTable from "./users-table";
 
@@ -20,9 +20,7 @@ export default async function AdminUsersPage({
 }: {
   searchParams: Promise<{ query?: string; offset?: string }>;
 }) {
-  const user = await currentUser();
-  if (!user) redirect("/sign-in");
-  if (user.publicMetadata?.role !== "admin") redirect("/dashboard");
+  await requireAppRolePage("admin");
 
   const params = await searchParams;
   const query = params.query?.trim().slice(0, 100) ?? "";
@@ -57,9 +55,7 @@ export default async function AdminUsersPage({
     phone: account.primaryPhoneNumber?.phoneNumber ?? "—",
     imageUrl: account.imageUrl,
     role:
-      account.publicMetadata?.role ??
-      account.unsafeMetadata?.role ??
-      "player",
+      account.publicMetadata?.role ?? "player",
     createdAt: account.createdAt,
     lastSignInAt: account.lastSignInAt,
   }));
@@ -74,20 +70,7 @@ export default async function AdminUsersPage({
       <AdminSidebar />
 
       <div className="min-h-screen lg:pl-[260px]">
-        <header className="sticky top-0 z-40 flex h-20 items-center justify-between border-b border-zinc-800 bg-[#0C1114]/90 px-6 pl-16 backdrop-blur-xl lg:px-8">
-          <div>
-            <p className="text-sm font-bold text-white">User Management</p>
-            <p className="text-xs text-zinc-500">Review platform accounts and account activity</p>
-          </div>
-          <div className="flex items-center gap-4">
-            <span className="hidden rounded-lg border border-[#B7F34A]/20 bg-[#B7F34A]/10 px-3 py-1.5 text-[10px] font-bold uppercase tracking-wider text-[#B7F34A] sm:block">
-              {result.totalCount.toLocaleString()} Accounts
-            </span>
-            <UserButton />
-          </div>
-        </header>
-
-        <main className="mx-auto max-w-[1600px] space-y-6 p-5 sm:p-8">
+        <main className="mx-auto max-w-[1600px] space-y-6 p-5 pt-20 lg:p-8">
           <section className="rounded-2xl border border-zinc-800 bg-[#111820] p-6 sm:p-8">
             <span className="mb-3 inline-block rounded-md border border-[#B7F34A]/30 bg-[#B7F34A]/10 px-3 py-1 text-xs font-bold uppercase tracking-wider text-[#B7F34A]">
               Platform Directory

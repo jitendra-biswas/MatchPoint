@@ -1,7 +1,9 @@
 import type { Metadata } from 'next'
 import { ClerkProvider } from '@clerk/nextjs'
 
+import 'react-toastify/dist/ReactToastify.css'
 import './globals.css'
+import ToastProvider from './ToastProvider'
 
 export const metadata: Metadata = {
   title: 'MatchPoint - Futsal Management System',
@@ -18,6 +20,7 @@ export default function RootLayout({
       <body className="flex min-h-full flex-col bg-[#0C1114] text-white">
         <ClerkProvider>
           {children}
+          <ToastProvider />
         </ClerkProvider>
       </body>
     </html>

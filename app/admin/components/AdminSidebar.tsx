@@ -108,7 +108,8 @@ export default function AdminSidebar() {
         {/* Brand */}
         <div className="flex h-20 shrink-0 items-center justify-between border-b border-zinc-800 px-5">
           <Link
-            href="/admin"
+            href="/"
+            aria-label="Go to MatchPoint home"
             className="flex min-w-0 items-center gap-3"
             onClick={() => setMobileOpen(false)}
           >

@@ -1,16 +1,20 @@
 "use server";
 
-import { currentUser } from "@clerk/nextjs/server";
 import { revalidatePath } from "next/cache";
 import { Prisma } from "@/app/generated/prisma/client";
 import { ensurePlayerAccount } from "@/lib/player-account";
+import { multiplyNprAmount } from "@/lib/money";
 import { prisma } from "@/lib/prisma";
+import { assertBookingPaymentAttemptsFailed } from "@/lib/esewa-payment-service";
+import { requirePlayerUser } from "@/lib/player-authorization";
 import {
-  BOOKING_HOURS,
+  isWithinOperatingHours,
   isValidDateKey,
   makeBookableStartTimes,
   nepalNow,
+  overlapsMaintenance,
   parseTime,
+  parseVenueTiming,
 } from "@/lib/booking-time";
 
 interface CreateBookingInput {
@@ -27,8 +31,7 @@ export async function getStartTimeAvailability(
   courtNumber: number,
   duration: number,
 ) {
-  const user = await currentUser();
-  if (!user) throw new Error("Sign in to check court availability.");
+  await requirePlayerUser();
   if (
     typeof venueId !== "string" ||
     !venueId ||
@@ -55,24 +58,32 @@ export async function getStartTimeAvailability(
   }
 
   const venue = await prisma.venue.findFirst({
-    where: { id: venueId, verificationStatus: "APPROVED" },
-    select: { id: true, availableCourts: true },
+    where: { id: venueId, verificationStatus: "APPROVED", isArchived: false },
+    select: { id: true, availableCourts: true, timing: true },
   });
   if (!venue) throw new Error("This venue is not available for bookings.");
   if (courtNumber > venue.availableCourts) throw new Error("That court does not exist.");
 
-  const starts = makeBookableStartTimes(duration, bookingDate);
+  const hours = parseVenueTiming(venue.timing);
+  if (!hours) throw new Error("This venue's operating hours need to be updated.");
+  const starts = makeBookableStartTimes(duration, bookingDate, hours);
   if (starts.length === 0) return [];
 
-  const existingBookings = await prisma.booking.findMany({
-    where: {
-      venueId,
-      bookingDate,
-      courtNumber,
-      status: { in: ["PENDING", "CONFIRMED"] },
-    },
-    select: { startTime: true, duration: true },
-  });
+  const [existingBookings, maintenanceBlocks] = await Promise.all([
+    prisma.booking.findMany({
+      where: {
+        venueId,
+        bookingDate,
+        courtNumber,
+        status: { in: ["PENDING", "CONFIRMED"] },
+      },
+      select: { startTime: true, duration: true },
+    }),
+    prisma.maintenanceBlock.findMany({
+      where: { venueId, bookingDate },
+      select: { courtNumber: true, startTime: true, endTime: true },
+    }),
+  ]);
 
   return starts.map((startTime) => {
     const start = parseTime(startTime);
@@ -84,13 +95,18 @@ export async function getStartTimeAvailability(
       const bookedEnd = bookedStart + booking.duration * 60;
       return start < bookedEnd && end > bookedStart;
     });
-    return { time: startTime, available: !isBooked };
+    const isUnderMaintenance = overlapsMaintenance(
+      start,
+      end,
+      courtNumber,
+      maintenanceBlocks,
+    );
+    return { time: startTime, available: !isBooked && !isUnderMaintenance };
   });
 }
 
 export async function createPlayerBooking(input: CreateBookingInput) {
-  const user = await currentUser();
-  if (!user) throw new Error("Sign in before requesting a booking.");
+  const user = await requirePlayerUser();
   if (!input || typeof input !== "object") {
     throw new Error("Booking details are required.");
   }
@@ -124,23 +140,22 @@ export async function createPlayerBooking(input: CreateBookingInput) {
   if (daysAhead > 7) throw new Error("Bookings can be made up to seven days ahead.");
 
   const venue = await prisma.venue.findFirst({
-    where: { id: venueId, verificationStatus: "APPROVED" },
+    where: { id: venueId, verificationStatus: "APPROVED", isArchived: false },
     select: {
       id: true,
       name: true,
       availableCourts: true,
       startingPrice: true,
+      timing: true,
     },
   });
   if (!venue) throw new Error("This venue is no longer available for bookings.");
   if (courtNumber > venue.availableCourts) throw new Error("That court does not exist.");
 
-  if (
-    start < BOOKING_HOURS.open ||
-    start + duration * 60 > BOOKING_HOURS.close ||
-    (start - BOOKING_HOURS.open) % 60 !== 0
-  ) {
-    throw new Error("Choose a start time and duration that fit between 5:00 AM and 10:00 PM.");
+  const hours = parseVenueTiming(venue.timing);
+  if (!hours) throw new Error("This venue's operating hours need to be updated.");
+  if (!isWithinOperatingHours(start, start + duration * 60, hours)) {
+    throw new Error("Choose a start time and duration within this venue's operating hours.");
   }
 
   const storedUser = await ensurePlayerAccount(user);
@@ -167,6 +182,21 @@ export async function createPlayerBooking(input: CreateBookingInput) {
           throw new Error("This court and time were just booked. Please choose another slot.");
         }
 
+        const maintenanceBlocks = await transaction.maintenanceBlock.findMany({
+          where: { venueId, bookingDate },
+          select: { courtNumber: true, startTime: true, endTime: true },
+        });
+        if (
+          overlapsMaintenance(
+            start,
+            start + duration * 60,
+            courtNumber,
+            maintenanceBlocks,
+          )
+        ) {
+          throw new Error("This court is unavailable for maintenance during that time.");
+        }
+
         return transaction.booking.create({
           data: {
             userId: storedUser.id,
@@ -175,10 +205,10 @@ export async function createPlayerBooking(input: CreateBookingInput) {
             startTime,
             duration,
             courtNumber,
-            amount: venue.startingPrice * duration,
+            amount: multiplyNprAmount(venue.startingPrice, duration),
             status: "PENDING",
           },
-          select: { id: true, status: true },
+          select: { id: true, status: true, amount: true },
         });
       },
       { isolationLevel: Prisma.TransactionIsolationLevel.Serializable },
@@ -188,7 +218,7 @@ export async function createPlayerBooking(input: CreateBookingInput) {
     revalidatePath("/player");
     revalidatePath("/player/payments");
     revalidatePath("/owner/booking-desk");
-    return booking;
+    return { ...booking, amount: Number(booking.amount) };
   } catch (error) {
     if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2034") {
       throw new Error("This court and time were just booked. Please choose another slot.");
@@ -198,8 +228,7 @@ export async function createPlayerBooking(input: CreateBookingInput) {
 }
 
 export async function cancelPlayerBooking(bookingId: string) {
-  const user = await currentUser();
-  if (!user) throw new Error("Sign in to manage your bookings.");
+  const user = await requirePlayerUser();
   if (typeof bookingId !== "string" || !bookingId.trim()) {
     throw new Error("Choose a valid booking.");
   }
@@ -228,6 +257,16 @@ export async function cancelPlayerBooking(bookingId: string) {
   }
 
   const updated = await prisma.$transaction(async (transaction) => {
+    const completedPayment = await transaction.paymentAttempt.findFirst({
+      where: { bookingId: booking.id, status: "COMPLETE" },
+      select: { id: true },
+    });
+    if (completedPayment) {
+      throw new Error(
+        "This booking has been paid online. Contact the venue to arrange cancellation; MatchPoint does not process refunds yet.",
+      );
+    }
+
     const result = await transaction.booking.updateMany({
       where: { id: booking.id, userId: booking.userId, status: booking.status },
       data: { status: "CANCELLED" },
@@ -251,8 +290,7 @@ export async function cancelPlayerBooking(bookingId: string) {
 }
 
 export async function deletePlayerBooking(bookingId: string) {
-  const user = await currentUser();
-  if (!user) throw new Error("Sign in to manage your bookings.");
+  const user = await requirePlayerUser();
   if (typeof bookingId !== "string" || !bookingId.trim()) {
     throw new Error("Choose a valid booking.");
   }
@@ -285,17 +323,71 @@ export async function deletePlayerBooking(bookingId: string) {
     throw new Error("Upcoming bookings cannot be deleted. Cancel the booking instead.");
   }
 
-  const deleted = await prisma.booking.deleteMany({
-    where: {
-      id: booking.id,
-      userId: booking.userId,
-      bookingDate: booking.bookingDate,
-      startTime: booking.startTime,
-      status: booking.status,
-    },
-  });
-  if (deleted.count !== 1) {
-    throw new Error("This booking changed while you were deleting it. Refresh and try again.");
+  if (isCancelled) {
+    await assertBookingPaymentAttemptsFailed(booking.id);
+  }
+
+  try {
+    await prisma.$transaction(
+      async (transaction) => {
+        if (isCancelled) {
+          const unresolvedAttempt = await transaction.paymentAttempt.findFirst({
+            where: {
+              bookingId: booking.id,
+              status: { in: ["INITIATED", "COMPLETE"] },
+            },
+            select: { status: true },
+          });
+          if (unresolvedAttempt?.status === "COMPLETE") {
+            throw new Error(
+              "This booking has a completed eSewa payment and cannot be deleted.",
+            );
+          }
+          if (unresolvedAttempt) {
+            throw new Error(
+              "eSewa is still processing this payment. Try deleting the history again after it has a final status.",
+            );
+          }
+          await transaction.paymentAttempt.deleteMany({
+            where: { bookingId: booking.id, status: "FAILED" },
+          });
+        } else {
+          const paymentAttempt = await transaction.paymentAttempt.findFirst({
+            where: { bookingId: booking.id },
+            select: { id: true },
+          });
+          if (paymentAttempt) {
+            throw new Error("Bookings with payment history cannot be deleted.");
+          }
+        }
+
+        const deleted = await transaction.booking.deleteMany({
+          where: {
+            id: booking.id,
+            userId: booking.userId,
+            bookingDate: booking.bookingDate,
+            startTime: booking.startTime,
+            status: booking.status,
+          },
+        });
+        if (deleted.count !== 1) {
+          throw new Error(
+            "This booking changed while you were deleting it. Refresh and try again.",
+          );
+        }
+      },
+      { isolationLevel: Prisma.TransactionIsolationLevel.Serializable },
+    );
+  } catch (error) {
+    if (
+      error instanceof Prisma.PrismaClientKnownRequestError &&
+      error.code === "P2034"
+    ) {
+      throw new Error(
+        "This booking changed while you were deleting it. Refresh and try again.",
+      );
+    }
+    throw error;
   }
 
   revalidatePath("/player/bookings");

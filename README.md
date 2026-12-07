@@ -1,36 +1,42 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# MatchPoint
 
-## Getting Started
+MatchPoint is a futsal venue booking platform built with Next.js, Clerk, Prisma, and PostgreSQL.
 
-First, run the development server:
+## Local setup
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+1. Install dependencies with `npm install`.
+2. Copy `.env.example` to `.env` and configure the database, Clerk, eSewa, and application URL values.
+3. Generate the Prisma client and apply database migrations:
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+   ```bash
+   npx prisma generate
+   npx prisma migrate deploy
+   ```
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+4. Start the development server with `npm run dev`.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+The Prisma CLI uses `DIRECT_URL` for migrations; the application uses `DATABASE_URL`.
+Set `APP_URL` to the canonical URL of the application. eSewa must be able to reach
+the success and failure return URLs, so local testing requires a public HTTPS tunnel
+and `APP_URL` set to that tunnel URL.
 
-## Learn More
+## eSewa sandbox payments
 
-To learn more about Next.js, take a look at the following resources:
+Set `ESEWA_PRODUCT_CODE` and `ESEWA_SECRET_KEY` to the UAT credentials from the
+[eSewa ePay documentation](https://developer.esewa.com.np/pages/Epay). The app
+posts a signed checkout request to eSewa's sandbox. A redirect back to MatchPoint
+does not confirm a booking by itself: the backend queries eSewa's transaction
+status API and confirms the booking only when the verified amount, product code,
+and transaction UUID match the saved payment attempt.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Payments are sandbox-only and do not transfer real money. Khalti, venue payout
+accounts, automated payouts, and walk-in payment collection tracking are not
+implemented. Owner payment analytics include only confirmed eSewa sandbox
+transactions; reservation amounts and walk-in bookings are not proof of money
+collected. MatchPoint currently does not process refunds; paid bookings cannot
+be cancelled or deleted through the player/owner booking controls.
+Players may cancel a booking while an eSewa payment is still processing, but the
+payment could complete afterward. Such payments do not confirm the cancelled
+booking and require manual support to resolve.
+Cancelled bookings can be deleted after all eSewa attempts are confirmed failed;
+successful or unresolved payment attempts remain protected.

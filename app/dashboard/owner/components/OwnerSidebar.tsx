@@ -49,7 +49,7 @@ export default function OwnerSidebar({
     >
       <div className="flex h-full flex-col overflow-y-auto p-5">
         <div className="flex items-center justify-between border-b border-zinc-800/80 pb-6">
-          <Link href="/" className="flex items-center gap-3">
+          <Link href="/" aria-label="Match Point home" className="flex items-center gap-3">
             <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-zinc-700 bg-[#161F29]">
               <SlTrophy className="text-lg text-[#B7F34A]" />
             </div>

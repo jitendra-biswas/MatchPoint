@@ -57,6 +57,16 @@ export type Venue = Prisma.VenueModel
  */
 export type Booking = Prisma.BookingModel
 /**
+ * Model MaintenanceBlock
+ * 
+ */
+export type MaintenanceBlock = Prisma.MaintenanceBlockModel
+/**
+ * Model PaymentAttempt
+ * 
+ */
+export type PaymentAttempt = Prisma.PaymentAttemptModel
+/**
  * Model Team
  * 
  */

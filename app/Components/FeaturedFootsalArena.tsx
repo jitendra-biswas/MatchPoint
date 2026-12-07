@@ -6,13 +6,15 @@ import Link from "next/link";
 import { useState } from "react";
 import { LiaAngleRightSolid } from "react-icons/lia";
 import { useUser, useClerk } from "@clerk/nextjs";
+import { toast } from "react-toastify";
+import { canUsePlayerFeatures } from "@/lib/client-authorization";
 import type { FutsalArena } from "@/lib/venue-types";
 
 export type { FutsalArena } from "@/lib/venue-types";
 
 const FeaturedFootsalArena = ({ arenas }: { arenas: FutsalArena[] }) => {
   const [selectedArena, setSelectedArena] = useState<FutsalArena | null>(null);
-  const { isLoaded, isSignedIn } = useUser();
+  const { isLoaded, isSignedIn, user } = useUser();
   const { redirectToSignIn } = useClerk();
 
   const futsalArenas = arenas.slice(0, 3);
@@ -24,6 +26,10 @@ const FeaturedFootsalArena = ({ arenas }: { arenas: FutsalArena[] }) => {
       redirectToSignIn({
         redirectUrl: window.location.href,
       });
+      return;
+    }
+    if (!canUsePlayerFeatures(user)) {
+      toast.info("Booking is only available to verified player accounts.");
       return;
     }
 

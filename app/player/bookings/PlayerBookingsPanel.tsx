@@ -3,6 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { toast } from "react-toastify";
 import {
   LuArrowUpRight,
   LuCalendarDays,
@@ -12,6 +13,7 @@ import {
   LuX,
 } from "react-icons/lu";
 import VenueShareButton from "@/app/Components/VenueShareButton";
+import EsewaPaymentButton from "./EsewaPaymentButton";
 import { cancelPlayerBooking, deletePlayerBooking } from "./actions";
 import { nepalNow, parseTime, formatTime } from "@/lib/booking-time";
 
@@ -23,6 +25,8 @@ export interface PlayerBookingView {
   courtNumber: number;
   amount: number;
   status: "PENDING" | "CONFIRMED" | "CANCELLED";
+  paymentAttemptStatus: "INITIATED" | "COMPLETE" | "FAILED" | null;
+  hasPaymentAttempt: boolean;
   venue: {
     id: string;
     name: string;
@@ -78,14 +82,15 @@ function formatEndTime(startTime: string, duration: number) {
 
 export default function PlayerBookingsPanel({
   bookings,
+  paymentNotice,
 }: {
   bookings: PlayerBookingView[];
+  paymentNotice?: string;
 }) {
   const router = useRouter();
   const [filter, setFilter] = useState<BookingFilter>("ALL");
   const [cancellingId, setCancellingId] = useState<string | null>(null);
   const [deletingId, setDeletingId] = useState<string | null>(null);
-  const [errorMessage, setErrorMessage] = useState("");
 
   const upcoming = bookings.filter(
     (booking) => booking.status !== "CANCELLED" && isUpcoming(booking),
@@ -112,34 +117,36 @@ export default function PlayerBookingsPanel({
 
   const handleCancel = async (bookingId: string) => {
     const booking = bookings.find((item) => item.id === bookingId);
-    const confirmation = booking?.status === "CONFIRMED"
-      ? "Cancel this confirmed booking?"
-      : "Cancel this booking request?";
+    const confirmation = booking?.paymentAttemptStatus === "INITIATED"
+      ? "Cancel while eSewa is still processing? The payment could still complete after cancellation, and MatchPoint cannot automatically refund it."
+      : booking?.status === "CONFIRMED"
+        ? "Cancel this confirmed booking?"
+        : "Cancel this booking request?";
     if (!window.confirm(confirmation)) return;
     setCancellingId(bookingId);
-    setErrorMessage("");
     try {
       await cancelPlayerBooking(bookingId);
+      toast.success("Booking cancelled.");
       router.refresh();
     } catch (error) {
-      setErrorMessage(error instanceof Error ? error.message : "Could not cancel this booking.");
+      toast.error(error instanceof Error ? error.message : "Could not cancel this booking.");
     } finally {
       setCancellingId(null);
     }
   };
 
   const handleDelete = async (bookingId: string) => {
-    if (!window.confirm("Permanently delete this booking from your history? This cannot be undone.")) {
+    if (!window.confirm("Permanently delete this booking and any failed eSewa attempts from history? Successful or unresolved payments cannot be deleted. This cannot be undone.")) {
       return;
     }
 
     setDeletingId(bookingId);
-    setErrorMessage("");
     try {
       await deletePlayerBooking(bookingId);
+      toast.success("Booking deleted.");
       router.refresh();
     } catch (error) {
-      setErrorMessage(error instanceof Error ? error.message : "Could not delete this booking.");
+      toast.error(error instanceof Error ? error.message : "Could not delete this booking.");
     } finally {
       setDeletingId(null);
     }
@@ -147,6 +154,31 @@ export default function PlayerBookingsPanel({
 
   return (
     <div className="space-y-5">
+      {paymentNotice === "success" && (
+        <p role="status" className="rounded-xl border border-emerald-500/20 bg-emerald-500/10 p-4 text-sm text-emerald-200">
+          eSewa verified your payment and the booking is confirmed.
+        </p>
+      )}
+      {paymentNotice === "failed" && (
+        <p role="alert" className="rounded-xl border border-amber-400/20 bg-amber-400/10 p-4 text-sm text-amber-200">
+          The eSewa payment was not completed. You can try again from the pending booking.
+        </p>
+      )}
+      {paymentNotice === "verification-pending" && (
+        <p role="status" className="rounded-xl border border-amber-400/20 bg-amber-400/10 p-4 text-sm text-amber-200">
+          Payment verification is still pending. Use “Check payment status” before retrying.
+        </p>
+      )}
+      {paymentNotice === "verification-failed" && (
+        <p role="alert" className="rounded-xl border border-red-500/20 bg-red-500/10 p-4 text-sm text-red-200">
+          MatchPoint could not match the eSewa return to a payment attempt.
+        </p>
+      )}
+      {paymentNotice === "booking-inactive" && (
+        <p role="alert" className="rounded-xl border border-red-500/20 bg-red-500/10 p-4 text-sm text-red-200">
+          eSewa reports a completed payment, but the booking is no longer active. Contact support.
+        </p>
+      )}
       <section className="relative overflow-hidden rounded-2xl border border-zinc-800 bg-[#161F29] p-5 sm:p-7">
         <div className="pointer-events-none absolute -right-8 -top-10 h-48 w-48 rounded-full bg-[#B7F34A]/5 blur-3xl" />
         <div className="relative flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
@@ -173,7 +205,7 @@ export default function PlayerBookingsPanel({
       <section aria-label="Booking summary" className="grid gap-3 sm:grid-cols-3">
         {[
           { label: "Upcoming", value: upcoming, icon: LuCalendarDays },
-          { label: "Awaiting confirmation", value: pending, icon: LuClock3 },
+          { label: "Awaiting payment", value: pending, icon: LuClock3 },
           { label: "Confirmed", value: confirmed, icon: LuMapPin },
         ].map((item) => {
           const Icon = item.icon;
@@ -222,19 +254,17 @@ export default function PlayerBookingsPanel({
           </div>
         </div>
 
-        {errorMessage && (
-          <p role="alert" className="border-b border-red-500/20 bg-red-500/5 px-5 py-3 text-xs text-red-300">
-            {errorMessage}
-          </p>
-        )}
-
         {filteredBookings.length > 0 ? (
           <div className="divide-y divide-zinc-800">
             {filteredBookings.map((booking) => {
               const canCancel =
                 (booking.status === "PENDING" || booking.status === "CONFIRMED") &&
-                isUpcoming(booking);
-              const canDelete = booking.status === "CANCELLED" || hasEnded(booking);
+                isUpcoming(booking) &&
+                booking.paymentAttemptStatus !== "COMPLETE";
+              const canDelete =
+                booking.status === "CANCELLED"
+                  ? booking.paymentAttemptStatus !== "COMPLETE"
+                  : !booking.hasPaymentAttempt && hasEnded(booking);
               return (
                 <article key={booking.id} className="flex flex-col gap-4 p-4 sm:p-5 md:flex-row md:items-center">
                   <Link
@@ -263,7 +293,7 @@ export default function PlayerBookingsPanel({
                           {booking.venue.name}
                         </h3>
                         <span className={`rounded-full border px-2.5 py-1 text-[9px] font-bold uppercase tracking-wide ${statusStyles[booking.status]}`}>
-                          {booking.status === "PENDING" ? "Awaiting confirmation" : booking.status}
+                          {booking.status === "PENDING" ? "Awaiting payment" : booking.status}
                         </span>
                       </div>
                       <p className="mt-1 flex items-center gap-1.5 text-xs text-zinc-500">
@@ -289,14 +319,27 @@ export default function PlayerBookingsPanel({
                   <div className="flex items-center justify-between gap-4 border-t border-zinc-800 pt-3 md:block md:border-0 md:pt-0 md:text-right">
                     <div>
                       <p className="text-[9px] font-bold uppercase tracking-wide text-zinc-500">
-                        Estimated total
+                        Booking total
                       </p>
                       <p className="mt-1 text-lg font-extrabold text-[#B7F34A]">
                         NPR {booking.amount.toLocaleString("en-NP")}
                       </p>
-                      <p className="text-[9px] text-zinc-500">Pay at venue</p>
+                      <p className="text-[9px] text-zinc-500">
+                        {booking.paymentAttemptStatus === "COMPLETE"
+                          ? "Paid with eSewa"
+                          : booking.status === "PENDING"
+                            ? "Payment required"
+                            : "No online payment"}
+                      </p>
                     </div>
                     <div className="flex flex-col items-end gap-2">
+                      {booking.status === "PENDING" && (
+                        <EsewaPaymentButton
+                          bookingId={booking.id}
+                          checking={booking.paymentAttemptStatus === "INITIATED"}
+                          className="rounded-lg bg-[#B7F34A] px-3 py-2 text-[10px] font-bold text-zinc-950 transition hover:bg-[#c9ff65] disabled:opacity-50"
+                        />
+                      )}
                       <VenueShareButton
                         venueId={booking.venue.id}
                         venueName={booking.venue.name}
@@ -323,6 +366,11 @@ export default function PlayerBookingsPanel({
                           <LuTrash2 size={13} />
                           {deletingId === booking.id ? "Deleting..." : "Delete history"}
                         </button>
+                      )}
+                      {booking.paymentAttemptStatus === "COMPLETE" && (
+                        <span className="text-[10px] text-zinc-500">
+                          Contact the venue for cancellation or refund requests.
+                        </span>
                       )}
                     </div>
                   </div>

@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { LuCalendarDays, LuCreditCard, LuUsers } from "react-icons/lu";
+import EsewaPaymentButton from "@/app/player/bookings/EsewaPaymentButton";
 
 export interface PlayerPaymentBookingView {
   id: string;
@@ -10,6 +11,7 @@ export interface PlayerPaymentBookingView {
   duration: number;
   amount: number;
   status: "PENDING" | "CONFIRMED" | "CANCELLED";
+  paymentAttemptStatus: "INITIATED" | "COMPLETE" | "FAILED" | null;
   venueName: string;
   city: string;
 }
@@ -136,6 +138,13 @@ export default function PlayerPaymentsPanel({
                       ? `${formatPrice(booking.amount / playerCount)} each`
                       : "Enter 2–22 players"}
                   </span>
+                  {booking.status === "PENDING" && (
+                    <EsewaPaymentButton
+                      bookingId={booking.id}
+                      checking={booking.paymentAttemptStatus === "INITIATED"}
+                      className="rounded-lg bg-[#B7F34A] px-3 py-2 text-[10px] font-bold text-zinc-950 transition hover:bg-[#c9ff65] disabled:opacity-50"
+                    />
+                  )}
                 </div>
               </div>
             ))}
@@ -147,7 +156,7 @@ export default function PlayerPaymentsPanel({
         <div className="border-b border-zinc-800 p-5">
           <h2 className="text-sm font-bold text-zinc-100">Booking cost history</h2>
           <p className="mt-1 text-xs text-zinc-500">
-            MatchPoint currently records booking costs, not payment transactions.
+            Bookings are confirmed only after eSewa verifies the payment. Refunds are not currently supported.
           </p>
         </div>
         {bookings.length === 0 ? (
@@ -176,7 +185,7 @@ export default function PlayerPaymentsPanel({
                         ? "border-amber-400/20 bg-amber-400/10 text-amber-300"
                         : "border-zinc-700 bg-zinc-800 text-zinc-400"
                   }`}>
-                    {booking.status === "PENDING" ? "Awaiting confirmation" : booking.status}
+                    {booking.status === "PENDING" ? "Awaiting payment" : booking.status}
                   </span>
                   <span className="text-xs font-bold text-zinc-200">
                     {formatPrice(booking.amount)}

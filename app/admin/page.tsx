@@ -1,35 +1,49 @@
-import { currentUser } from "@clerk/nextjs/server";
-import { redirect } from "next/navigation";
+import { clerkClient } from "@clerk/nextjs/server";
 import Link from "next/link";
-import { UserButton } from "@clerk/nextjs";
+import { requireAppRolePage } from "@/lib/app-authorization";
 
 import AdminSidebar from "./components/AdminSidebar";
 import { prisma } from "@/lib/prisma";
 import OverviewCharts from "./overview-charts";
-
+import { nepalNow } from "@/lib/booking-time";
 import { LuBuilding2, LuCalendarCheck, LuClock, LuUsers } from "react-icons/lu";
-
 import { BsCheckCircle } from "react-icons/bs";
 
 export const instant = false;
 
 export default async function AdminPage() {
-  // Get authenticated Clerk user
-  const user = await currentUser();
+  const user = await requireAppRolePage("admin");
 
-  // Redirect unauthenticated users
-  if (!user) {
-    redirect("/sign-in");
-  }
+  const today = nepalNow().date;
+  const todayUtc = new Date(`${today}T00:00:00.000Z`);
+  const daysSinceMonday = (todayUtc.getUTCDay() + 6) % 7;
+  const weekStartDate = new Date(todayUtc);
+  weekStartDate.setUTCDate(weekStartDate.getUTCDate() - daysSinceMonday);
+  const weekEndDate = new Date(weekStartDate);
+  weekEndDate.setUTCDate(weekEndDate.getUTCDate() + 6);
+  const weekStart = weekStartDate.toISOString().slice(0, 10);
+  const weekEnd = weekEndDate.toISOString().slice(0, 10);
 
-  // Verify admin role using trusted public metadata
-  const role = user.publicMetadata?.role;
+  const activityStartDate = new Date(todayUtc);
+  activityStartDate.setUTCDate(activityStartDate.getUTCDate() - 6);
+  const activityStart = activityStartDate.toISOString().slice(0, 10);
+  const activityDates = Array.from({ length: 7 }, (_, index) => {
+    const date = new Date(activityStartDate);
+    date.setUTCDate(date.getUTCDate() + index);
+    return date.toISOString().slice(0, 10);
+  });
 
-  if (role !== "admin") {
-    redirect("/dashboard");
-  }
-
-  const [pendingVenueCount, verifiedVenueCount, pendingVenues] = await Promise.all([
+  const clerk = await clerkClient();
+  const [
+    userResult,
+    pendingVenueCount,
+    verifiedVenueCount,
+    pendingVenues,
+    weeklyBookingCount,
+    bookingActivityByDate,
+    venuesByCity,
+  ] = await Promise.all([
+    clerk.users.getUserList({ limit: 1 }),
     prisma.venue.count({ where: { verificationStatus: "PENDING" } }),
     prisma.venue.count({ where: { verificationStatus: "APPROVED" } }),
     prisma.venue.findMany({
@@ -45,7 +59,39 @@ export default async function AdminPage() {
       orderBy: { createdAt: "asc" },
       take: 3,
     }),
+    prisma.booking.count({
+      where: { bookingDate: { gte: weekStart, lte: weekEnd } },
+    }),
+    prisma.booking.groupBy({
+      by: ["bookingDate"],
+      where: { bookingDate: { gte: activityStart, lte: today } },
+      _count: { _all: true },
+      orderBy: { bookingDate: "asc" },
+    }),
+    prisma.venue.groupBy({
+      by: ["city"],
+      _count: { _all: true },
+      orderBy: { _count: { city: "desc" } },
+      take: 4,
+    }),
   ]);
+  const bookingCounts = new Map(
+    bookingActivityByDate.map(({ bookingDate, _count }) => [
+      bookingDate,
+      _count._all,
+    ]),
+  );
+  const bookingActivity = activityDates.map((date) => ({
+    day: new Date(`${date}T12:00:00.000Z`).toLocaleDateString("en-US", {
+      weekday: "short",
+      timeZone: "UTC",
+    }),
+    bookings: bookingCounts.get(date) ?? 0,
+  }));
+  const venueActivity = venuesByCity.map(({ city, _count }) => ({
+    city,
+    venues: _count._all,
+  }));
 
   return (
     <div className="min-h-screen bg-[#0C1114] text-white">
@@ -54,22 +100,7 @@ export default async function AdminPage() {
 
       {/* Main Content */}
       <div className="min-h-screen transition-all duration-300 lg:pl-65">
-        {/* Topbar */}
-        <header className="sticky top-0 z-40 flex h-20 items-center justify-between border-b border-zinc-800 bg-[#0C1114]/90 px-6 pl-16 backdrop-blur-xl lg:px-8">
-          <div>
-            <h2 className="text-sm font-bold text-white">Admin Dashboard</h2>
-
-            <p className="text-xs text-zinc-500">
-              Manage your MatchPoint platform
-            </p>
-          </div>
-
-          <div className="flex items-center gap-4">
-            <UserButton />
-          </div>
-        </header>
-
-        <main className="mx-auto max-w-[1600px] space-y-8 p-5 sm:p-8">
+        <main className="mx-auto max-w-[1600px] space-y-8 p-5 pt-20 lg:p-8">
           {/* Welcome Section */}
           <div className="rounded-2xl border border-zinc-800 bg-[#111820] p-6 sm:p-8">
             <span className="mb-3 inline-block rounded-md border border-[#B7F34A]/30 bg-[#B7F34A]/10 px-3 py-1 text-xs font-bold uppercase tracking-wider text-[#B7F34A]">
@@ -128,9 +159,11 @@ export default async function AdminPage() {
                 <LuUsers className="text-xl text-[#B7F34A]" />
               </div>
 
-              <h2 className="mt-3 text-2xl font-black text-white">1,240</h2>
+              <h2 className="mt-3 text-2xl font-black text-white">
+                {userResult.totalCount.toLocaleString()}
+              </h2>
 
-              <p className="mt-2 text-xs text-zinc-500">Players &amp; Owners</p>
+              <p className="mt-2 text-xs text-zinc-500">Registered accounts</p>
             </div>
 
             {/* Weekly Bookings */}
@@ -141,13 +174,20 @@ export default async function AdminPage() {
                 <LuCalendarCheck className="text-xl text-[#B7F34A]" />
               </div>
 
-              <h2 className="mt-3 text-2xl font-black text-[#B7F34A]">184</h2>
+              <h2 className="mt-3 text-2xl font-black text-[#B7F34A]">
+                {weeklyBookingCount.toLocaleString()}
+              </h2>
 
-              <p className="mt-2 text-xs text-zinc-500">Zero double bookings</p>
+              <p className="mt-2 text-xs text-zinc-500">
+              Bookings scheduled this week
+              </p>
             </div>
           </div>
 
-          <OverviewCharts />
+          <OverviewCharts
+            bookingActivity={bookingActivity}
+            venueActivity={venueActivity}
+          />
 
           {/* Venue Verification Queue */}
           <div className="rounded-2xl border border-zinc-800 bg-[#111820] p-6">

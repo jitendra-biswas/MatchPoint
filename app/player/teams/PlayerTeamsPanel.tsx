@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { LuCopy, LuCrown, LuLogOut, LuPlus, LuUsers } from "react-icons/lu";
+import { toast } from "react-toastify";
 import {
   createPlayerTeam,
   disbandPlayerTeam,
@@ -29,20 +30,16 @@ export default function PlayerTeamsPanel({
 }) {
   const router = useRouter();
   const [busy, setBusy] = useState(false);
-  const [errorMessage, setErrorMessage] = useState("");
-  const [notice, setNotice] = useState("");
 
   async function runAction(action: () => Promise<void>, successMessage: string) {
     setBusy(true);
-    setErrorMessage("");
-    setNotice("");
     try {
       await action();
-      setNotice(successMessage);
+      toast.success(successMessage);
       router.refresh();
       return true;
     } catch (error) {
-      setErrorMessage(
+      toast.error(
         error instanceof Error ? error.message : "The team could not be updated.",
       );
       return false;
@@ -76,11 +73,13 @@ export default function PlayerTeamsPanel({
   async function copyInviteCode(code: string) {
     try {
       await navigator.clipboard.writeText(code);
-      setNotice("Invite code copied.");
-      setErrorMessage("");
-    } catch {
-      setErrorMessage("Could not copy the invite code. Select and copy it manually.");
-      setNotice("");
+      toast.success("Invite code copied.");
+    } catch (error) {
+      toast.error(
+        error instanceof Error
+          ? error.message
+          : "Could not copy the invite code. Select and copy it manually.",
+      );
     }
   }
 
@@ -160,19 +159,6 @@ export default function PlayerTeamsPanel({
           </div>
         </form>
       </section>
-
-      {(errorMessage || notice) && (
-        <p
-          role={errorMessage ? "alert" : "status"}
-          className={`rounded-xl border px-4 py-3 text-xs ${
-            errorMessage
-              ? "border-red-500/20 bg-red-500/5 text-red-300"
-              : "border-emerald-500/20 bg-emerald-500/5 text-emerald-300"
-          }`}
-        >
-          {errorMessage || notice}
-        </p>
-      )}
 
       <section className="overflow-hidden rounded-2xl border border-zinc-800 bg-[#141D26]">
         <div className="flex items-center justify-between border-b border-zinc-800 p-5">
