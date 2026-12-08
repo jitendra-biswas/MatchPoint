@@ -26,8 +26,9 @@ import {
   createMaintenanceBlock,
   createVenueRegistration,
   deleteOwnerVenue,
-  deleteOwnerBooking,
+  hideOwnerBookingHistory,
   deleteMaintenanceBlock,
+  markBookingCashCollected,
   setOwnerVenueArchived,
   updateOwnerVenue,
   updateOwnerBookingStatus,
@@ -35,6 +36,7 @@ import {
 import { OWNER_TAB_ROUTES } from "./ownerDashboardTypes";
 import type {
   ActiveTab,
+  BookingCheckoutRecord,
   BookingRecord,
   MaintenanceBlockInput,
   MaintenanceBlockRecord,
@@ -66,12 +68,14 @@ export default function OwnerDashboardClient({
   initialBookings,
   initialVenues,
   initialMaintenanceBlocks,
+  bookingCheckouts,
 }: {
   user: OwnerUserProps;
   activeTab: ActiveTab;
   initialBookings: BookingRecord[];
   initialVenues: VenueRecord[];
   initialMaintenanceBlocks: MaintenanceBlockRecord[];
+  bookingCheckouts: BookingCheckoutRecord[];
 }) {
   const router = useRouter();
   const [sidebarOpen, setSidebarOpen] = useState(false);
@@ -84,7 +88,8 @@ export default function OwnerDashboardClient({
   const [savingVenue, setSavingVenue] = useState(false);
   const [deletingVenueId, setDeletingVenueId] = useState<string | null>(null);
   const [archivingVenueId, setArchivingVenueId] = useState<string | null>(null);
-  const [deletingBookingId, setDeletingBookingId] = useState<string | null>(null);
+  const [hidingBookingId, setHidingBookingId] = useState<string | null>(null);
+  const [markingCashId, setMarkingCashId] = useState<string | null>(null);
   const [bookingFilterStatus, setBookingFilterStatus] = useState("ALL");
   const [bookingSearch, setBookingSearch] = useState("");
   const [walkinModalOpen, setWalkinModalOpen] = useState(false);
@@ -111,7 +116,12 @@ export default function OwnerDashboardClient({
 
   const pendingCount = bookings.filter((booking) => booking.status === "PENDING").length;
   const verifiedBookingValueToday = bookings
-    .filter((booking) => booking.paymentStatus === "COMPLETE" && booking.status === "CONFIRMED" && booking.date === "Today")
+    .filter((booking) =>
+      booking.paymentStatus === "COMPLETE" &&
+      booking.paymentMethod === "ESEWA" &&
+      booking.status === "CONFIRMED" &&
+      booking.date === "Today"
+    )
     .reduce((total, booking) => total + booking.amount, 0);
   const totalCourts = activeVenues.reduce((total, venue) => total + venue.courtsCount, 0);
 
@@ -128,26 +138,50 @@ export default function OwnerDashboardClient({
     }
   };
 
-  const deleteBooking = async (id: string) => {
+  const markCashCollected = async (id: string) => {
+    setMarkingCashId(id);
+    try {
+      const result = await markBookingCashCollected(id);
+      setBookings((current) =>
+        current.map((booking) =>
+          booking.id === id
+            ? {
+                ...booking,
+                cashPaymentStatus: "PAID",
+                cashCollectedAt: result.cashCollectedAt,
+              }
+            : booking,
+        ),
+      );
+      toast.success("Cash collection recorded.");
+      router.refresh();
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Could not record cash collection.");
+    } finally {
+      setMarkingCashId(null);
+    }
+  };
+
+  const hideBooking = async (id: string) => {
     const booking = bookings.find((item) => item.id === id);
     if (!booking?.persisted) {
-      toast.error("Only saved booking history can be deleted.");
+      toast.error("Only saved booking history can be hidden.");
       return;
     }
-    if (!window.confirm("Permanently delete this booking and any failed eSewa attempts from history? Successful or unresolved payments cannot be deleted. This cannot be undone.")) {
+    if (!window.confirm("Hide this booking from your owner view? The booking and payment history will remain visible to admins and players.")) {
       return;
     }
 
-    setDeletingBookingId(id);
+    setHidingBookingId(id);
     try {
-      await deleteOwnerBooking(id);
+      await hideOwnerBookingHistory(id);
       setBookings((current) => current.filter((item) => item.id !== id));
-      toast.success("Booking deleted.");
+      toast.success("Booking hidden from your owner view.");
       router.refresh();
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : "Could not delete this booking.");
+      toast.error(error instanceof Error ? error.message : "Could not hide this booking.");
     } finally {
-      setDeletingBookingId(null);
+      setHidingBookingId(null);
     }
   };
 
@@ -261,6 +295,9 @@ export default function OwnerDashboardClient({
         duration: 1,
         amount: Number(walkinForm.amount) || venue?.startingPrice || 1600,
         paymentStatus: null,
+        paymentMethod: "CASH",
+        cashPaymentStatus: "DUE",
+        cashCollectedAt: null,
         hasPaymentHistory: false,
         status: "CONFIRMED",
         createdAt: "Just now",
@@ -537,8 +574,10 @@ export default function OwnerDashboardClient({
               onFilterChange={setBookingFilterStatus}
               onSearchChange={setBookingSearch}
               onStatusChange={updateBookingStatus}
-              onDelete={deleteBooking}
-              deletingId={deletingBookingId}
+              onHide={hideBooking}
+              onMarkCashCollected={markCashCollected}
+              markingCashId={markingCashId}
+              hidingId={hidingBookingId}
               onWalkin={openGenericWalkin}
             />
           )}
@@ -562,6 +601,7 @@ export default function OwnerDashboardClient({
               venues={activeVenues}
               bookings={bookings}
               maintenanceBlocks={maintenanceBlocks}
+              bookingCheckouts={bookingCheckouts}
               onWalkin={openWalkinFromSlot}
               onCreateMaintenance={saveMaintenanceBlock}
               onDeleteMaintenance={removeMaintenanceBlock}

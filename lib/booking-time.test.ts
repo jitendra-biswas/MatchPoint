@@ -7,6 +7,7 @@ import {
   isValidDateKey,
   makeBookableStartTimes,
   makeOperatingTimeBoundaries,
+  overlapsBookingInterval,
   overlapsMaintenance,
   parseTime,
   parseVenueTiming,
@@ -87,5 +88,16 @@ describe("booking time helpers", () => {
     assert.equal(overlapsMaintenance(540, 600, 2, intervals), false);
     assert.equal(overlapsMaintenance(780, 840, 2, intervals), true);
     assert.equal(overlapsMaintenance(600, 660, 1, intervals), false);
+  });
+
+  it("blocks booking intervals that overlap a held slot but permits adjacent slots", () => {
+    const checkoutHold = { startTime: "10:00", duration: 1 };
+    assert.equal(overlapsBookingInterval(570, 630, checkoutHold), true);
+    assert.equal(overlapsBookingInterval(600, 660, checkoutHold), true);
+    assert.equal(overlapsBookingInterval(660, 720, checkoutHold), false);
+    assert.equal(
+      overlapsBookingInterval(600, 660, { startTime: "invalid", duration: 1 }),
+      true,
+    );
   });
 });

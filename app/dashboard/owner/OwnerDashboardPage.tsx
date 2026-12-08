@@ -1,10 +1,11 @@
 import { connection } from "next/server";
 import { prisma } from "@/lib/prisma";
-import { nepalNow } from "@/lib/booking-time";
+import { formatTime, formatTimeLabel, nepalNow } from "@/lib/booking-time";
 import { requireAppRolePage } from "@/lib/app-authorization";
 import OwnerDashboardClient from "./OwnerDashboardClient";
 import type {
   ActiveTab,
+  BookingCheckoutRecord,
   BookingRecord,
   MaintenanceBlockRecord,
   OwnerUserProps,
@@ -32,7 +33,10 @@ export default async function OwnerDashboardPage({
     orderBy: { createdAt: "desc" },
   });
   const bookings = await prisma.booking.findMany({
-    where: { venue: { owner: { clerkId: user.id } } },
+    where: {
+      venue: { owner: { clerkId: user.id } },
+      ownerHiddenAt: null,
+    },
     include: {
       user: { select: { name: true, phone: true, email: true } },
       venue: { select: { name: true, courtType: true } },
@@ -51,6 +55,23 @@ export default async function OwnerDashboardPage({
     },
     include: { venue: { select: { name: true } } },
     orderBy: [{ bookingDate: "asc" }, { startTime: "asc" }],
+  });
+  const bookingCheckouts = await prisma.bookingCheckout.findMany({
+    where: {
+      venue: { owner: { clerkId: user.id } },
+      bookingDate: { gte: nepalNow().date },
+      status: "PENDING",
+      expiresAt: { gt: new Date() },
+    },
+    select: {
+      id: true,
+      venueId: true,
+      bookingDate: true,
+      startTime: true,
+      duration: true,
+      courtNumber: true,
+      expiresAt: true,
+    },
   });
   const todayParts = new Intl.DateTimeFormat("en-US", {
     timeZone: "Asia/Kathmandu",
@@ -80,12 +101,6 @@ export default async function OwnerDashboardPage({
         Number(booking.startTime.slice(0, 2)) * 60 +
         Number(booking.startTime.slice(3, 5));
       const endMinutes = startMinutes + booking.duration * 60;
-      const formatTime = (minutes: number) => {
-        const hours = Math.floor(minutes / 60);
-        const minute = minutes % 60;
-        return `${String(hours).padStart(2, "0")}:${String(minute).padStart(2, "0")}`;
-      };
-
       return {
         id: booking.id,
         customerName: booking.user.name || booking.user.email || "Player",
@@ -97,10 +112,13 @@ export default async function OwnerDashboardPage({
         date: formattedDate,
         bookingDate: booking.bookingDate,
         startTime: booking.startTime,
-        timeSlot: `${formatTime(startMinutes)} - ${formatTime(endMinutes)}`,
+        timeSlot: `${formatTimeLabel(booking.startTime)} - ${formatTimeLabel(formatTime(endMinutes))}`,
         duration: booking.duration,
         amount: Number(booking.amount),
         paymentStatus: booking.paymentAttempts[0]?.status ?? null,
+        paymentMethod: booking.paymentMethod,
+        cashPaymentStatus: booking.cashPaymentStatus,
+        cashCollectedAt: booking.cashCollectedAt?.toISOString() ?? null,
         hasPaymentHistory: booking.paymentAttempts.length > 0,
         status: booking.status,
         createdAt: booking.createdAt.toISOString(),
@@ -137,6 +155,11 @@ export default async function OwnerDashboardPage({
       courtNumber: block.courtNumber,
       reason: block.reason,
     }));
+  const initialBookingCheckouts: BookingCheckoutRecord[] =
+    bookingCheckouts.map((checkout) => ({
+      ...checkout,
+      expiresAt: checkout.expiresAt.toISOString(),
+    }));
 
   return (
     <OwnerDashboardClient
@@ -145,6 +168,7 @@ export default async function OwnerDashboardPage({
       initialBookings={initialBookings}
       initialVenues={initialVenues}
       initialMaintenanceBlocks={initialMaintenanceBlocks}
+      bookingCheckouts={initialBookingCheckouts}
     />
   );
 }

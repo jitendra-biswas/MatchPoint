@@ -48,6 +48,12 @@ export type BookingMinAggregateOutputType = {
   courtNumber: number | null
   amount: runtime.Decimal | null
   status: $Enums.BookingStatus | null
+  paymentMethod: $Enums.BookingPaymentMethod | null
+  cashPaymentStatus: $Enums.CashPaymentStatus | null
+  cashCollectedAt: Date | null
+  cashCollectedByClerkId: string | null
+  loyaltyEligible: boolean | null
+  ownerHiddenAt: Date | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -62,6 +68,12 @@ export type BookingMaxAggregateOutputType = {
   courtNumber: number | null
   amount: runtime.Decimal | null
   status: $Enums.BookingStatus | null
+  paymentMethod: $Enums.BookingPaymentMethod | null
+  cashPaymentStatus: $Enums.CashPaymentStatus | null
+  cashCollectedAt: Date | null
+  cashCollectedByClerkId: string | null
+  loyaltyEligible: boolean | null
+  ownerHiddenAt: Date | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -76,6 +88,12 @@ export type BookingCountAggregateOutputType = {
   courtNumber: number
   amount: number
   status: number
+  paymentMethod: number
+  cashPaymentStatus: number
+  cashCollectedAt: number
+  cashCollectedByClerkId: number
+  loyaltyEligible: number
+  ownerHiddenAt: number
   createdAt: number
   updatedAt: number
   _all: number
@@ -104,6 +122,12 @@ export type BookingMinAggregateInputType = {
   courtNumber?: true
   amount?: true
   status?: true
+  paymentMethod?: true
+  cashPaymentStatus?: true
+  cashCollectedAt?: true
+  cashCollectedByClerkId?: true
+  loyaltyEligible?: true
+  ownerHiddenAt?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -118,6 +142,12 @@ export type BookingMaxAggregateInputType = {
   courtNumber?: true
   amount?: true
   status?: true
+  paymentMethod?: true
+  cashPaymentStatus?: true
+  cashCollectedAt?: true
+  cashCollectedByClerkId?: true
+  loyaltyEligible?: true
+  ownerHiddenAt?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -132,6 +162,12 @@ export type BookingCountAggregateInputType = {
   courtNumber?: true
   amount?: true
   status?: true
+  paymentMethod?: true
+  cashPaymentStatus?: true
+  cashCollectedAt?: true
+  cashCollectedByClerkId?: true
+  loyaltyEligible?: true
+  ownerHiddenAt?: true
   createdAt?: true
   updatedAt?: true
   _all?: true
@@ -233,6 +269,12 @@ export type BookingGroupByOutputType = {
   courtNumber: number
   amount: runtime.Decimal
   status: $Enums.BookingStatus
+  paymentMethod: $Enums.BookingPaymentMethod | null
+  cashPaymentStatus: $Enums.CashPaymentStatus | null
+  cashCollectedAt: Date | null
+  cashCollectedByClerkId: string | null
+  loyaltyEligible: boolean
+  ownerHiddenAt: Date | null
   createdAt: Date
   updatedAt: Date
   _count: BookingCountAggregateOutputType | null
@@ -270,12 +312,21 @@ export type BookingWhereInput = {
   courtNumber?: Prisma.IntFilter<"Booking"> | number
   amount?: Prisma.DecimalFilter<"Booking"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   status?: Prisma.EnumBookingStatusFilter<"Booking"> | $Enums.BookingStatus
+  paymentMethod?: Prisma.EnumBookingPaymentMethodNullableFilter<"Booking"> | $Enums.BookingPaymentMethod | null
+  cashPaymentStatus?: Prisma.EnumCashPaymentStatusNullableFilter<"Booking"> | $Enums.CashPaymentStatus | null
+  cashCollectedAt?: Prisma.DateTimeNullableFilter<"Booking"> | Date | string | null
+  cashCollectedByClerkId?: Prisma.StringNullableFilter<"Booking"> | string | null
+  loyaltyEligible?: Prisma.BoolFilter<"Booking"> | boolean
+  ownerHiddenAt?: Prisma.DateTimeNullableFilter<"Booking"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"Booking"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Booking"> | Date | string
   user?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
   venue?: Prisma.XOR<Prisma.VenueScalarRelationFilter, Prisma.VenueWhereInput>
   openMatch?: Prisma.XOR<Prisma.OpenMatchNullableScalarRelationFilter, Prisma.OpenMatchWhereInput> | null
   paymentAttempts?: Prisma.PaymentAttemptListRelationFilter
+  checkout?: Prisma.XOR<Prisma.BookingCheckoutNullableScalarRelationFilter, Prisma.BookingCheckoutWhereInput> | null
+  rewardEarned?: Prisma.XOR<Prisma.LoyaltyRewardNullableScalarRelationFilter, Prisma.LoyaltyRewardWhereInput> | null
+  rewardRedeemed?: Prisma.XOR<Prisma.LoyaltyRewardNullableScalarRelationFilter, Prisma.LoyaltyRewardWhereInput> | null
 }
 
 export type BookingOrderByWithRelationInput = {
@@ -288,12 +339,21 @@ export type BookingOrderByWithRelationInput = {
   courtNumber?: Prisma.SortOrder
   amount?: Prisma.SortOrder
   status?: Prisma.SortOrder
+  paymentMethod?: Prisma.SortOrderInput | Prisma.SortOrder
+  cashPaymentStatus?: Prisma.SortOrderInput | Prisma.SortOrder
+  cashCollectedAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  cashCollectedByClerkId?: Prisma.SortOrderInput | Prisma.SortOrder
+  loyaltyEligible?: Prisma.SortOrder
+  ownerHiddenAt?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   user?: Prisma.UserOrderByWithRelationInput
   venue?: Prisma.VenueOrderByWithRelationInput
   openMatch?: Prisma.OpenMatchOrderByWithRelationInput
   paymentAttempts?: Prisma.PaymentAttemptOrderByRelationAggregateInput
+  checkout?: Prisma.BookingCheckoutOrderByWithRelationInput
+  rewardEarned?: Prisma.LoyaltyRewardOrderByWithRelationInput
+  rewardRedeemed?: Prisma.LoyaltyRewardOrderByWithRelationInput
 }
 
 export type BookingWhereUniqueInput = Prisma.AtLeast<{
@@ -309,12 +369,21 @@ export type BookingWhereUniqueInput = Prisma.AtLeast<{
   courtNumber?: Prisma.IntFilter<"Booking"> | number
   amount?: Prisma.DecimalFilter<"Booking"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   status?: Prisma.EnumBookingStatusFilter<"Booking"> | $Enums.BookingStatus
+  paymentMethod?: Prisma.EnumBookingPaymentMethodNullableFilter<"Booking"> | $Enums.BookingPaymentMethod | null
+  cashPaymentStatus?: Prisma.EnumCashPaymentStatusNullableFilter<"Booking"> | $Enums.CashPaymentStatus | null
+  cashCollectedAt?: Prisma.DateTimeNullableFilter<"Booking"> | Date | string | null
+  cashCollectedByClerkId?: Prisma.StringNullableFilter<"Booking"> | string | null
+  loyaltyEligible?: Prisma.BoolFilter<"Booking"> | boolean
+  ownerHiddenAt?: Prisma.DateTimeNullableFilter<"Booking"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"Booking"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Booking"> | Date | string
   user?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
   venue?: Prisma.XOR<Prisma.VenueScalarRelationFilter, Prisma.VenueWhereInput>
   openMatch?: Prisma.XOR<Prisma.OpenMatchNullableScalarRelationFilter, Prisma.OpenMatchWhereInput> | null
   paymentAttempts?: Prisma.PaymentAttemptListRelationFilter
+  checkout?: Prisma.XOR<Prisma.BookingCheckoutNullableScalarRelationFilter, Prisma.BookingCheckoutWhereInput> | null
+  rewardEarned?: Prisma.XOR<Prisma.LoyaltyRewardNullableScalarRelationFilter, Prisma.LoyaltyRewardWhereInput> | null
+  rewardRedeemed?: Prisma.XOR<Prisma.LoyaltyRewardNullableScalarRelationFilter, Prisma.LoyaltyRewardWhereInput> | null
 }, "id">
 
 export type BookingOrderByWithAggregationInput = {
@@ -327,6 +396,12 @@ export type BookingOrderByWithAggregationInput = {
   courtNumber?: Prisma.SortOrder
   amount?: Prisma.SortOrder
   status?: Prisma.SortOrder
+  paymentMethod?: Prisma.SortOrderInput | Prisma.SortOrder
+  cashPaymentStatus?: Prisma.SortOrderInput | Prisma.SortOrder
+  cashCollectedAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  cashCollectedByClerkId?: Prisma.SortOrderInput | Prisma.SortOrder
+  loyaltyEligible?: Prisma.SortOrder
+  ownerHiddenAt?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   _count?: Prisma.BookingCountOrderByAggregateInput
@@ -349,6 +424,12 @@ export type BookingScalarWhereWithAggregatesInput = {
   courtNumber?: Prisma.IntWithAggregatesFilter<"Booking"> | number
   amount?: Prisma.DecimalWithAggregatesFilter<"Booking"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   status?: Prisma.EnumBookingStatusWithAggregatesFilter<"Booking"> | $Enums.BookingStatus
+  paymentMethod?: Prisma.EnumBookingPaymentMethodNullableWithAggregatesFilter<"Booking"> | $Enums.BookingPaymentMethod | null
+  cashPaymentStatus?: Prisma.EnumCashPaymentStatusNullableWithAggregatesFilter<"Booking"> | $Enums.CashPaymentStatus | null
+  cashCollectedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"Booking"> | Date | string | null
+  cashCollectedByClerkId?: Prisma.StringNullableWithAggregatesFilter<"Booking"> | string | null
+  loyaltyEligible?: Prisma.BoolWithAggregatesFilter<"Booking"> | boolean
+  ownerHiddenAt?: Prisma.DateTimeNullableWithAggregatesFilter<"Booking"> | Date | string | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"Booking"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"Booking"> | Date | string
 }
@@ -361,12 +442,21 @@ export type BookingCreateInput = {
   courtNumber: number
   amount: runtime.Decimal | runtime.DecimalJsLike | number | string
   status?: $Enums.BookingStatus
+  paymentMethod?: $Enums.BookingPaymentMethod | null
+  cashPaymentStatus?: $Enums.CashPaymentStatus | null
+  cashCollectedAt?: Date | string | null
+  cashCollectedByClerkId?: string | null
+  loyaltyEligible?: boolean
+  ownerHiddenAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   user: Prisma.UserCreateNestedOneWithoutBookingsInput
   venue: Prisma.VenueCreateNestedOneWithoutBookingsInput
   openMatch?: Prisma.OpenMatchCreateNestedOneWithoutBookingInput
   paymentAttempts?: Prisma.PaymentAttemptCreateNestedManyWithoutBookingInput
+  checkout?: Prisma.BookingCheckoutCreateNestedOneWithoutBookingInput
+  rewardEarned?: Prisma.LoyaltyRewardCreateNestedOneWithoutEarnedFromBookingInput
+  rewardRedeemed?: Prisma.LoyaltyRewardCreateNestedOneWithoutRedeemedByBookingInput
 }
 
 export type BookingUncheckedCreateInput = {
@@ -379,10 +469,19 @@ export type BookingUncheckedCreateInput = {
   courtNumber: number
   amount: runtime.Decimal | runtime.DecimalJsLike | number | string
   status?: $Enums.BookingStatus
+  paymentMethod?: $Enums.BookingPaymentMethod | null
+  cashPaymentStatus?: $Enums.CashPaymentStatus | null
+  cashCollectedAt?: Date | string | null
+  cashCollectedByClerkId?: string | null
+  loyaltyEligible?: boolean
+  ownerHiddenAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   openMatch?: Prisma.OpenMatchUncheckedCreateNestedOneWithoutBookingInput
   paymentAttempts?: Prisma.PaymentAttemptUncheckedCreateNestedManyWithoutBookingInput
+  checkout?: Prisma.BookingCheckoutUncheckedCreateNestedOneWithoutBookingInput
+  rewardEarned?: Prisma.LoyaltyRewardUncheckedCreateNestedOneWithoutEarnedFromBookingInput
+  rewardRedeemed?: Prisma.LoyaltyRewardUncheckedCreateNestedOneWithoutRedeemedByBookingInput
 }
 
 export type BookingUpdateInput = {
@@ -393,12 +492,21 @@ export type BookingUpdateInput = {
   courtNumber?: Prisma.IntFieldUpdateOperationsInput | number
   amount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   status?: Prisma.EnumBookingStatusFieldUpdateOperationsInput | $Enums.BookingStatus
+  paymentMethod?: Prisma.NullableEnumBookingPaymentMethodFieldUpdateOperationsInput | $Enums.BookingPaymentMethod | null
+  cashPaymentStatus?: Prisma.NullableEnumCashPaymentStatusFieldUpdateOperationsInput | $Enums.CashPaymentStatus | null
+  cashCollectedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  cashCollectedByClerkId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  loyaltyEligible?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  ownerHiddenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   user?: Prisma.UserUpdateOneRequiredWithoutBookingsNestedInput
   venue?: Prisma.VenueUpdateOneRequiredWithoutBookingsNestedInput
   openMatch?: Prisma.OpenMatchUpdateOneWithoutBookingNestedInput
   paymentAttempts?: Prisma.PaymentAttemptUpdateManyWithoutBookingNestedInput
+  checkout?: Prisma.BookingCheckoutUpdateOneWithoutBookingNestedInput
+  rewardEarned?: Prisma.LoyaltyRewardUpdateOneWithoutEarnedFromBookingNestedInput
+  rewardRedeemed?: Prisma.LoyaltyRewardUpdateOneWithoutRedeemedByBookingNestedInput
 }
 
 export type BookingUncheckedUpdateInput = {
@@ -411,10 +519,19 @@ export type BookingUncheckedUpdateInput = {
   courtNumber?: Prisma.IntFieldUpdateOperationsInput | number
   amount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   status?: Prisma.EnumBookingStatusFieldUpdateOperationsInput | $Enums.BookingStatus
+  paymentMethod?: Prisma.NullableEnumBookingPaymentMethodFieldUpdateOperationsInput | $Enums.BookingPaymentMethod | null
+  cashPaymentStatus?: Prisma.NullableEnumCashPaymentStatusFieldUpdateOperationsInput | $Enums.CashPaymentStatus | null
+  cashCollectedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  cashCollectedByClerkId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  loyaltyEligible?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  ownerHiddenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   openMatch?: Prisma.OpenMatchUncheckedUpdateOneWithoutBookingNestedInput
   paymentAttempts?: Prisma.PaymentAttemptUncheckedUpdateManyWithoutBookingNestedInput
+  checkout?: Prisma.BookingCheckoutUncheckedUpdateOneWithoutBookingNestedInput
+  rewardEarned?: Prisma.LoyaltyRewardUncheckedUpdateOneWithoutEarnedFromBookingNestedInput
+  rewardRedeemed?: Prisma.LoyaltyRewardUncheckedUpdateOneWithoutRedeemedByBookingNestedInput
 }
 
 export type BookingCreateManyInput = {
@@ -427,6 +544,12 @@ export type BookingCreateManyInput = {
   courtNumber: number
   amount: runtime.Decimal | runtime.DecimalJsLike | number | string
   status?: $Enums.BookingStatus
+  paymentMethod?: $Enums.BookingPaymentMethod | null
+  cashPaymentStatus?: $Enums.CashPaymentStatus | null
+  cashCollectedAt?: Date | string | null
+  cashCollectedByClerkId?: string | null
+  loyaltyEligible?: boolean
+  ownerHiddenAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -439,6 +562,12 @@ export type BookingUpdateManyMutationInput = {
   courtNumber?: Prisma.IntFieldUpdateOperationsInput | number
   amount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   status?: Prisma.EnumBookingStatusFieldUpdateOperationsInput | $Enums.BookingStatus
+  paymentMethod?: Prisma.NullableEnumBookingPaymentMethodFieldUpdateOperationsInput | $Enums.BookingPaymentMethod | null
+  cashPaymentStatus?: Prisma.NullableEnumCashPaymentStatusFieldUpdateOperationsInput | $Enums.CashPaymentStatus | null
+  cashCollectedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  cashCollectedByClerkId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  loyaltyEligible?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  ownerHiddenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -453,6 +582,12 @@ export type BookingUncheckedUpdateManyInput = {
   courtNumber?: Prisma.IntFieldUpdateOperationsInput | number
   amount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   status?: Prisma.EnumBookingStatusFieldUpdateOperationsInput | $Enums.BookingStatus
+  paymentMethod?: Prisma.NullableEnumBookingPaymentMethodFieldUpdateOperationsInput | $Enums.BookingPaymentMethod | null
+  cashPaymentStatus?: Prisma.NullableEnumCashPaymentStatusFieldUpdateOperationsInput | $Enums.CashPaymentStatus | null
+  cashCollectedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  cashCollectedByClerkId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  loyaltyEligible?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  ownerHiddenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -477,6 +612,12 @@ export type BookingCountOrderByAggregateInput = {
   courtNumber?: Prisma.SortOrder
   amount?: Prisma.SortOrder
   status?: Prisma.SortOrder
+  paymentMethod?: Prisma.SortOrder
+  cashPaymentStatus?: Prisma.SortOrder
+  cashCollectedAt?: Prisma.SortOrder
+  cashCollectedByClerkId?: Prisma.SortOrder
+  loyaltyEligible?: Prisma.SortOrder
+  ownerHiddenAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -497,6 +638,12 @@ export type BookingMaxOrderByAggregateInput = {
   courtNumber?: Prisma.SortOrder
   amount?: Prisma.SortOrder
   status?: Prisma.SortOrder
+  paymentMethod?: Prisma.SortOrder
+  cashPaymentStatus?: Prisma.SortOrder
+  cashCollectedAt?: Prisma.SortOrder
+  cashCollectedByClerkId?: Prisma.SortOrder
+  loyaltyEligible?: Prisma.SortOrder
+  ownerHiddenAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -511,6 +658,12 @@ export type BookingMinOrderByAggregateInput = {
   courtNumber?: Prisma.SortOrder
   amount?: Prisma.SortOrder
   status?: Prisma.SortOrder
+  paymentMethod?: Prisma.SortOrder
+  cashPaymentStatus?: Prisma.SortOrder
+  cashCollectedAt?: Prisma.SortOrder
+  cashCollectedByClerkId?: Prisma.SortOrder
+  loyaltyEligible?: Prisma.SortOrder
+  ownerHiddenAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -519,6 +672,11 @@ export type BookingSumOrderByAggregateInput = {
   duration?: Prisma.SortOrder
   courtNumber?: Prisma.SortOrder
   amount?: Prisma.SortOrder
+}
+
+export type BookingNullableScalarRelationFilter = {
+  is?: Prisma.BookingWhereInput | null
+  isNot?: Prisma.BookingWhereInput | null
 }
 
 export type BookingScalarRelationFilter = {
@@ -614,6 +772,60 @@ export type EnumBookingStatusFieldUpdateOperationsInput = {
   set?: $Enums.BookingStatus
 }
 
+export type NullableEnumBookingPaymentMethodFieldUpdateOperationsInput = {
+  set?: $Enums.BookingPaymentMethod | null
+}
+
+export type NullableEnumCashPaymentStatusFieldUpdateOperationsInput = {
+  set?: $Enums.CashPaymentStatus | null
+}
+
+export type BookingCreateNestedOneWithoutCheckoutInput = {
+  create?: Prisma.XOR<Prisma.BookingCreateWithoutCheckoutInput, Prisma.BookingUncheckedCreateWithoutCheckoutInput>
+  connectOrCreate?: Prisma.BookingCreateOrConnectWithoutCheckoutInput
+  connect?: Prisma.BookingWhereUniqueInput
+}
+
+export type BookingUpdateOneWithoutCheckoutNestedInput = {
+  create?: Prisma.XOR<Prisma.BookingCreateWithoutCheckoutInput, Prisma.BookingUncheckedCreateWithoutCheckoutInput>
+  connectOrCreate?: Prisma.BookingCreateOrConnectWithoutCheckoutInput
+  upsert?: Prisma.BookingUpsertWithoutCheckoutInput
+  disconnect?: Prisma.BookingWhereInput | boolean
+  delete?: Prisma.BookingWhereInput | boolean
+  connect?: Prisma.BookingWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.BookingUpdateToOneWithWhereWithoutCheckoutInput, Prisma.BookingUpdateWithoutCheckoutInput>, Prisma.BookingUncheckedUpdateWithoutCheckoutInput>
+}
+
+export type BookingCreateNestedOneWithoutRewardEarnedInput = {
+  create?: Prisma.XOR<Prisma.BookingCreateWithoutRewardEarnedInput, Prisma.BookingUncheckedCreateWithoutRewardEarnedInput>
+  connectOrCreate?: Prisma.BookingCreateOrConnectWithoutRewardEarnedInput
+  connect?: Prisma.BookingWhereUniqueInput
+}
+
+export type BookingCreateNestedOneWithoutRewardRedeemedInput = {
+  create?: Prisma.XOR<Prisma.BookingCreateWithoutRewardRedeemedInput, Prisma.BookingUncheckedCreateWithoutRewardRedeemedInput>
+  connectOrCreate?: Prisma.BookingCreateOrConnectWithoutRewardRedeemedInput
+  connect?: Prisma.BookingWhereUniqueInput
+}
+
+export type BookingUpdateOneRequiredWithoutRewardEarnedNestedInput = {
+  create?: Prisma.XOR<Prisma.BookingCreateWithoutRewardEarnedInput, Prisma.BookingUncheckedCreateWithoutRewardEarnedInput>
+  connectOrCreate?: Prisma.BookingCreateOrConnectWithoutRewardEarnedInput
+  upsert?: Prisma.BookingUpsertWithoutRewardEarnedInput
+  connect?: Prisma.BookingWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.BookingUpdateToOneWithWhereWithoutRewardEarnedInput, Prisma.BookingUpdateWithoutRewardEarnedInput>, Prisma.BookingUncheckedUpdateWithoutRewardEarnedInput>
+}
+
+export type BookingUpdateOneWithoutRewardRedeemedNestedInput = {
+  create?: Prisma.XOR<Prisma.BookingCreateWithoutRewardRedeemedInput, Prisma.BookingUncheckedCreateWithoutRewardRedeemedInput>
+  connectOrCreate?: Prisma.BookingCreateOrConnectWithoutRewardRedeemedInput
+  upsert?: Prisma.BookingUpsertWithoutRewardRedeemedInput
+  disconnect?: Prisma.BookingWhereInput | boolean
+  delete?: Prisma.BookingWhereInput | boolean
+  connect?: Prisma.BookingWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.BookingUpdateToOneWithWhereWithoutRewardRedeemedInput, Prisma.BookingUpdateWithoutRewardRedeemedInput>, Prisma.BookingUncheckedUpdateWithoutRewardRedeemedInput>
+}
+
 export type BookingCreateNestedOneWithoutPaymentAttemptsInput = {
   create?: Prisma.XOR<Prisma.BookingCreateWithoutPaymentAttemptsInput, Prisma.BookingUncheckedCreateWithoutPaymentAttemptsInput>
   connectOrCreate?: Prisma.BookingCreateOrConnectWithoutPaymentAttemptsInput
@@ -650,11 +862,20 @@ export type BookingCreateWithoutUserInput = {
   courtNumber: number
   amount: runtime.Decimal | runtime.DecimalJsLike | number | string
   status?: $Enums.BookingStatus
+  paymentMethod?: $Enums.BookingPaymentMethod | null
+  cashPaymentStatus?: $Enums.CashPaymentStatus | null
+  cashCollectedAt?: Date | string | null
+  cashCollectedByClerkId?: string | null
+  loyaltyEligible?: boolean
+  ownerHiddenAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   venue: Prisma.VenueCreateNestedOneWithoutBookingsInput
   openMatch?: Prisma.OpenMatchCreateNestedOneWithoutBookingInput
   paymentAttempts?: Prisma.PaymentAttemptCreateNestedManyWithoutBookingInput
+  checkout?: Prisma.BookingCheckoutCreateNestedOneWithoutBookingInput
+  rewardEarned?: Prisma.LoyaltyRewardCreateNestedOneWithoutEarnedFromBookingInput
+  rewardRedeemed?: Prisma.LoyaltyRewardCreateNestedOneWithoutRedeemedByBookingInput
 }
 
 export type BookingUncheckedCreateWithoutUserInput = {
@@ -666,10 +887,19 @@ export type BookingUncheckedCreateWithoutUserInput = {
   courtNumber: number
   amount: runtime.Decimal | runtime.DecimalJsLike | number | string
   status?: $Enums.BookingStatus
+  paymentMethod?: $Enums.BookingPaymentMethod | null
+  cashPaymentStatus?: $Enums.CashPaymentStatus | null
+  cashCollectedAt?: Date | string | null
+  cashCollectedByClerkId?: string | null
+  loyaltyEligible?: boolean
+  ownerHiddenAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   openMatch?: Prisma.OpenMatchUncheckedCreateNestedOneWithoutBookingInput
   paymentAttempts?: Prisma.PaymentAttemptUncheckedCreateNestedManyWithoutBookingInput
+  checkout?: Prisma.BookingCheckoutUncheckedCreateNestedOneWithoutBookingInput
+  rewardEarned?: Prisma.LoyaltyRewardUncheckedCreateNestedOneWithoutEarnedFromBookingInput
+  rewardRedeemed?: Prisma.LoyaltyRewardUncheckedCreateNestedOneWithoutRedeemedByBookingInput
 }
 
 export type BookingCreateOrConnectWithoutUserInput = {
@@ -711,6 +941,12 @@ export type BookingScalarWhereInput = {
   courtNumber?: Prisma.IntFilter<"Booking"> | number
   amount?: Prisma.DecimalFilter<"Booking"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   status?: Prisma.EnumBookingStatusFilter<"Booking"> | $Enums.BookingStatus
+  paymentMethod?: Prisma.EnumBookingPaymentMethodNullableFilter<"Booking"> | $Enums.BookingPaymentMethod | null
+  cashPaymentStatus?: Prisma.EnumCashPaymentStatusNullableFilter<"Booking"> | $Enums.CashPaymentStatus | null
+  cashCollectedAt?: Prisma.DateTimeNullableFilter<"Booking"> | Date | string | null
+  cashCollectedByClerkId?: Prisma.StringNullableFilter<"Booking"> | string | null
+  loyaltyEligible?: Prisma.BoolFilter<"Booking"> | boolean
+  ownerHiddenAt?: Prisma.DateTimeNullableFilter<"Booking"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"Booking"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Booking"> | Date | string
 }
@@ -723,11 +959,20 @@ export type BookingCreateWithoutVenueInput = {
   courtNumber: number
   amount: runtime.Decimal | runtime.DecimalJsLike | number | string
   status?: $Enums.BookingStatus
+  paymentMethod?: $Enums.BookingPaymentMethod | null
+  cashPaymentStatus?: $Enums.CashPaymentStatus | null
+  cashCollectedAt?: Date | string | null
+  cashCollectedByClerkId?: string | null
+  loyaltyEligible?: boolean
+  ownerHiddenAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   user: Prisma.UserCreateNestedOneWithoutBookingsInput
   openMatch?: Prisma.OpenMatchCreateNestedOneWithoutBookingInput
   paymentAttempts?: Prisma.PaymentAttemptCreateNestedManyWithoutBookingInput
+  checkout?: Prisma.BookingCheckoutCreateNestedOneWithoutBookingInput
+  rewardEarned?: Prisma.LoyaltyRewardCreateNestedOneWithoutEarnedFromBookingInput
+  rewardRedeemed?: Prisma.LoyaltyRewardCreateNestedOneWithoutRedeemedByBookingInput
 }
 
 export type BookingUncheckedCreateWithoutVenueInput = {
@@ -739,10 +984,19 @@ export type BookingUncheckedCreateWithoutVenueInput = {
   courtNumber: number
   amount: runtime.Decimal | runtime.DecimalJsLike | number | string
   status?: $Enums.BookingStatus
+  paymentMethod?: $Enums.BookingPaymentMethod | null
+  cashPaymentStatus?: $Enums.CashPaymentStatus | null
+  cashCollectedAt?: Date | string | null
+  cashCollectedByClerkId?: string | null
+  loyaltyEligible?: boolean
+  ownerHiddenAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   openMatch?: Prisma.OpenMatchUncheckedCreateNestedOneWithoutBookingInput
   paymentAttempts?: Prisma.PaymentAttemptUncheckedCreateNestedManyWithoutBookingInput
+  checkout?: Prisma.BookingCheckoutUncheckedCreateNestedOneWithoutBookingInput
+  rewardEarned?: Prisma.LoyaltyRewardUncheckedCreateNestedOneWithoutEarnedFromBookingInput
+  rewardRedeemed?: Prisma.LoyaltyRewardUncheckedCreateNestedOneWithoutRedeemedByBookingInput
 }
 
 export type BookingCreateOrConnectWithoutVenueInput = {
@@ -771,6 +1025,342 @@ export type BookingUpdateManyWithWhereWithoutVenueInput = {
   data: Prisma.XOR<Prisma.BookingUpdateManyMutationInput, Prisma.BookingUncheckedUpdateManyWithoutVenueInput>
 }
 
+export type BookingCreateWithoutCheckoutInput = {
+  id?: string
+  bookingDate: string
+  startTime: string
+  duration: number
+  courtNumber: number
+  amount: runtime.Decimal | runtime.DecimalJsLike | number | string
+  status?: $Enums.BookingStatus
+  paymentMethod?: $Enums.BookingPaymentMethod | null
+  cashPaymentStatus?: $Enums.CashPaymentStatus | null
+  cashCollectedAt?: Date | string | null
+  cashCollectedByClerkId?: string | null
+  loyaltyEligible?: boolean
+  ownerHiddenAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  user: Prisma.UserCreateNestedOneWithoutBookingsInput
+  venue: Prisma.VenueCreateNestedOneWithoutBookingsInput
+  openMatch?: Prisma.OpenMatchCreateNestedOneWithoutBookingInput
+  paymentAttempts?: Prisma.PaymentAttemptCreateNestedManyWithoutBookingInput
+  rewardEarned?: Prisma.LoyaltyRewardCreateNestedOneWithoutEarnedFromBookingInput
+  rewardRedeemed?: Prisma.LoyaltyRewardCreateNestedOneWithoutRedeemedByBookingInput
+}
+
+export type BookingUncheckedCreateWithoutCheckoutInput = {
+  id?: string
+  userId: string
+  venueId: string
+  bookingDate: string
+  startTime: string
+  duration: number
+  courtNumber: number
+  amount: runtime.Decimal | runtime.DecimalJsLike | number | string
+  status?: $Enums.BookingStatus
+  paymentMethod?: $Enums.BookingPaymentMethod | null
+  cashPaymentStatus?: $Enums.CashPaymentStatus | null
+  cashCollectedAt?: Date | string | null
+  cashCollectedByClerkId?: string | null
+  loyaltyEligible?: boolean
+  ownerHiddenAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  openMatch?: Prisma.OpenMatchUncheckedCreateNestedOneWithoutBookingInput
+  paymentAttempts?: Prisma.PaymentAttemptUncheckedCreateNestedManyWithoutBookingInput
+  rewardEarned?: Prisma.LoyaltyRewardUncheckedCreateNestedOneWithoutEarnedFromBookingInput
+  rewardRedeemed?: Prisma.LoyaltyRewardUncheckedCreateNestedOneWithoutRedeemedByBookingInput
+}
+
+export type BookingCreateOrConnectWithoutCheckoutInput = {
+  where: Prisma.BookingWhereUniqueInput
+  create: Prisma.XOR<Prisma.BookingCreateWithoutCheckoutInput, Prisma.BookingUncheckedCreateWithoutCheckoutInput>
+}
+
+export type BookingUpsertWithoutCheckoutInput = {
+  update: Prisma.XOR<Prisma.BookingUpdateWithoutCheckoutInput, Prisma.BookingUncheckedUpdateWithoutCheckoutInput>
+  create: Prisma.XOR<Prisma.BookingCreateWithoutCheckoutInput, Prisma.BookingUncheckedCreateWithoutCheckoutInput>
+  where?: Prisma.BookingWhereInput
+}
+
+export type BookingUpdateToOneWithWhereWithoutCheckoutInput = {
+  where?: Prisma.BookingWhereInput
+  data: Prisma.XOR<Prisma.BookingUpdateWithoutCheckoutInput, Prisma.BookingUncheckedUpdateWithoutCheckoutInput>
+}
+
+export type BookingUpdateWithoutCheckoutInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  bookingDate?: Prisma.StringFieldUpdateOperationsInput | string
+  startTime?: Prisma.StringFieldUpdateOperationsInput | string
+  duration?: Prisma.IntFieldUpdateOperationsInput | number
+  courtNumber?: Prisma.IntFieldUpdateOperationsInput | number
+  amount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  status?: Prisma.EnumBookingStatusFieldUpdateOperationsInput | $Enums.BookingStatus
+  paymentMethod?: Prisma.NullableEnumBookingPaymentMethodFieldUpdateOperationsInput | $Enums.BookingPaymentMethod | null
+  cashPaymentStatus?: Prisma.NullableEnumCashPaymentStatusFieldUpdateOperationsInput | $Enums.CashPaymentStatus | null
+  cashCollectedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  cashCollectedByClerkId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  loyaltyEligible?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  ownerHiddenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  user?: Prisma.UserUpdateOneRequiredWithoutBookingsNestedInput
+  venue?: Prisma.VenueUpdateOneRequiredWithoutBookingsNestedInput
+  openMatch?: Prisma.OpenMatchUpdateOneWithoutBookingNestedInput
+  paymentAttempts?: Prisma.PaymentAttemptUpdateManyWithoutBookingNestedInput
+  rewardEarned?: Prisma.LoyaltyRewardUpdateOneWithoutEarnedFromBookingNestedInput
+  rewardRedeemed?: Prisma.LoyaltyRewardUpdateOneWithoutRedeemedByBookingNestedInput
+}
+
+export type BookingUncheckedUpdateWithoutCheckoutInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  userId?: Prisma.StringFieldUpdateOperationsInput | string
+  venueId?: Prisma.StringFieldUpdateOperationsInput | string
+  bookingDate?: Prisma.StringFieldUpdateOperationsInput | string
+  startTime?: Prisma.StringFieldUpdateOperationsInput | string
+  duration?: Prisma.IntFieldUpdateOperationsInput | number
+  courtNumber?: Prisma.IntFieldUpdateOperationsInput | number
+  amount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  status?: Prisma.EnumBookingStatusFieldUpdateOperationsInput | $Enums.BookingStatus
+  paymentMethod?: Prisma.NullableEnumBookingPaymentMethodFieldUpdateOperationsInput | $Enums.BookingPaymentMethod | null
+  cashPaymentStatus?: Prisma.NullableEnumCashPaymentStatusFieldUpdateOperationsInput | $Enums.CashPaymentStatus | null
+  cashCollectedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  cashCollectedByClerkId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  loyaltyEligible?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  ownerHiddenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  openMatch?: Prisma.OpenMatchUncheckedUpdateOneWithoutBookingNestedInput
+  paymentAttempts?: Prisma.PaymentAttemptUncheckedUpdateManyWithoutBookingNestedInput
+  rewardEarned?: Prisma.LoyaltyRewardUncheckedUpdateOneWithoutEarnedFromBookingNestedInput
+  rewardRedeemed?: Prisma.LoyaltyRewardUncheckedUpdateOneWithoutRedeemedByBookingNestedInput
+}
+
+export type BookingCreateWithoutRewardEarnedInput = {
+  id?: string
+  bookingDate: string
+  startTime: string
+  duration: number
+  courtNumber: number
+  amount: runtime.Decimal | runtime.DecimalJsLike | number | string
+  status?: $Enums.BookingStatus
+  paymentMethod?: $Enums.BookingPaymentMethod | null
+  cashPaymentStatus?: $Enums.CashPaymentStatus | null
+  cashCollectedAt?: Date | string | null
+  cashCollectedByClerkId?: string | null
+  loyaltyEligible?: boolean
+  ownerHiddenAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  user: Prisma.UserCreateNestedOneWithoutBookingsInput
+  venue: Prisma.VenueCreateNestedOneWithoutBookingsInput
+  openMatch?: Prisma.OpenMatchCreateNestedOneWithoutBookingInput
+  paymentAttempts?: Prisma.PaymentAttemptCreateNestedManyWithoutBookingInput
+  checkout?: Prisma.BookingCheckoutCreateNestedOneWithoutBookingInput
+  rewardRedeemed?: Prisma.LoyaltyRewardCreateNestedOneWithoutRedeemedByBookingInput
+}
+
+export type BookingUncheckedCreateWithoutRewardEarnedInput = {
+  id?: string
+  userId: string
+  venueId: string
+  bookingDate: string
+  startTime: string
+  duration: number
+  courtNumber: number
+  amount: runtime.Decimal | runtime.DecimalJsLike | number | string
+  status?: $Enums.BookingStatus
+  paymentMethod?: $Enums.BookingPaymentMethod | null
+  cashPaymentStatus?: $Enums.CashPaymentStatus | null
+  cashCollectedAt?: Date | string | null
+  cashCollectedByClerkId?: string | null
+  loyaltyEligible?: boolean
+  ownerHiddenAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  openMatch?: Prisma.OpenMatchUncheckedCreateNestedOneWithoutBookingInput
+  paymentAttempts?: Prisma.PaymentAttemptUncheckedCreateNestedManyWithoutBookingInput
+  checkout?: Prisma.BookingCheckoutUncheckedCreateNestedOneWithoutBookingInput
+  rewardRedeemed?: Prisma.LoyaltyRewardUncheckedCreateNestedOneWithoutRedeemedByBookingInput
+}
+
+export type BookingCreateOrConnectWithoutRewardEarnedInput = {
+  where: Prisma.BookingWhereUniqueInput
+  create: Prisma.XOR<Prisma.BookingCreateWithoutRewardEarnedInput, Prisma.BookingUncheckedCreateWithoutRewardEarnedInput>
+}
+
+export type BookingCreateWithoutRewardRedeemedInput = {
+  id?: string
+  bookingDate: string
+  startTime: string
+  duration: number
+  courtNumber: number
+  amount: runtime.Decimal | runtime.DecimalJsLike | number | string
+  status?: $Enums.BookingStatus
+  paymentMethod?: $Enums.BookingPaymentMethod | null
+  cashPaymentStatus?: $Enums.CashPaymentStatus | null
+  cashCollectedAt?: Date | string | null
+  cashCollectedByClerkId?: string | null
+  loyaltyEligible?: boolean
+  ownerHiddenAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  user: Prisma.UserCreateNestedOneWithoutBookingsInput
+  venue: Prisma.VenueCreateNestedOneWithoutBookingsInput
+  openMatch?: Prisma.OpenMatchCreateNestedOneWithoutBookingInput
+  paymentAttempts?: Prisma.PaymentAttemptCreateNestedManyWithoutBookingInput
+  checkout?: Prisma.BookingCheckoutCreateNestedOneWithoutBookingInput
+  rewardEarned?: Prisma.LoyaltyRewardCreateNestedOneWithoutEarnedFromBookingInput
+}
+
+export type BookingUncheckedCreateWithoutRewardRedeemedInput = {
+  id?: string
+  userId: string
+  venueId: string
+  bookingDate: string
+  startTime: string
+  duration: number
+  courtNumber: number
+  amount: runtime.Decimal | runtime.DecimalJsLike | number | string
+  status?: $Enums.BookingStatus
+  paymentMethod?: $Enums.BookingPaymentMethod | null
+  cashPaymentStatus?: $Enums.CashPaymentStatus | null
+  cashCollectedAt?: Date | string | null
+  cashCollectedByClerkId?: string | null
+  loyaltyEligible?: boolean
+  ownerHiddenAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  openMatch?: Prisma.OpenMatchUncheckedCreateNestedOneWithoutBookingInput
+  paymentAttempts?: Prisma.PaymentAttemptUncheckedCreateNestedManyWithoutBookingInput
+  checkout?: Prisma.BookingCheckoutUncheckedCreateNestedOneWithoutBookingInput
+  rewardEarned?: Prisma.LoyaltyRewardUncheckedCreateNestedOneWithoutEarnedFromBookingInput
+}
+
+export type BookingCreateOrConnectWithoutRewardRedeemedInput = {
+  where: Prisma.BookingWhereUniqueInput
+  create: Prisma.XOR<Prisma.BookingCreateWithoutRewardRedeemedInput, Prisma.BookingUncheckedCreateWithoutRewardRedeemedInput>
+}
+
+export type BookingUpsertWithoutRewardEarnedInput = {
+  update: Prisma.XOR<Prisma.BookingUpdateWithoutRewardEarnedInput, Prisma.BookingUncheckedUpdateWithoutRewardEarnedInput>
+  create: Prisma.XOR<Prisma.BookingCreateWithoutRewardEarnedInput, Prisma.BookingUncheckedCreateWithoutRewardEarnedInput>
+  where?: Prisma.BookingWhereInput
+}
+
+export type BookingUpdateToOneWithWhereWithoutRewardEarnedInput = {
+  where?: Prisma.BookingWhereInput
+  data: Prisma.XOR<Prisma.BookingUpdateWithoutRewardEarnedInput, Prisma.BookingUncheckedUpdateWithoutRewardEarnedInput>
+}
+
+export type BookingUpdateWithoutRewardEarnedInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  bookingDate?: Prisma.StringFieldUpdateOperationsInput | string
+  startTime?: Prisma.StringFieldUpdateOperationsInput | string
+  duration?: Prisma.IntFieldUpdateOperationsInput | number
+  courtNumber?: Prisma.IntFieldUpdateOperationsInput | number
+  amount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  status?: Prisma.EnumBookingStatusFieldUpdateOperationsInput | $Enums.BookingStatus
+  paymentMethod?: Prisma.NullableEnumBookingPaymentMethodFieldUpdateOperationsInput | $Enums.BookingPaymentMethod | null
+  cashPaymentStatus?: Prisma.NullableEnumCashPaymentStatusFieldUpdateOperationsInput | $Enums.CashPaymentStatus | null
+  cashCollectedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  cashCollectedByClerkId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  loyaltyEligible?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  ownerHiddenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  user?: Prisma.UserUpdateOneRequiredWithoutBookingsNestedInput
+  venue?: Prisma.VenueUpdateOneRequiredWithoutBookingsNestedInput
+  openMatch?: Prisma.OpenMatchUpdateOneWithoutBookingNestedInput
+  paymentAttempts?: Prisma.PaymentAttemptUpdateManyWithoutBookingNestedInput
+  checkout?: Prisma.BookingCheckoutUpdateOneWithoutBookingNestedInput
+  rewardRedeemed?: Prisma.LoyaltyRewardUpdateOneWithoutRedeemedByBookingNestedInput
+}
+
+export type BookingUncheckedUpdateWithoutRewardEarnedInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  userId?: Prisma.StringFieldUpdateOperationsInput | string
+  venueId?: Prisma.StringFieldUpdateOperationsInput | string
+  bookingDate?: Prisma.StringFieldUpdateOperationsInput | string
+  startTime?: Prisma.StringFieldUpdateOperationsInput | string
+  duration?: Prisma.IntFieldUpdateOperationsInput | number
+  courtNumber?: Prisma.IntFieldUpdateOperationsInput | number
+  amount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  status?: Prisma.EnumBookingStatusFieldUpdateOperationsInput | $Enums.BookingStatus
+  paymentMethod?: Prisma.NullableEnumBookingPaymentMethodFieldUpdateOperationsInput | $Enums.BookingPaymentMethod | null
+  cashPaymentStatus?: Prisma.NullableEnumCashPaymentStatusFieldUpdateOperationsInput | $Enums.CashPaymentStatus | null
+  cashCollectedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  cashCollectedByClerkId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  loyaltyEligible?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  ownerHiddenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  openMatch?: Prisma.OpenMatchUncheckedUpdateOneWithoutBookingNestedInput
+  paymentAttempts?: Prisma.PaymentAttemptUncheckedUpdateManyWithoutBookingNestedInput
+  checkout?: Prisma.BookingCheckoutUncheckedUpdateOneWithoutBookingNestedInput
+  rewardRedeemed?: Prisma.LoyaltyRewardUncheckedUpdateOneWithoutRedeemedByBookingNestedInput
+}
+
+export type BookingUpsertWithoutRewardRedeemedInput = {
+  update: Prisma.XOR<Prisma.BookingUpdateWithoutRewardRedeemedInput, Prisma.BookingUncheckedUpdateWithoutRewardRedeemedInput>
+  create: Prisma.XOR<Prisma.BookingCreateWithoutRewardRedeemedInput, Prisma.BookingUncheckedCreateWithoutRewardRedeemedInput>
+  where?: Prisma.BookingWhereInput
+}
+
+export type BookingUpdateToOneWithWhereWithoutRewardRedeemedInput = {
+  where?: Prisma.BookingWhereInput
+  data: Prisma.XOR<Prisma.BookingUpdateWithoutRewardRedeemedInput, Prisma.BookingUncheckedUpdateWithoutRewardRedeemedInput>
+}
+
+export type BookingUpdateWithoutRewardRedeemedInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  bookingDate?: Prisma.StringFieldUpdateOperationsInput | string
+  startTime?: Prisma.StringFieldUpdateOperationsInput | string
+  duration?: Prisma.IntFieldUpdateOperationsInput | number
+  courtNumber?: Prisma.IntFieldUpdateOperationsInput | number
+  amount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  status?: Prisma.EnumBookingStatusFieldUpdateOperationsInput | $Enums.BookingStatus
+  paymentMethod?: Prisma.NullableEnumBookingPaymentMethodFieldUpdateOperationsInput | $Enums.BookingPaymentMethod | null
+  cashPaymentStatus?: Prisma.NullableEnumCashPaymentStatusFieldUpdateOperationsInput | $Enums.CashPaymentStatus | null
+  cashCollectedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  cashCollectedByClerkId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  loyaltyEligible?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  ownerHiddenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  user?: Prisma.UserUpdateOneRequiredWithoutBookingsNestedInput
+  venue?: Prisma.VenueUpdateOneRequiredWithoutBookingsNestedInput
+  openMatch?: Prisma.OpenMatchUpdateOneWithoutBookingNestedInput
+  paymentAttempts?: Prisma.PaymentAttemptUpdateManyWithoutBookingNestedInput
+  checkout?: Prisma.BookingCheckoutUpdateOneWithoutBookingNestedInput
+  rewardEarned?: Prisma.LoyaltyRewardUpdateOneWithoutEarnedFromBookingNestedInput
+}
+
+export type BookingUncheckedUpdateWithoutRewardRedeemedInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  userId?: Prisma.StringFieldUpdateOperationsInput | string
+  venueId?: Prisma.StringFieldUpdateOperationsInput | string
+  bookingDate?: Prisma.StringFieldUpdateOperationsInput | string
+  startTime?: Prisma.StringFieldUpdateOperationsInput | string
+  duration?: Prisma.IntFieldUpdateOperationsInput | number
+  courtNumber?: Prisma.IntFieldUpdateOperationsInput | number
+  amount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  status?: Prisma.EnumBookingStatusFieldUpdateOperationsInput | $Enums.BookingStatus
+  paymentMethod?: Prisma.NullableEnumBookingPaymentMethodFieldUpdateOperationsInput | $Enums.BookingPaymentMethod | null
+  cashPaymentStatus?: Prisma.NullableEnumCashPaymentStatusFieldUpdateOperationsInput | $Enums.CashPaymentStatus | null
+  cashCollectedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  cashCollectedByClerkId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  loyaltyEligible?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  ownerHiddenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  openMatch?: Prisma.OpenMatchUncheckedUpdateOneWithoutBookingNestedInput
+  paymentAttempts?: Prisma.PaymentAttemptUncheckedUpdateManyWithoutBookingNestedInput
+  checkout?: Prisma.BookingCheckoutUncheckedUpdateOneWithoutBookingNestedInput
+  rewardEarned?: Prisma.LoyaltyRewardUncheckedUpdateOneWithoutEarnedFromBookingNestedInput
+}
+
 export type BookingCreateWithoutPaymentAttemptsInput = {
   id?: string
   bookingDate: string
@@ -779,11 +1369,20 @@ export type BookingCreateWithoutPaymentAttemptsInput = {
   courtNumber: number
   amount: runtime.Decimal | runtime.DecimalJsLike | number | string
   status?: $Enums.BookingStatus
+  paymentMethod?: $Enums.BookingPaymentMethod | null
+  cashPaymentStatus?: $Enums.CashPaymentStatus | null
+  cashCollectedAt?: Date | string | null
+  cashCollectedByClerkId?: string | null
+  loyaltyEligible?: boolean
+  ownerHiddenAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   user: Prisma.UserCreateNestedOneWithoutBookingsInput
   venue: Prisma.VenueCreateNestedOneWithoutBookingsInput
   openMatch?: Prisma.OpenMatchCreateNestedOneWithoutBookingInput
+  checkout?: Prisma.BookingCheckoutCreateNestedOneWithoutBookingInput
+  rewardEarned?: Prisma.LoyaltyRewardCreateNestedOneWithoutEarnedFromBookingInput
+  rewardRedeemed?: Prisma.LoyaltyRewardCreateNestedOneWithoutRedeemedByBookingInput
 }
 
 export type BookingUncheckedCreateWithoutPaymentAttemptsInput = {
@@ -796,9 +1395,18 @@ export type BookingUncheckedCreateWithoutPaymentAttemptsInput = {
   courtNumber: number
   amount: runtime.Decimal | runtime.DecimalJsLike | number | string
   status?: $Enums.BookingStatus
+  paymentMethod?: $Enums.BookingPaymentMethod | null
+  cashPaymentStatus?: $Enums.CashPaymentStatus | null
+  cashCollectedAt?: Date | string | null
+  cashCollectedByClerkId?: string | null
+  loyaltyEligible?: boolean
+  ownerHiddenAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   openMatch?: Prisma.OpenMatchUncheckedCreateNestedOneWithoutBookingInput
+  checkout?: Prisma.BookingCheckoutUncheckedCreateNestedOneWithoutBookingInput
+  rewardEarned?: Prisma.LoyaltyRewardUncheckedCreateNestedOneWithoutEarnedFromBookingInput
+  rewardRedeemed?: Prisma.LoyaltyRewardUncheckedCreateNestedOneWithoutRedeemedByBookingInput
 }
 
 export type BookingCreateOrConnectWithoutPaymentAttemptsInput = {
@@ -825,11 +1433,20 @@ export type BookingUpdateWithoutPaymentAttemptsInput = {
   courtNumber?: Prisma.IntFieldUpdateOperationsInput | number
   amount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   status?: Prisma.EnumBookingStatusFieldUpdateOperationsInput | $Enums.BookingStatus
+  paymentMethod?: Prisma.NullableEnumBookingPaymentMethodFieldUpdateOperationsInput | $Enums.BookingPaymentMethod | null
+  cashPaymentStatus?: Prisma.NullableEnumCashPaymentStatusFieldUpdateOperationsInput | $Enums.CashPaymentStatus | null
+  cashCollectedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  cashCollectedByClerkId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  loyaltyEligible?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  ownerHiddenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   user?: Prisma.UserUpdateOneRequiredWithoutBookingsNestedInput
   venue?: Prisma.VenueUpdateOneRequiredWithoutBookingsNestedInput
   openMatch?: Prisma.OpenMatchUpdateOneWithoutBookingNestedInput
+  checkout?: Prisma.BookingCheckoutUpdateOneWithoutBookingNestedInput
+  rewardEarned?: Prisma.LoyaltyRewardUpdateOneWithoutEarnedFromBookingNestedInput
+  rewardRedeemed?: Prisma.LoyaltyRewardUpdateOneWithoutRedeemedByBookingNestedInput
 }
 
 export type BookingUncheckedUpdateWithoutPaymentAttemptsInput = {
@@ -842,9 +1459,18 @@ export type BookingUncheckedUpdateWithoutPaymentAttemptsInput = {
   courtNumber?: Prisma.IntFieldUpdateOperationsInput | number
   amount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   status?: Prisma.EnumBookingStatusFieldUpdateOperationsInput | $Enums.BookingStatus
+  paymentMethod?: Prisma.NullableEnumBookingPaymentMethodFieldUpdateOperationsInput | $Enums.BookingPaymentMethod | null
+  cashPaymentStatus?: Prisma.NullableEnumCashPaymentStatusFieldUpdateOperationsInput | $Enums.CashPaymentStatus | null
+  cashCollectedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  cashCollectedByClerkId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  loyaltyEligible?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  ownerHiddenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   openMatch?: Prisma.OpenMatchUncheckedUpdateOneWithoutBookingNestedInput
+  checkout?: Prisma.BookingCheckoutUncheckedUpdateOneWithoutBookingNestedInput
+  rewardEarned?: Prisma.LoyaltyRewardUncheckedUpdateOneWithoutEarnedFromBookingNestedInput
+  rewardRedeemed?: Prisma.LoyaltyRewardUncheckedUpdateOneWithoutRedeemedByBookingNestedInput
 }
 
 export type BookingCreateWithoutOpenMatchInput = {
@@ -855,11 +1481,20 @@ export type BookingCreateWithoutOpenMatchInput = {
   courtNumber: number
   amount: runtime.Decimal | runtime.DecimalJsLike | number | string
   status?: $Enums.BookingStatus
+  paymentMethod?: $Enums.BookingPaymentMethod | null
+  cashPaymentStatus?: $Enums.CashPaymentStatus | null
+  cashCollectedAt?: Date | string | null
+  cashCollectedByClerkId?: string | null
+  loyaltyEligible?: boolean
+  ownerHiddenAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   user: Prisma.UserCreateNestedOneWithoutBookingsInput
   venue: Prisma.VenueCreateNestedOneWithoutBookingsInput
   paymentAttempts?: Prisma.PaymentAttemptCreateNestedManyWithoutBookingInput
+  checkout?: Prisma.BookingCheckoutCreateNestedOneWithoutBookingInput
+  rewardEarned?: Prisma.LoyaltyRewardCreateNestedOneWithoutEarnedFromBookingInput
+  rewardRedeemed?: Prisma.LoyaltyRewardCreateNestedOneWithoutRedeemedByBookingInput
 }
 
 export type BookingUncheckedCreateWithoutOpenMatchInput = {
@@ -872,9 +1507,18 @@ export type BookingUncheckedCreateWithoutOpenMatchInput = {
   courtNumber: number
   amount: runtime.Decimal | runtime.DecimalJsLike | number | string
   status?: $Enums.BookingStatus
+  paymentMethod?: $Enums.BookingPaymentMethod | null
+  cashPaymentStatus?: $Enums.CashPaymentStatus | null
+  cashCollectedAt?: Date | string | null
+  cashCollectedByClerkId?: string | null
+  loyaltyEligible?: boolean
+  ownerHiddenAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   paymentAttempts?: Prisma.PaymentAttemptUncheckedCreateNestedManyWithoutBookingInput
+  checkout?: Prisma.BookingCheckoutUncheckedCreateNestedOneWithoutBookingInput
+  rewardEarned?: Prisma.LoyaltyRewardUncheckedCreateNestedOneWithoutEarnedFromBookingInput
+  rewardRedeemed?: Prisma.LoyaltyRewardUncheckedCreateNestedOneWithoutRedeemedByBookingInput
 }
 
 export type BookingCreateOrConnectWithoutOpenMatchInput = {
@@ -901,11 +1545,20 @@ export type BookingUpdateWithoutOpenMatchInput = {
   courtNumber?: Prisma.IntFieldUpdateOperationsInput | number
   amount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   status?: Prisma.EnumBookingStatusFieldUpdateOperationsInput | $Enums.BookingStatus
+  paymentMethod?: Prisma.NullableEnumBookingPaymentMethodFieldUpdateOperationsInput | $Enums.BookingPaymentMethod | null
+  cashPaymentStatus?: Prisma.NullableEnumCashPaymentStatusFieldUpdateOperationsInput | $Enums.CashPaymentStatus | null
+  cashCollectedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  cashCollectedByClerkId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  loyaltyEligible?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  ownerHiddenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   user?: Prisma.UserUpdateOneRequiredWithoutBookingsNestedInput
   venue?: Prisma.VenueUpdateOneRequiredWithoutBookingsNestedInput
   paymentAttempts?: Prisma.PaymentAttemptUpdateManyWithoutBookingNestedInput
+  checkout?: Prisma.BookingCheckoutUpdateOneWithoutBookingNestedInput
+  rewardEarned?: Prisma.LoyaltyRewardUpdateOneWithoutEarnedFromBookingNestedInput
+  rewardRedeemed?: Prisma.LoyaltyRewardUpdateOneWithoutRedeemedByBookingNestedInput
 }
 
 export type BookingUncheckedUpdateWithoutOpenMatchInput = {
@@ -918,9 +1571,18 @@ export type BookingUncheckedUpdateWithoutOpenMatchInput = {
   courtNumber?: Prisma.IntFieldUpdateOperationsInput | number
   amount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   status?: Prisma.EnumBookingStatusFieldUpdateOperationsInput | $Enums.BookingStatus
+  paymentMethod?: Prisma.NullableEnumBookingPaymentMethodFieldUpdateOperationsInput | $Enums.BookingPaymentMethod | null
+  cashPaymentStatus?: Prisma.NullableEnumCashPaymentStatusFieldUpdateOperationsInput | $Enums.CashPaymentStatus | null
+  cashCollectedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  cashCollectedByClerkId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  loyaltyEligible?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  ownerHiddenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   paymentAttempts?: Prisma.PaymentAttemptUncheckedUpdateManyWithoutBookingNestedInput
+  checkout?: Prisma.BookingCheckoutUncheckedUpdateOneWithoutBookingNestedInput
+  rewardEarned?: Prisma.LoyaltyRewardUncheckedUpdateOneWithoutEarnedFromBookingNestedInput
+  rewardRedeemed?: Prisma.LoyaltyRewardUncheckedUpdateOneWithoutRedeemedByBookingNestedInput
 }
 
 export type BookingCreateManyUserInput = {
@@ -932,6 +1594,12 @@ export type BookingCreateManyUserInput = {
   courtNumber: number
   amount: runtime.Decimal | runtime.DecimalJsLike | number | string
   status?: $Enums.BookingStatus
+  paymentMethod?: $Enums.BookingPaymentMethod | null
+  cashPaymentStatus?: $Enums.CashPaymentStatus | null
+  cashCollectedAt?: Date | string | null
+  cashCollectedByClerkId?: string | null
+  loyaltyEligible?: boolean
+  ownerHiddenAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -944,11 +1612,20 @@ export type BookingUpdateWithoutUserInput = {
   courtNumber?: Prisma.IntFieldUpdateOperationsInput | number
   amount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   status?: Prisma.EnumBookingStatusFieldUpdateOperationsInput | $Enums.BookingStatus
+  paymentMethod?: Prisma.NullableEnumBookingPaymentMethodFieldUpdateOperationsInput | $Enums.BookingPaymentMethod | null
+  cashPaymentStatus?: Prisma.NullableEnumCashPaymentStatusFieldUpdateOperationsInput | $Enums.CashPaymentStatus | null
+  cashCollectedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  cashCollectedByClerkId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  loyaltyEligible?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  ownerHiddenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   venue?: Prisma.VenueUpdateOneRequiredWithoutBookingsNestedInput
   openMatch?: Prisma.OpenMatchUpdateOneWithoutBookingNestedInput
   paymentAttempts?: Prisma.PaymentAttemptUpdateManyWithoutBookingNestedInput
+  checkout?: Prisma.BookingCheckoutUpdateOneWithoutBookingNestedInput
+  rewardEarned?: Prisma.LoyaltyRewardUpdateOneWithoutEarnedFromBookingNestedInput
+  rewardRedeemed?: Prisma.LoyaltyRewardUpdateOneWithoutRedeemedByBookingNestedInput
 }
 
 export type BookingUncheckedUpdateWithoutUserInput = {
@@ -960,10 +1637,19 @@ export type BookingUncheckedUpdateWithoutUserInput = {
   courtNumber?: Prisma.IntFieldUpdateOperationsInput | number
   amount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   status?: Prisma.EnumBookingStatusFieldUpdateOperationsInput | $Enums.BookingStatus
+  paymentMethod?: Prisma.NullableEnumBookingPaymentMethodFieldUpdateOperationsInput | $Enums.BookingPaymentMethod | null
+  cashPaymentStatus?: Prisma.NullableEnumCashPaymentStatusFieldUpdateOperationsInput | $Enums.CashPaymentStatus | null
+  cashCollectedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  cashCollectedByClerkId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  loyaltyEligible?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  ownerHiddenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   openMatch?: Prisma.OpenMatchUncheckedUpdateOneWithoutBookingNestedInput
   paymentAttempts?: Prisma.PaymentAttemptUncheckedUpdateManyWithoutBookingNestedInput
+  checkout?: Prisma.BookingCheckoutUncheckedUpdateOneWithoutBookingNestedInput
+  rewardEarned?: Prisma.LoyaltyRewardUncheckedUpdateOneWithoutEarnedFromBookingNestedInput
+  rewardRedeemed?: Prisma.LoyaltyRewardUncheckedUpdateOneWithoutRedeemedByBookingNestedInput
 }
 
 export type BookingUncheckedUpdateManyWithoutUserInput = {
@@ -975,6 +1661,12 @@ export type BookingUncheckedUpdateManyWithoutUserInput = {
   courtNumber?: Prisma.IntFieldUpdateOperationsInput | number
   amount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   status?: Prisma.EnumBookingStatusFieldUpdateOperationsInput | $Enums.BookingStatus
+  paymentMethod?: Prisma.NullableEnumBookingPaymentMethodFieldUpdateOperationsInput | $Enums.BookingPaymentMethod | null
+  cashPaymentStatus?: Prisma.NullableEnumCashPaymentStatusFieldUpdateOperationsInput | $Enums.CashPaymentStatus | null
+  cashCollectedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  cashCollectedByClerkId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  loyaltyEligible?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  ownerHiddenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -988,6 +1680,12 @@ export type BookingCreateManyVenueInput = {
   courtNumber: number
   amount: runtime.Decimal | runtime.DecimalJsLike | number | string
   status?: $Enums.BookingStatus
+  paymentMethod?: $Enums.BookingPaymentMethod | null
+  cashPaymentStatus?: $Enums.CashPaymentStatus | null
+  cashCollectedAt?: Date | string | null
+  cashCollectedByClerkId?: string | null
+  loyaltyEligible?: boolean
+  ownerHiddenAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -1000,11 +1698,20 @@ export type BookingUpdateWithoutVenueInput = {
   courtNumber?: Prisma.IntFieldUpdateOperationsInput | number
   amount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   status?: Prisma.EnumBookingStatusFieldUpdateOperationsInput | $Enums.BookingStatus
+  paymentMethod?: Prisma.NullableEnumBookingPaymentMethodFieldUpdateOperationsInput | $Enums.BookingPaymentMethod | null
+  cashPaymentStatus?: Prisma.NullableEnumCashPaymentStatusFieldUpdateOperationsInput | $Enums.CashPaymentStatus | null
+  cashCollectedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  cashCollectedByClerkId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  loyaltyEligible?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  ownerHiddenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   user?: Prisma.UserUpdateOneRequiredWithoutBookingsNestedInput
   openMatch?: Prisma.OpenMatchUpdateOneWithoutBookingNestedInput
   paymentAttempts?: Prisma.PaymentAttemptUpdateManyWithoutBookingNestedInput
+  checkout?: Prisma.BookingCheckoutUpdateOneWithoutBookingNestedInput
+  rewardEarned?: Prisma.LoyaltyRewardUpdateOneWithoutEarnedFromBookingNestedInput
+  rewardRedeemed?: Prisma.LoyaltyRewardUpdateOneWithoutRedeemedByBookingNestedInput
 }
 
 export type BookingUncheckedUpdateWithoutVenueInput = {
@@ -1016,10 +1723,19 @@ export type BookingUncheckedUpdateWithoutVenueInput = {
   courtNumber?: Prisma.IntFieldUpdateOperationsInput | number
   amount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   status?: Prisma.EnumBookingStatusFieldUpdateOperationsInput | $Enums.BookingStatus
+  paymentMethod?: Prisma.NullableEnumBookingPaymentMethodFieldUpdateOperationsInput | $Enums.BookingPaymentMethod | null
+  cashPaymentStatus?: Prisma.NullableEnumCashPaymentStatusFieldUpdateOperationsInput | $Enums.CashPaymentStatus | null
+  cashCollectedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  cashCollectedByClerkId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  loyaltyEligible?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  ownerHiddenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   openMatch?: Prisma.OpenMatchUncheckedUpdateOneWithoutBookingNestedInput
   paymentAttempts?: Prisma.PaymentAttemptUncheckedUpdateManyWithoutBookingNestedInput
+  checkout?: Prisma.BookingCheckoutUncheckedUpdateOneWithoutBookingNestedInput
+  rewardEarned?: Prisma.LoyaltyRewardUncheckedUpdateOneWithoutEarnedFromBookingNestedInput
+  rewardRedeemed?: Prisma.LoyaltyRewardUncheckedUpdateOneWithoutRedeemedByBookingNestedInput
 }
 
 export type BookingUncheckedUpdateManyWithoutVenueInput = {
@@ -1031,6 +1747,12 @@ export type BookingUncheckedUpdateManyWithoutVenueInput = {
   courtNumber?: Prisma.IntFieldUpdateOperationsInput | number
   amount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   status?: Prisma.EnumBookingStatusFieldUpdateOperationsInput | $Enums.BookingStatus
+  paymentMethod?: Prisma.NullableEnumBookingPaymentMethodFieldUpdateOperationsInput | $Enums.BookingPaymentMethod | null
+  cashPaymentStatus?: Prisma.NullableEnumCashPaymentStatusFieldUpdateOperationsInput | $Enums.CashPaymentStatus | null
+  cashCollectedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  cashCollectedByClerkId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  loyaltyEligible?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  ownerHiddenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -1076,12 +1798,21 @@ export type BookingSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs 
   courtNumber?: boolean
   amount?: boolean
   status?: boolean
+  paymentMethod?: boolean
+  cashPaymentStatus?: boolean
+  cashCollectedAt?: boolean
+  cashCollectedByClerkId?: boolean
+  loyaltyEligible?: boolean
+  ownerHiddenAt?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   venue?: boolean | Prisma.VenueDefaultArgs<ExtArgs>
   openMatch?: boolean | Prisma.Booking$openMatchArgs<ExtArgs>
   paymentAttempts?: boolean | Prisma.Booking$paymentAttemptsArgs<ExtArgs>
+  checkout?: boolean | Prisma.Booking$checkoutArgs<ExtArgs>
+  rewardEarned?: boolean | Prisma.Booking$rewardEarnedArgs<ExtArgs>
+  rewardRedeemed?: boolean | Prisma.Booking$rewardRedeemedArgs<ExtArgs>
   _count?: boolean | Prisma.BookingCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["booking"]>
 
@@ -1095,6 +1826,12 @@ export type BookingSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Exten
   courtNumber?: boolean
   amount?: boolean
   status?: boolean
+  paymentMethod?: boolean
+  cashPaymentStatus?: boolean
+  cashCollectedAt?: boolean
+  cashCollectedByClerkId?: boolean
+  loyaltyEligible?: boolean
+  ownerHiddenAt?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
@@ -1111,6 +1848,12 @@ export type BookingSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Exten
   courtNumber?: boolean
   amount?: boolean
   status?: boolean
+  paymentMethod?: boolean
+  cashPaymentStatus?: boolean
+  cashCollectedAt?: boolean
+  cashCollectedByClerkId?: boolean
+  loyaltyEligible?: boolean
+  ownerHiddenAt?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
@@ -1127,16 +1870,25 @@ export type BookingSelectScalar = {
   courtNumber?: boolean
   amount?: boolean
   status?: boolean
+  paymentMethod?: boolean
+  cashPaymentStatus?: boolean
+  cashCollectedAt?: boolean
+  cashCollectedByClerkId?: boolean
+  loyaltyEligible?: boolean
+  ownerHiddenAt?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type BookingOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "userId" | "venueId" | "bookingDate" | "startTime" | "duration" | "courtNumber" | "amount" | "status" | "createdAt" | "updatedAt", ExtArgs["result"]["booking"]>
+export type BookingOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "userId" | "venueId" | "bookingDate" | "startTime" | "duration" | "courtNumber" | "amount" | "status" | "paymentMethod" | "cashPaymentStatus" | "cashCollectedAt" | "cashCollectedByClerkId" | "loyaltyEligible" | "ownerHiddenAt" | "createdAt" | "updatedAt", ExtArgs["result"]["booking"]>
 export type BookingInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   venue?: boolean | Prisma.VenueDefaultArgs<ExtArgs>
   openMatch?: boolean | Prisma.Booking$openMatchArgs<ExtArgs>
   paymentAttempts?: boolean | Prisma.Booking$paymentAttemptsArgs<ExtArgs>
+  checkout?: boolean | Prisma.Booking$checkoutArgs<ExtArgs>
+  rewardEarned?: boolean | Prisma.Booking$rewardEarnedArgs<ExtArgs>
+  rewardRedeemed?: boolean | Prisma.Booking$rewardRedeemedArgs<ExtArgs>
   _count?: boolean | Prisma.BookingCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type BookingIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1155,6 +1907,9 @@ export type $BookingPayload<ExtArgs extends runtime.Types.Extensions.InternalArg
     venue: Prisma.$VenuePayload<ExtArgs>
     openMatch: Prisma.$OpenMatchPayload<ExtArgs> | null
     paymentAttempts: Prisma.$PaymentAttemptPayload<ExtArgs>[]
+    checkout: Prisma.$BookingCheckoutPayload<ExtArgs> | null
+    rewardEarned: Prisma.$LoyaltyRewardPayload<ExtArgs> | null
+    rewardRedeemed: Prisma.$LoyaltyRewardPayload<ExtArgs> | null
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -1166,6 +1921,12 @@ export type $BookingPayload<ExtArgs extends runtime.Types.Extensions.InternalArg
     courtNumber: number
     amount: runtime.Decimal
     status: $Enums.BookingStatus
+    paymentMethod: $Enums.BookingPaymentMethod | null
+    cashPaymentStatus: $Enums.CashPaymentStatus | null
+    cashCollectedAt: Date | null
+    cashCollectedByClerkId: string | null
+    loyaltyEligible: boolean
+    ownerHiddenAt: Date | null
     createdAt: Date
     updatedAt: Date
   }, ExtArgs["result"]["booking"]>
@@ -1566,6 +2327,9 @@ export interface Prisma__BookingClient<T, Null = never, ExtArgs extends runtime.
   venue<T extends Prisma.VenueDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.VenueDefaultArgs<ExtArgs>>): Prisma.Prisma__VenueClient<runtime.Types.Result.GetResult<Prisma.$VenuePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   openMatch<T extends Prisma.Booking$openMatchArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Booking$openMatchArgs<ExtArgs>>): Prisma.Prisma__OpenMatchClient<runtime.Types.Result.GetResult<Prisma.$OpenMatchPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   paymentAttempts<T extends Prisma.Booking$paymentAttemptsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Booking$paymentAttemptsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PaymentAttemptPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  checkout<T extends Prisma.Booking$checkoutArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Booking$checkoutArgs<ExtArgs>>): Prisma.Prisma__BookingCheckoutClient<runtime.Types.Result.GetResult<Prisma.$BookingCheckoutPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+  rewardEarned<T extends Prisma.Booking$rewardEarnedArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Booking$rewardEarnedArgs<ExtArgs>>): Prisma.Prisma__LoyaltyRewardClient<runtime.Types.Result.GetResult<Prisma.$LoyaltyRewardPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+  rewardRedeemed<T extends Prisma.Booking$rewardRedeemedArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Booking$rewardRedeemedArgs<ExtArgs>>): Prisma.Prisma__LoyaltyRewardClient<runtime.Types.Result.GetResult<Prisma.$LoyaltyRewardPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1604,6 +2368,12 @@ export interface BookingFieldRefs {
   readonly courtNumber: Prisma.FieldRef<"Booking", 'Int'>
   readonly amount: Prisma.FieldRef<"Booking", 'Decimal'>
   readonly status: Prisma.FieldRef<"Booking", 'BookingStatus'>
+  readonly paymentMethod: Prisma.FieldRef<"Booking", 'BookingPaymentMethod'>
+  readonly cashPaymentStatus: Prisma.FieldRef<"Booking", 'CashPaymentStatus'>
+  readonly cashCollectedAt: Prisma.FieldRef<"Booking", 'DateTime'>
+  readonly cashCollectedByClerkId: Prisma.FieldRef<"Booking", 'String'>
+  readonly loyaltyEligible: Prisma.FieldRef<"Booking", 'Boolean'>
+  readonly ownerHiddenAt: Prisma.FieldRef<"Booking", 'DateTime'>
   readonly createdAt: Prisma.FieldRef<"Booking", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"Booking", 'DateTime'>
 }
@@ -2047,6 +2817,63 @@ export type Booking$paymentAttemptsArgs<ExtArgs extends runtime.Types.Extensions
   take?: number
   skip?: number
   distinct?: Prisma.PaymentAttemptScalarFieldEnum | Prisma.PaymentAttemptScalarFieldEnum[]
+}
+
+/**
+ * Booking.checkout
+ */
+export type Booking$checkoutArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the BookingCheckout
+   */
+  select?: Prisma.BookingCheckoutSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the BookingCheckout
+   */
+  omit?: Prisma.BookingCheckoutOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.BookingCheckoutInclude<ExtArgs> | null
+  where?: Prisma.BookingCheckoutWhereInput
+}
+
+/**
+ * Booking.rewardEarned
+ */
+export type Booking$rewardEarnedArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the LoyaltyReward
+   */
+  select?: Prisma.LoyaltyRewardSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the LoyaltyReward
+   */
+  omit?: Prisma.LoyaltyRewardOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.LoyaltyRewardInclude<ExtArgs> | null
+  where?: Prisma.LoyaltyRewardWhereInput
+}
+
+/**
+ * Booking.rewardRedeemed
+ */
+export type Booking$rewardRedeemedArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the LoyaltyReward
+   */
+  select?: Prisma.LoyaltyRewardSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the LoyaltyReward
+   */
+  omit?: Prisma.LoyaltyRewardOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.LoyaltyRewardInclude<ExtArgs> | null
+  where?: Prisma.LoyaltyRewardWhereInput
 }
 
 /**

@@ -54,6 +54,8 @@ export const ModelName = {
   User: 'User',
   Venue: 'Venue',
   Booking: 'Booking',
+  BookingCheckout: 'BookingCheckout',
+  LoyaltyReward: 'LoyaltyReward',
   MaintenanceBlock: 'MaintenanceBlock',
   PaymentAttempt: 'PaymentAttempt',
   Team: 'Team',
@@ -132,11 +134,55 @@ export const BookingScalarFieldEnum = {
   courtNumber: 'courtNumber',
   amount: 'amount',
   status: 'status',
+  paymentMethod: 'paymentMethod',
+  cashPaymentStatus: 'cashPaymentStatus',
+  cashCollectedAt: 'cashCollectedAt',
+  cashCollectedByClerkId: 'cashCollectedByClerkId',
+  loyaltyEligible: 'loyaltyEligible',
+  ownerHiddenAt: 'ownerHiddenAt',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const
 
 export type BookingScalarFieldEnum = (typeof BookingScalarFieldEnum)[keyof typeof BookingScalarFieldEnum]
+
+
+export const BookingCheckoutScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  venueId: 'venueId',
+  bookingDate: 'bookingDate',
+  startTime: 'startTime',
+  duration: 'duration',
+  courtNumber: 'courtNumber',
+  amount: 'amount',
+  transactionUuid: 'transactionUuid',
+  productCode: 'productCode',
+  status: 'status',
+  referenceId: 'referenceId',
+  lastCheckedAt: 'lastCheckedAt',
+  expiresAt: 'expiresAt',
+  bookingId: 'bookingId',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type BookingCheckoutScalarFieldEnum = (typeof BookingCheckoutScalarFieldEnum)[keyof typeof BookingCheckoutScalarFieldEnum]
+
+
+export const LoyaltyRewardScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  venueId: 'venueId',
+  earnedFromBookingId: 'earnedFromBookingId',
+  redeemedByBookingId: 'redeemedByBookingId',
+  status: 'status',
+  redeemedAt: 'redeemedAt',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type LoyaltyRewardScalarFieldEnum = (typeof LoyaltyRewardScalarFieldEnum)[keyof typeof LoyaltyRewardScalarFieldEnum]
 
 
 export const MaintenanceBlockScalarFieldEnum = {

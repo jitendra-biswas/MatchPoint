@@ -4,12 +4,17 @@ import { revalidatePath } from "next/cache";
 import { prisma } from "@/lib/prisma";
 import { Prisma } from "@/app/generated/prisma/client";
 import { assertBookingPaymentAttemptsFailed } from "@/lib/esewa-payment-service";
+import {
+  grantLoyaltyRewardForBooking,
+  restoreRewardForCancelledBooking,
+} from "@/lib/venue-loyalty-service";
 import { requireAppRoleAction } from "@/lib/app-authorization";
 import { parseNprAmount } from "@/lib/money";
 import {
   isWithinOperatingHours,
   isValidDateKey,
   nepalNow,
+  overlapsBookingInterval,
   overlapsMaintenance,
   parse12HourTime,
   parseTime,
@@ -133,6 +138,22 @@ export async function createOwnerWalkin(input: OwnerWalkinInput) {
       if (overlaps) {
         throw new Error("That court and time are no longer available.");
       }
+      const activeCheckouts = await transaction.bookingCheckout.findMany({
+        where: {
+          venueId,
+          bookingDate,
+          courtNumber,
+          status: "PENDING",
+          expiresAt: { gt: new Date() },
+        },
+        select: { startTime: true, duration: true },
+      });
+      const overlapsCheckout = activeCheckouts.some((checkout) =>
+        overlapsBookingInterval(start, start + 60, checkout),
+      );
+      if (overlapsCheckout) {
+        throw new Error("That court is temporarily held for an online payment.");
+      }
       const maintenanceBlocks = await transaction.maintenanceBlock.findMany({
         where: { venueId, bookingDate },
         select: { courtNumber: true, startTime: true, endTime: true },
@@ -161,6 +182,8 @@ export async function createOwnerWalkin(input: OwnerWalkinInput) {
           courtNumber,
           amount: amount.isZero() ? venue.startingPrice : amount,
           status: "CONFIRMED",
+          paymentMethod: "CASH",
+          cashPaymentStatus: "DUE",
         },
         select: { id: true, bookingDate: true, startTime: true, courtNumber: true },
       });
@@ -174,6 +197,89 @@ export async function createOwnerWalkin(input: OwnerWalkinInput) {
   revalidatePath("/owner/revenue-analytics");
   revalidatePath("/player/bookings");
   return booking;
+}
+
+export async function markBookingCashCollected(bookingId: string) {
+  const user = await requireAppRoleAction("owner");
+  if (typeof bookingId !== "string" || !bookingId.trim()) {
+    throw new Error("Choose a valid booking.");
+  }
+
+  const cashCollectedAt = new Date();
+  try {
+    await prisma.$transaction(
+      async (transaction) => {
+        const booking = await transaction.booking.findFirst({
+          where: {
+            id: bookingId,
+            venue: { owner: { clerkId: user.id } },
+            ownerHiddenAt: null,
+          },
+          select: {
+            id: true,
+            status: true,
+            paymentMethod: true,
+            cashPaymentStatus: true,
+          },
+        });
+        if (!booking) {
+          throw new Error("Booking not found for one of your venues.");
+        }
+        if (
+          booking.status !== "CONFIRMED" ||
+          booking.paymentMethod !== "CASH" ||
+          booking.cashPaymentStatus !== "DUE"
+        ) {
+          throw new Error(
+            "Only confirmed cash bookings with payment due can be marked collected.",
+          );
+        }
+
+        const updated = await transaction.booking.updateMany({
+          where: {
+            id: booking.id,
+            status: "CONFIRMED",
+            paymentMethod: "CASH",
+            cashPaymentStatus: "DUE",
+            venue: { owner: { clerkId: user.id } },
+            ownerHiddenAt: null,
+          },
+          data: {
+            cashPaymentStatus: "PAID",
+            cashCollectedAt,
+            cashCollectedByClerkId: user.id,
+          },
+        });
+        if (updated.count !== 1) {
+          throw new Error(
+            "This cash payment changed while being recorded. Refresh and try again.",
+          );
+        }
+
+        await grantLoyaltyRewardForBooking(transaction, booking.id);
+      },
+      { isolationLevel: Prisma.TransactionIsolationLevel.Serializable },
+    );
+  } catch (error) {
+    if (
+      error instanceof Prisma.PrismaClientKnownRequestError &&
+      error.code === "P2034"
+    ) {
+      throw new Error(
+        "This cash payment changed while being recorded. Refresh and try again.",
+      );
+    }
+    throw error;
+  }
+
+  revalidatePath("/owner");
+  revalidatePath("/owner/booking-desk");
+  revalidatePath("/owner/revenue-analytics");
+  revalidatePath("/player");
+  revalidatePath("/player/bookings");
+  revalidatePath("/player/payments");
+  revalidatePath("/player/match-pool");
+  return { cashCollectedAt: cashCollectedAt.toISOString() };
 }
 
 export async function createMaintenanceBlock(input: MaintenanceBlockInput) {
@@ -259,6 +365,28 @@ export async function createMaintenanceBlock(input: MaintenanceBlockInput) {
         });
         if (overlapsBooking) {
           throw new Error("Maintenance cannot overlap an existing booking.");
+        }
+
+        const activeCheckouts = await transaction.bookingCheckout.findMany({
+          where: {
+            venueId,
+            bookingDate,
+            status: "PENDING",
+            expiresAt: { gt: new Date() },
+            ...(courtNumber === null ? {} : { courtNumber }),
+          },
+          select: { courtNumber: true, startTime: true, duration: true },
+        });
+        const overlapsCheckout = activeCheckouts.some((checkout) => {
+          return (
+            overlapsBookingInterval(start, end, checkout) &&
+            (courtNumber === null || courtNumber === checkout.courtNumber)
+          );
+        });
+        if (overlapsCheckout) {
+          throw new Error(
+            "Maintenance cannot overlap a slot held for an online payment.",
+          );
         }
 
         const existingBlocks = await transaction.maintenanceBlock.findMany({
@@ -516,9 +644,29 @@ export async function updateOwnerVenue(
         )
       );
     });
-    if (invalidatesBooking) {
+    const activeCheckouts = await prisma.bookingCheckout.findMany({
+      where: {
+        venueId,
+        bookingDate: { gte: now.date },
+        status: "PENDING",
+        expiresAt: { gt: new Date() },
+      },
+      select: { bookingDate: true, startTime: true, duration: true },
+    });
+    const invalidatesCheckout = activeCheckouts.some((checkout) => {
+      const start = parseTime(checkout.startTime);
+      return (
+        start === null ||
+        !isWithinOperatingHours(
+          start,
+          start + checkout.duration * 60,
+          hours,
+        )
+      );
+    });
+    if (invalidatesBooking || invalidatesCheckout) {
       throw new Error(
-        "Operating hours cannot exclude an existing upcoming booking. Cancel or move that booking first.",
+        "Operating hours cannot exclude an existing booking or active eSewa hold.",
       );
     }
   }
@@ -530,6 +678,20 @@ export async function updateOwnerVenue(
   if (courtConflict) {
     throw new Error(
       "Court count cannot be reduced below courts with existing booking history.",
+    );
+  }
+  const checkoutCourtConflict = await prisma.bookingCheckout.findFirst({
+    where: {
+      venueId,
+      courtNumber: { gt: courtsCount },
+      status: "PENDING",
+      expiresAt: { gt: new Date() },
+    },
+    select: { id: true },
+  });
+  if (checkoutCourtConflict) {
+    throw new Error(
+      "Court count cannot be reduced below a court with an active eSewa hold.",
     );
   }
 
@@ -575,27 +737,48 @@ export async function deleteOwnerVenue(venueId: string) {
     throw new Error("Choose a valid venue.");
   }
 
-  const venue = await prisma.venue.findFirst({
-    where: { id: venueId, owner: { clerkId: user.id } },
-    select: { id: true },
-  });
-  if (!venue) throw new Error("Venue not found for your account.");
-
-  const hasBookings = await prisma.booking.findFirst({
-    where: { venueId },
-    select: { id: true },
-  });
-  if (hasBookings) {
-    throw new Error(
-      "This venue has booking history and cannot be deleted. Booking records are preserved.",
-    );
-  }
-
   try {
-    const deleted = await prisma.venue.deleteMany({
-      where: { id: venueId, owner: { clerkId: user.id } },
-    });
-    if (deleted.count !== 1) throw new Error("Venue not found for your account.");
+    await prisma.$transaction(
+      async (transaction) => {
+        const venue = await transaction.venue.findFirst({
+          where: { id: venueId, owner: { clerkId: user.id } },
+          select: { id: true },
+        });
+        if (!venue) throw new Error("Venue not found for your account.");
+
+        const hasBookings = await transaction.booking.findFirst({
+          where: { venueId },
+          select: { id: true },
+        });
+        if (hasBookings) {
+          throw new Error(
+            "This venue has booking history and cannot be deleted. Booking records are preserved.",
+          );
+        }
+
+        const activeCheckout = await transaction.bookingCheckout.findFirst({
+          where: {
+            venueId,
+            status: "PENDING",
+            expiresAt: { gt: new Date() },
+          },
+          select: { id: true },
+        });
+        if (activeCheckout) {
+          throw new Error(
+            "This venue has an active online payment checkout. Try again after it completes or expires.",
+          );
+        }
+
+        const deleted = await transaction.venue.deleteMany({
+          where: { id: venueId, owner: { clerkId: user.id } },
+        });
+        if (deleted.count !== 1) {
+          throw new Error("Venue not found for your account.");
+        }
+      },
+      { isolationLevel: Prisma.TransactionIsolationLevel.Serializable },
+    );
   } catch (error) {
     if (
       error instanceof Prisma.PrismaClientKnownRequestError &&
@@ -653,12 +836,13 @@ export async function updateOwnerBookingStatus(
     throw new Error("Choose a valid booking.");
   }
   if (status !== "CANCELLED") {
-    throw new Error("Bookings are confirmed only after eSewa verifies payment.");
+    throw new Error("Unsupported booking status.");
   }
   const booking = await prisma.booking.findFirst({
     where: {
       id: bookingId,
       venue: { owner: { clerkId: user.id } },
+      ownerHiddenAt: null,
     },
     select: {
       id: true,
@@ -689,6 +873,15 @@ export async function updateOwnerBookingStatus(
             "This booking has been paid online. MatchPoint does not process refunds yet.",
           );
         }
+        const currentBooking = await transaction.booking.findUnique({
+          where: { id: booking.id },
+          select: { cashPaymentStatus: true, paymentMethod: true },
+        });
+        if (currentBooking?.cashPaymentStatus === "PAID") {
+          throw new Error(
+            "This booking has a cash payment recorded. Arrange any refund directly with the player.",
+          );
+        }
 
         const pendingPayment = await transaction.paymentAttempt.findFirst({
           where: { bookingId: booking.id, status: "INITIATED" },
@@ -701,7 +894,11 @@ export async function updateOwnerBookingStatus(
         }
 
         const updated = await transaction.booking.updateMany({
-          where: { id: booking.id, status: booking.status },
+          where: {
+            id: booking.id,
+            status: booking.status,
+            ownerHiddenAt: null,
+          },
           data: { status },
         });
         if (updated.count !== 1) {
@@ -713,6 +910,9 @@ export async function updateOwnerBookingStatus(
           await transaction.openMatch.deleteMany({
             where: { bookingId: booking.id },
           });
+          if (currentBooking?.paymentMethod === "REWARD") {
+            await restoreRewardForCancelledBooking(transaction, booking.id);
+          }
         }
       },
       { isolationLevel: Prisma.TransactionIsolationLevel.Serializable },
@@ -738,7 +938,7 @@ export async function updateOwnerBookingStatus(
   revalidatePath("/player/match-pool");
 }
 
-export async function deleteOwnerBooking(bookingId: string) {
+export async function hideOwnerBookingHistory(bookingId: string) {
   const user = await requireAppRoleAction("owner");
   if (typeof bookingId !== "string" || !bookingId.trim()) {
     throw new Error("Choose a valid booking.");
@@ -748,6 +948,7 @@ export async function deleteOwnerBooking(bookingId: string) {
     where: {
       id: bookingId,
       venue: { owner: { clerkId: user.id } },
+      ownerHiddenAt: null,
     },
     select: {
       id: true,
@@ -756,11 +957,19 @@ export async function deleteOwnerBooking(bookingId: string) {
       startTime: true,
       duration: true,
       status: true,
+      paymentMethod: true,
+      cashPaymentStatus: true,
     },
   });
   if (!booking) throw new Error("Booking not found for one of your venues.");
 
   const isCancelled = booking.status === "CANCELLED";
+  if (!isCancelled && booking.paymentMethod === "CASH") {
+    throw new Error("Cash bookings must be cancelled before their history can be hidden.");
+  }
+  if (booking.cashPaymentStatus === "PAID") {
+    throw new Error("Bookings with a recorded cash payment cannot be hidden.");
+  }
   if (isCancelled) {
     await assertBookingPaymentAttemptsFailed(booking.id);
   }
@@ -776,13 +985,20 @@ export async function deleteOwnerBooking(bookingId: string) {
       start !== null &&
       start + booking.duration * 60 <= now.minutes);
   if (!isCancelled && !hasEnded) {
-    throw new Error("Upcoming bookings cannot be deleted. Cancel the booking instead.");
+    throw new Error("Upcoming bookings cannot be hidden. Cancel the booking instead.");
   }
 
   try {
     await prisma.$transaction(
       async (transaction) => {
         if (isCancelled) {
+          const currentBooking = await transaction.booking.findUnique({
+            where: { id: booking.id },
+            select: { cashPaymentStatus: true },
+          });
+          if (currentBooking?.cashPaymentStatus === "PAID") {
+            throw new Error("Bookings with a recorded cash payment cannot be hidden.");
+          }
           const unresolvedAttempt = await transaction.paymentAttempt.findFirst({
             where: {
               bookingId: booking.id,
@@ -792,39 +1008,38 @@ export async function deleteOwnerBooking(bookingId: string) {
           });
           if (unresolvedAttempt?.status === "COMPLETE") {
             throw new Error(
-              "This booking has a completed eSewa payment and cannot be deleted.",
+              "This booking has a completed eSewa payment and cannot be hidden.",
             );
           }
           if (unresolvedAttempt) {
             throw new Error(
-              "eSewa is still processing this payment. Try deleting the history again after it has a final status.",
+              "eSewa is still processing this payment. Try hiding the history again after it has a final status.",
             );
           }
-          await transaction.paymentAttempt.deleteMany({
-            where: { bookingId: booking.id, status: "FAILED" },
-          });
         } else {
           const paymentAttempt = await transaction.paymentAttempt.findFirst({
             where: { bookingId: booking.id },
             select: { id: true },
           });
           if (paymentAttempt) {
-            throw new Error("Bookings with payment history cannot be deleted.");
+            throw new Error("Bookings with payment history cannot be hidden.");
           }
         }
 
-        const deleted = await transaction.booking.deleteMany({
+        const hidden = await transaction.booking.updateMany({
           where: {
             id: booking.id,
             venueId: booking.venueId,
             bookingDate: booking.bookingDate,
             startTime: booking.startTime,
             status: booking.status,
+            ownerHiddenAt: null,
           },
+          data: { ownerHiddenAt: new Date() },
         });
-        if (deleted.count !== 1) {
+        if (hidden.count !== 1) {
           throw new Error(
-            "This booking changed while you were deleting it. Refresh and try again.",
+            "This booking changed while you were hiding it. Refresh and try again.",
           );
         }
       },
@@ -836,7 +1051,7 @@ export async function deleteOwnerBooking(bookingId: string) {
       error.code === "P2034"
     ) {
       throw new Error(
-        "This booking changed while you were deleting it. Refresh and try again.",
+        "This booking changed while you were hiding it. Refresh and try again.",
       );
     }
     throw error;
@@ -845,8 +1060,5 @@ export async function deleteOwnerBooking(bookingId: string) {
   revalidatePath("/owner");
   revalidatePath("/owner/booking-desk");
   revalidatePath("/owner/revenue-analytics");
-  revalidatePath("/player/bookings");
-  revalidatePath("/player");
-  revalidatePath("/player/payments");
-  revalidatePath("/player/match-pool");
+  revalidatePath("/admin/bookings");
 }

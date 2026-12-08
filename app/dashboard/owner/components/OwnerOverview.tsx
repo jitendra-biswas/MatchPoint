@@ -51,6 +51,16 @@ export default function OwnerOverview({
   const recentBookings = bookings
     .filter((booking) => booking.status !== "CANCELLED")
     .slice(0, 4);
+  const cashDueBookings = bookings.filter(
+    (booking) =>
+      booking.status === "CONFIRMED" &&
+      booking.paymentMethod === "CASH" &&
+      booking.cashPaymentStatus === "DUE",
+  );
+  const cashDueValue = cashDueBookings.reduce(
+    (total, booking) => total + booking.amount,
+    0,
+  );
 
   const metrics = [
     {
@@ -59,6 +69,15 @@ export default function OwnerOverview({
       detail: "Confirmed eSewa sandbox only",
       icon: LuDollarSign,
       iconTone: "text-[#B7F34A] bg-[#B7F34A]/10",
+    },
+    {
+      label: "Cash due at venue",
+      value: `NPR ${cashDueValue.toLocaleString()}`,
+      detail: `${cashDueBookings.length} bookings awaiting collection`,
+      icon: LuDollarSign,
+      iconTone: cashDueBookings.length > 0
+        ? "text-amber-400 bg-amber-400/10"
+        : "text-emerald-400 bg-emerald-400/10",
     },
     {
       label: "Bookings today",
@@ -70,7 +89,9 @@ export default function OwnerOverview({
     {
       label: "Payment pending",
       value: pendingCount.toString(),
-      detail: pendingCount === 1 ? "Booking awaiting eSewa payment" : "Bookings awaiting eSewa payment",
+      detail: pendingCount === 1
+        ? "Booking awaiting payment choice or eSewa verification"
+        : "Bookings awaiting payment choice or eSewa verification",
       icon: LuClock3,
       iconTone: pendingCount > 0
         ? "text-amber-400 bg-amber-400/10"

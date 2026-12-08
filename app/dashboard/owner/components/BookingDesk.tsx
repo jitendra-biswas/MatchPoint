@@ -1,6 +1,6 @@
 "use client";
 
-import { LuPlus, LuSearch, LuTrash2, LuX } from "react-icons/lu";
+import { LuEyeOff, LuPlus, LuSearch, LuX } from "react-icons/lu";
 import { nepalNow, parseTime } from "@/lib/booking-time";
 import { getOwnerPaymentLabel } from "@/lib/owner-payments";
 import type { BookingRecord } from "../ownerDashboardTypes";
@@ -18,10 +18,16 @@ const STATUS_STYLES: Record<BookingRecord["status"], string> = {
   CANCELLED: "border-zinc-700 bg-zinc-800 text-zinc-400",
 };
 
-function canDeleteBooking(booking: BookingRecord) {
+function canHideBooking(booking: BookingRecord) {
   if (!booking.persisted) return false;
   if (booking.status === "CANCELLED") {
-    return booking.paymentStatus !== "COMPLETE";
+    return (
+      booking.paymentStatus !== "COMPLETE" &&
+      booking.cashPaymentStatus !== "PAID"
+    );
+  }
+  if (booking.paymentMethod === "CASH" || booking.cashPaymentStatus === "PAID") {
+    return false;
   }
   if (booking.hasPaymentHistory) return false;
   if (!booking.bookingDate || !booking.startTime) return false;
@@ -36,24 +42,28 @@ function canDeleteBooking(booking: BookingRecord) {
 
 interface BookingDeskProps {
   bookings: BookingRecord[];
-  deletingId: string | null;
+  hidingId: string | null;
   filterStatus: string;
   search: string;
   onFilterChange: (status: string) => void;
   onSearchChange: (search: string) => void;
-  onDelete: (id: string) => void;
+  onHide: (id: string) => void;
+  onMarkCashCollected: (id: string) => void;
+  markingCashId: string | null;
   onStatusChange: (id: string, status: "CANCELLED") => void;
   onWalkin: () => void;
 }
 
 export default function BookingDesk({
   bookings,
-  deletingId,
+  hidingId,
   filterStatus,
   search,
   onFilterChange,
   onSearchChange,
-  onDelete,
+  onHide,
+  onMarkCashCollected,
+  markingCashId,
   onStatusChange,
   onWalkin,
 }: BookingDeskProps) {
@@ -104,32 +114,55 @@ export default function BookingDesk({
         <div className="overflow-x-auto">
           <table className="w-full min-w-[980px] text-left text-xs">
             <thead className="border-b border-zinc-800 bg-[#111820] text-[12px] font-bold uppercase tracking-wider text-zinc-400">
-              <tr>{["Booking ID", "Customer", "Court & venue", "Date & time", "Amount / payment", "Status", "Actions"].map((heading) => <th key={heading} scope="col" className={`p-4 ${heading === "Actions" ? "text-right" : ""}`}>{heading}</th>)}</tr>
+              <tr>{["Booking ID", "Customer", "Venue & court", "Date & time", "Amount / payment", "Status", "Actions"].map((heading) => <th key={heading} scope="col" className={`p-4 ${heading === "Actions" ? "text-right" : ""}`}>{heading}</th>)}</tr>
             </thead>
             <tbody className="divide-y divide-zinc-800/80">
               {filtered.length === 0 ? (
                 <tr><td colSpan={7} className="p-10 text-center text-zinc-500">No bookings match these filters.</td></tr>
               ) : filtered.map((booking) => {
-                const canDelete = canDeleteBooking(booking);
+                const canHide = canHideBooking(booking);
                 return (
                 <tr key={booking.id} className="transition hover:bg-zinc-800/20">
                   <td className="p-4 font-mono font-bold text-zinc-300">{booking.id}</td>
                   <td className="p-4"><span className="block font-bold text-zinc-200">{booking.customerName}</span><span className="font-mono text-[10px] text-zinc-400">{booking.customerPhone}</span></td>
-                  <td className="p-4"><span className="block font-medium text-zinc-200">{booking.courtName}</span><span className="text-[10px] text-zinc-500">{booking.venueName}</span></td>
+                  <td className="p-4">
+                    <span className="block font-bold text-zinc-100" title={booking.venueName}>{booking.venueName}</span>
+                    <span className="mt-1 block text-[10px] text-zinc-400">{booking.courtName}</span>
+                  </td>
                   <td className="p-4"><span className="block font-bold text-zinc-200">{booking.date}</span><span className="font-mono text-[11px] text-zinc-400">{booking.timeSlot}</span></td>
-                  <td className="p-4"><span className="block font-bold text-zinc-200">NPR {booking.amount}</span><span className={`text-[10px] ${booking.paymentStatus === "COMPLETE" ? "text-emerald-400" : "text-amber-300"}`}>{getOwnerPaymentLabel(booking.paymentStatus)}</span></td>
+                  <td className="p-4"><span className="block font-bold text-zinc-200">NPR {booking.amount}</span><span className={`text-[10px] ${booking.paymentStatus === "COMPLETE" || booking.cashPaymentStatus === "PAID" ? "text-emerald-400" : "text-amber-300"}`}>{getOwnerPaymentLabel(booking.paymentStatus, booking.paymentMethod, booking.cashPaymentStatus, booking.status)}</span></td>
                   <td className="p-4"><span className={`inline-flex rounded-full border px-2.5 py-1 text-[10px] font-bold uppercase tracking-wide ${STATUS_STYLES[booking.status]}`}>                  {booking.status === "PENDING" ? "Awaiting payment" : booking.status}</span></td>
                   <td className="p-4 text-right">
-                    {canDelete ? (
+                    {canHide ? (
                       <div className="flex justify-end">
                         <button
                           type="button"
-                          disabled={deletingId === booking.id}
-                          onClick={() => onDelete(booking.id)}
-                          className="inline-flex items-center gap-1 rounded-lg border border-red-500/20 px-2.5 py-1.5 text-[11px] font-semibold text-red-300 transition hover:border-red-500/40 hover:bg-red-500/10 hover:text-red-200 disabled:opacity-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-red-400"
+                          disabled={hidingId === booking.id}
+                          onClick={() => onHide(booking.id)}
+                          className="inline-flex items-center gap-1 rounded-lg border border-zinc-700 px-2.5 py-1.5 text-[11px] font-semibold text-zinc-300 transition hover:border-zinc-500 hover:bg-zinc-800 disabled:opacity-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-zinc-400"
                         >
-                          <LuTrash2 size={13} />
-                          {deletingId === booking.id ? "Deleting..." : "Delete history"}
+                          <LuEyeOff size={13} />
+                          {hidingId === booking.id ? "Hiding..." : "Hide history"}
+                        </button>
+                      </div>
+                    ) : booking.status === "CONFIRMED" &&
+                      booking.paymentMethod === "CASH" &&
+                      booking.cashPaymentStatus === "DUE" ? (
+                      <div className="flex justify-end gap-3">
+                        <button
+                          type="button"
+                          disabled={markingCashId === booking.id}
+                          onClick={() => onMarkCashCollected(booking.id)}
+                          className="inline-flex items-center gap-1 rounded-lg bg-[#B7F34A] px-2.5 py-1.5 font-bold text-zinc-950 transition hover:bg-[#c9ff65] disabled:opacity-50"
+                        >
+                          {markingCashId === booking.id ? "Recording..." : "Mark cash collected"}
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => onStatusChange(booking.id, "CANCELLED")}
+                          className="text-[11px] font-semibold text-zinc-500 transition hover:text-red-400 focus-visible:outline focus-visible:outline-2 focus-visible:outline-red-400"
+                        >
+                          Cancel
                         </button>
                       </div>
                     ) : booking.status === "PENDING" ? (
@@ -148,8 +181,13 @@ export default function BookingDesk({
                       </div>
                     ) : booking.status === "CONFIRMED" ? (
                       <div className="flex justify-end">
-                        {booking.paymentStatus === "COMPLETE" ? (
-                          <span className="text-[11px] text-zinc-500">Contact support for refunds</span>
+                        {booking.paymentStatus === "COMPLETE" ||
+                        booking.cashPaymentStatus === "PAID" ? (
+                          <span className="text-[11px] text-zinc-500">
+                            {booking.cashPaymentStatus === "PAID"
+                              ? "Cash collected; refunds handled by venue"
+                              : "Contact support for refunds"}
+                          </span>
                         ) : (
                           <button type="button" onClick={() => onStatusChange(booking.id, "CANCELLED")} className="text-[11px] font-semibold text-zinc-500 transition hover:text-red-400 focus-visible:outline focus-visible:outline-2 focus-visible:outline-red-400">Cancel booking</button>
                         )}

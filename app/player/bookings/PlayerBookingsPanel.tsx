@@ -14,6 +14,8 @@ import {
 } from "react-icons/lu";
 import VenueShareButton from "@/app/Components/VenueShareButton";
 import EsewaPaymentButton from "./EsewaPaymentButton";
+import EsewaCheckoutStatusButton from "./EsewaCheckoutStatusButton";
+import CashPaymentButton from "./CashPaymentButton";
 import { cancelPlayerBooking, deletePlayerBooking } from "./actions";
 import { nepalNow, parseTime, formatTime } from "@/lib/booking-time";
 
@@ -26,6 +28,8 @@ export interface PlayerBookingView {
   amount: number;
   status: "PENDING" | "CONFIRMED" | "CANCELLED";
   paymentAttemptStatus: "INITIATED" | "COMPLETE" | "FAILED" | null;
+  paymentMethod: "ESEWA" | "CASH" | "REWARD" | null;
+  cashPaymentStatus: "DUE" | "PAID" | null;
   hasPaymentAttempt: boolean;
   venue: {
     id: string;
@@ -83,9 +87,11 @@ function formatEndTime(startTime: string, duration: number) {
 export default function PlayerBookingsPanel({
   bookings,
   paymentNotice,
+  paymentCheckoutId,
 }: {
   bookings: PlayerBookingView[];
   paymentNotice?: string;
+  paymentCheckoutId?: string;
 }) {
   const router = useRouter();
   const [filter, setFilter] = useState<BookingFilter>("ALL");
@@ -161,13 +167,20 @@ export default function PlayerBookingsPanel({
       )}
       {paymentNotice === "failed" && (
         <p role="alert" className="rounded-xl border border-amber-400/20 bg-amber-400/10 p-4 text-sm text-amber-200">
-          The eSewa payment was not completed. You can try again from the pending booking.
+          {paymentCheckoutId
+            ? "The eSewa payment was not completed and the slot hold was released. You can start a new booking."
+            : "The eSewa payment was not completed. You can try again from the pending booking."}
         </p>
       )}
       {paymentNotice === "verification-pending" && (
-        <p role="status" className="rounded-xl border border-amber-400/20 bg-amber-400/10 p-4 text-sm text-amber-200">
-          Payment verification is still pending. Use “Check payment status” before retrying.
-        </p>
+        <div role="status" className="rounded-xl border border-amber-400/20 bg-amber-400/10 p-4 text-sm text-amber-200">
+          Payment verification is still pending. Check its status before starting another checkout.
+          {paymentCheckoutId && (
+            <div>
+              <EsewaCheckoutStatusButton checkoutId={paymentCheckoutId} />
+            </div>
+          )}
+        </div>
       )}
       {paymentNotice === "verification-failed" && (
         <p role="alert" className="rounded-xl border border-red-500/20 bg-red-500/10 p-4 text-sm text-red-200">
@@ -260,11 +273,15 @@ export default function PlayerBookingsPanel({
               const canCancel =
                 (booking.status === "PENDING" || booking.status === "CONFIRMED") &&
                 isUpcoming(booking) &&
-                booking.paymentAttemptStatus !== "COMPLETE";
+                booking.paymentAttemptStatus !== "COMPLETE" &&
+                booking.cashPaymentStatus !== "PAID";
               const canDelete =
                 booking.status === "CANCELLED"
-                  ? booking.paymentAttemptStatus !== "COMPLETE"
-                  : !booking.hasPaymentAttempt && hasEnded(booking);
+                  ? booking.paymentAttemptStatus !== "COMPLETE" &&
+                    booking.cashPaymentStatus !== "PAID"
+                  : !booking.hasPaymentAttempt &&
+                    booking.paymentMethod !== "CASH" &&
+                    hasEnded(booking);
               return (
                 <article key={booking.id} className="flex flex-col gap-4 p-4 sm:p-5 md:flex-row md:items-center">
                   <Link
@@ -325,7 +342,15 @@ export default function PlayerBookingsPanel({
                         NPR {booking.amount.toLocaleString("en-NP")}
                       </p>
                       <p className="text-[9px] text-zinc-500">
-                        {booking.paymentAttemptStatus === "COMPLETE"
+                        {booking.paymentMethod === "REWARD"
+                          ? "Free hour reward"
+                          : booking.paymentMethod === "CASH"
+                          ? booking.cashPaymentStatus === "PAID"
+                            ? "Cash paid at venue"
+                            : booking.status === "CANCELLED"
+                              ? "Cancelled · cash not collected"
+                              : "Cash due at venue"
+                          : booking.paymentAttemptStatus === "COMPLETE"
                           ? "Paid with eSewa"
                           : booking.status === "PENDING"
                             ? "Payment required"
@@ -334,11 +359,20 @@ export default function PlayerBookingsPanel({
                     </div>
                     <div className="flex flex-col items-end gap-2">
                       {booking.status === "PENDING" && (
-                        <EsewaPaymentButton
-                          bookingId={booking.id}
-                          checking={booking.paymentAttemptStatus === "INITIATED"}
-                          className="rounded-lg bg-[#B7F34A] px-3 py-2 text-[10px] font-bold text-zinc-950 transition hover:bg-[#c9ff65] disabled:opacity-50"
-                        />
+                        <>
+                          <EsewaPaymentButton
+                            bookingId={booking.id}
+                            checking={booking.paymentAttemptStatus === "INITIATED"}
+                            className="rounded-lg bg-[#B7F34A] px-3 py-2 text-[10px] font-bold text-zinc-950 transition hover:bg-[#c9ff65] disabled:opacity-50"
+                          />
+                          {booking.paymentAttemptStatus !== "INITIATED" && (
+                            <CashPaymentButton
+                              bookingId={booking.id}
+                              amount={booking.amount}
+                              className="rounded-lg border border-zinc-700 px-3 py-2 text-[10px] font-bold text-zinc-200 transition hover:border-[#B7F34A]/60 disabled:opacity-50"
+                            />
+                          )}
+                        </>
                       )}
                       <VenueShareButton
                         venueId={booking.venue.id}
@@ -367,7 +401,8 @@ export default function PlayerBookingsPanel({
                           {deletingId === booking.id ? "Deleting..." : "Delete history"}
                         </button>
                       )}
-                      {booking.paymentAttemptStatus === "COMPLETE" && (
+                      {(booking.paymentAttemptStatus === "COMPLETE" ||
+                        booking.cashPaymentStatus === "PAID") && (
                         <span className="text-[10px] text-zinc-500">
                           Contact the venue for cancellation or refund requests.
                         </span>

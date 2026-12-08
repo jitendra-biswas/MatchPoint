@@ -4,6 +4,15 @@ import { revalidatePath } from "next/cache";
 import { Prisma } from "@/app/generated/prisma/client";
 import { checkEsewaTransaction } from "@/lib/esewa-payment";
 import { prisma } from "@/lib/prisma";
+import {
+  nepalNow,
+  overlapsMaintenance,
+  parseTime,
+  parseVenueTiming,
+  isWithinOperatingHours,
+  overlapsBookingInterval,
+} from "@/lib/booking-time";
+import { grantLoyaltyRewardForBooking } from "@/lib/venue-loyalty-service";
 
 export type PaymentCheckResult =
   | { status: "COMPLETE" }
@@ -110,7 +119,13 @@ export async function verifyEsewaPaymentAttempt(
 
         const bookingUpdate = await transaction.booking.updateMany({
           where: { id: currentAttempt.booking.id, status: "PENDING" },
-          data: { status: "CONFIRMED" },
+          data: {
+            status: "CONFIRMED",
+            paymentMethod: "ESEWA",
+            cashPaymentStatus: null,
+            cashCollectedAt: null,
+            cashCollectedByClerkId: null,
+          },
         });
         if (bookingUpdate.count !== 1) {
           throw new Error("The booking changed while payment was being verified.");
@@ -127,6 +142,10 @@ export async function verifyEsewaPaymentAttempt(
         if (paymentUpdate.count !== 1) {
           throw new Error("The payment attempt changed while being verified.");
         }
+        await grantLoyaltyRewardForBooking(
+          transaction,
+          currentAttempt.booking.id,
+        );
         return "COMPLETE" as const;
       },
       { isolationLevel: Prisma.TransactionIsolationLevel.Serializable },
@@ -155,6 +174,241 @@ export async function verifyEsewaPaymentAttempt(
   if (result === "COMPLETE" || result === "BOOKING_INACTIVE") {
     revalidateBookingPages();
   }
+  return { status: result };
+}
+
+async function getCurrentCheckoutResult(
+  checkoutId: string,
+): Promise<PaymentCheckResult> {
+  const checkout = await prisma.bookingCheckout.findUnique({
+    where: { id: checkoutId },
+    include: { booking: { select: { status: true } } },
+  });
+  if (!checkout) throw new Error("Payment checkout not found.");
+  if (checkout.status === "COMPLETE") {
+    return {
+      status:
+        checkout.booking?.status === "CONFIRMED"
+          ? "COMPLETE"
+          : "BOOKING_INACTIVE",
+    };
+  }
+  if (checkout.status === "FAILED") return { status: "FAILED" };
+  if (checkout.status === "BOOKING_INACTIVE") {
+    return { status: "BOOKING_INACTIVE" };
+  }
+  return { status: "PENDING" };
+}
+
+export async function verifyEsewaCheckout(
+  checkoutId: string,
+): Promise<PaymentCheckResult> {
+  const checkout = await prisma.bookingCheckout.findUnique({
+    where: { id: checkoutId },
+    include: { booking: { select: { status: true } } },
+  });
+  if (!checkout) throw new Error("Payment checkout not found.");
+  if (checkout.status !== "PENDING") {
+    return getCurrentCheckoutResult(checkout.id);
+  }
+
+  const gatewayStatus = await checkEsewaTransaction(checkout);
+  if (gatewayStatus.status === "PENDING") {
+    const updated = await prisma.bookingCheckout.updateMany({
+      where: { id: checkout.id, status: "PENDING" },
+      data: { lastCheckedAt: new Date() },
+    });
+    if (updated.count === 0) return getCurrentCheckoutResult(checkout.id);
+    return { status: "PENDING" };
+  }
+
+  if (gatewayStatus.status === "FAILED") {
+    const updated = await prisma.bookingCheckout.updateMany({
+      where: { id: checkout.id, status: "PENDING" },
+      data: { status: "FAILED", lastCheckedAt: new Date() },
+    });
+    if (updated.count === 0) return getCurrentCheckoutResult(checkout.id);
+    revalidateBookingPages();
+    return { status: "FAILED" };
+  }
+
+  let result: "COMPLETE" | "BOOKING_INACTIVE" | "FAILED";
+  try {
+    result = await prisma.$transaction(
+      async (transaction) => {
+        const currentCheckout = await transaction.bookingCheckout.findUnique({
+          where: { id: checkout.id },
+          include: { booking: { select: { status: true } } },
+        });
+        if (!currentCheckout) throw new Error("Payment checkout not found.");
+        if (currentCheckout.status === "COMPLETE") {
+          return currentCheckout.booking?.status === "CONFIRMED"
+            ? ("COMPLETE" as const)
+            : ("BOOKING_INACTIVE" as const);
+        }
+        if (currentCheckout.status === "FAILED") return "FAILED" as const;
+        if (currentCheckout.status === "BOOKING_INACTIVE") {
+          return "BOOKING_INACTIVE" as const;
+        }
+
+        const now = nepalNow();
+        const start = parseTime(currentCheckout.startTime);
+        const end = start === null ? null : start + currentCheckout.duration * 60;
+        const today = new Date(`${now.date}T00:00:00.000Z`);
+        const bookingDay = new Date(
+          `${currentCheckout.bookingDate}T00:00:00.000Z`,
+        );
+        const daysAhead =
+          (bookingDay.getTime() - today.getTime()) / 86_400_000;
+        const venue = await transaction.venue.findFirst({
+          where: {
+            id: currentCheckout.venueId,
+            verificationStatus: "APPROVED",
+            isArchived: false,
+          },
+          select: {
+            availableCourts: true,
+            timing: true,
+          },
+        });
+        const hours = venue ? parseVenueTiming(venue.timing) : null;
+        const timeIsValid =
+          start !== null &&
+          end !== null &&
+          !!hours &&
+          isWithinOperatingHours(start, end, hours);
+        const stillFuture =
+          currentCheckout.bookingDate > now.date ||
+          (currentCheckout.bookingDate === now.date &&
+            start !== null &&
+            start > now.minutes);
+        let slotUnavailable =
+          !venue ||
+          currentCheckout.courtNumber > (venue?.availableCourts ?? 0) ||
+          !timeIsValid ||
+          !stillFuture ||
+          daysAhead < 0 ||
+          daysAhead > 7;
+
+        if (!slotUnavailable && start !== null && end !== null) {
+          const [existingBookings, activeCheckouts, maintenanceBlocks] =
+            await Promise.all([
+              transaction.booking.findMany({
+                where: {
+                  venueId: currentCheckout.venueId,
+                  bookingDate: currentCheckout.bookingDate,
+                  courtNumber: currentCheckout.courtNumber,
+                  status: { in: ["PENDING", "CONFIRMED"] },
+                },
+                select: { startTime: true, duration: true },
+              }),
+              transaction.bookingCheckout.findMany({
+                where: {
+                  venueId: currentCheckout.venueId,
+                  bookingDate: currentCheckout.bookingDate,
+                  courtNumber: currentCheckout.courtNumber,
+                  id: { not: currentCheckout.id },
+                  status: "PENDING",
+                  expiresAt: { gt: new Date() },
+                },
+                select: { startTime: true, duration: true },
+              }),
+              transaction.maintenanceBlock.findMany({
+                where: {
+                  venueId: currentCheckout.venueId,
+                  bookingDate: currentCheckout.bookingDate,
+                },
+                select: { courtNumber: true, startTime: true, endTime: true },
+              }),
+            ]);
+          const overlapsBooking = existingBookings.some((booking) =>
+            overlapsBookingInterval(start, end, booking),
+          );
+          const overlapsCheckout = activeCheckouts.some((activeCheckout) =>
+            overlapsBookingInterval(start, end, activeCheckout),
+          );
+          slotUnavailable =
+            overlapsBooking ||
+            overlapsCheckout ||
+            overlapsMaintenance(
+              start,
+              end,
+              currentCheckout.courtNumber,
+              maintenanceBlocks,
+            );
+        }
+
+        const checkedAt = new Date();
+        if (slotUnavailable) {
+          await transaction.bookingCheckout.update({
+            where: { id: currentCheckout.id },
+            data: {
+              status: "BOOKING_INACTIVE",
+              referenceId: gatewayStatus.referenceId,
+              lastCheckedAt: checkedAt,
+            },
+          });
+          return "BOOKING_INACTIVE" as const;
+        }
+
+        const booking = await transaction.booking.create({
+          data: {
+            userId: currentCheckout.userId,
+            venueId: currentCheckout.venueId,
+            bookingDate: currentCheckout.bookingDate,
+            startTime: currentCheckout.startTime,
+            duration: currentCheckout.duration,
+            courtNumber: currentCheckout.courtNumber,
+            amount: currentCheckout.amount,
+            status: "CONFIRMED",
+            paymentMethod: "ESEWA",
+            loyaltyEligible: true,
+          },
+          select: { id: true },
+        });
+        await transaction.paymentAttempt.create({
+          data: {
+            bookingId: booking.id,
+            transactionUuid: currentCheckout.transactionUuid,
+            productCode: currentCheckout.productCode,
+            amount: currentCheckout.amount.toFixed(2),
+            status: "COMPLETE",
+            referenceId: gatewayStatus.referenceId,
+            lastCheckedAt: checkedAt,
+          },
+        });
+        await transaction.bookingCheckout.update({
+          where: { id: currentCheckout.id },
+          data: {
+            status: "COMPLETE",
+            referenceId: gatewayStatus.referenceId,
+            lastCheckedAt: checkedAt,
+            bookingId: booking.id,
+          },
+        });
+        await grantLoyaltyRewardForBooking(transaction, booking.id);
+        return "COMPLETE" as const;
+      },
+      { isolationLevel: Prisma.TransactionIsolationLevel.Serializable },
+    );
+  } catch (error) {
+    if (
+      error instanceof Prisma.PrismaClientKnownRequestError &&
+      error.code === "P2034"
+    ) {
+      const currentCheckout = await prisma.bookingCheckout.findUnique({
+        where: { id: checkout.id },
+        include: { booking: { select: { status: true } } },
+      });
+      if (currentCheckout?.status !== "PENDING") {
+        revalidateBookingPages();
+        return getCurrentCheckoutResult(checkout.id);
+      }
+    }
+    throw error;
+  }
+
+  revalidateBookingPages();
   return { status: result };
 }
 

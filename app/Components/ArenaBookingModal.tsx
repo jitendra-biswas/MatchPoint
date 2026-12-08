@@ -7,8 +7,11 @@ import { IoCloseOutline, IoLocationOutline } from "react-icons/io5";
 import { BsCalendar3, BsClock, BsCheckCircleFill } from "react-icons/bs";
 import { LuArrowRight, LuMinus, LuPlus } from "react-icons/lu";
 import { toast } from "react-toastify";
-import { createPlayerBooking, getStartTimeAvailability } from "@/app/player/bookings/actions";
-import EsewaPaymentButton from "@/app/player/bookings/EsewaPaymentButton";
+import {
+  createPlayerBooking,
+  getStartTimeAvailability,
+  getVenueLoyaltyProgress,
+} from "@/app/player/bookings/actions";
 import { formatTimeLabel } from "@/lib/booking-time";
 import type { FutsalArena } from "@/lib/venue-types";
 
@@ -54,10 +57,17 @@ const ArenaBookingModal = ({ arena, onClose }: ArenaBookingModalProps) => {
     error?: string;
   } | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [loyaltyProgress, setLoyaltyProgress] = useState<{
+    paidBookingCount: number;
+    bookingsTowardNextReward: number;
+    bookingsUntilNextReward: number;
+    availableRewards: number;
+  } | null>(null);
+  const [loyaltyError, setLoyaltyError] = useState<string | null>(null);
   const [bookingResult, setBookingResult] = useState<{
     id: string;
-    status: string;
     amount: number;
+    type: "CASH" | "REWARD";
   } | null>(null);
 
   useEffect(() => {
@@ -80,6 +90,25 @@ const ArenaBookingModal = ({ arena, onClose }: ArenaBookingModalProps) => {
   useEffect(() => {
     let active = true;
 
+    getVenueLoyaltyProgress(arena.id)
+      .then((progress) => {
+        if (active) setLoyaltyProgress(progress);
+      })
+      .catch((error: unknown) => {
+        if (!active) return;
+        setLoyaltyError(
+          error instanceof Error ? error.message : "Could not load loyalty rewards.",
+        );
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [arena.id]);
+
+  useEffect(() => {
+    let active = true;
+
     getStartTimeAvailability(arena.id, selectedDate, selectedCourt, duration)
       .then((slots) => {
         if (active) setAvailabilityResult({ key: availabilityKey, slots });
@@ -98,7 +127,7 @@ const ArenaBookingModal = ({ arena, onClose }: ArenaBookingModalProps) => {
     };
   }, [arena.id, selectedDate, selectedCourt, duration, availabilityKey]);
 
-  const submitBooking = async () => {
+  const submitBooking = async (paymentMethod: "ESEWA" | "CASH" | "REWARD") => {
     if (
       !selectedTime ||
       isAvailabilityLoading ||
@@ -106,14 +135,38 @@ const ArenaBookingModal = ({ arena, onClose }: ArenaBookingModalProps) => {
     ) return;
     setIsSubmitting(true);
     try {
-      const booking = await createPlayerBooking({
-        venueId: arena.id,
-        bookingDate: selectedDate,
-        startTime: selectedTime,
-        duration,
-        courtNumber: selectedCourt,
-      });
-      setBookingResult(booking);
+      const result = await createPlayerBooking(
+        {
+          venueId: arena.id,
+          bookingDate: selectedDate,
+          startTime: selectedTime,
+          duration,
+          courtNumber: selectedCourt,
+        },
+        paymentMethod,
+      );
+      if (!("checkout" in result)) {
+        setBookingResult({
+          id: result.booking.id,
+          amount: result.booking.amount,
+          type: result.type,
+        });
+        return;
+      }
+
+      const form = document.createElement("form");
+      form.method = "POST";
+      form.action = result.checkout.actionUrl;
+      form.hidden = true;
+      for (const [name, value] of Object.entries(result.checkout.fields)) {
+        const field = document.createElement("input");
+        field.type = "hidden";
+        field.name = name;
+        field.value = value;
+        form.appendChild(field);
+      }
+      document.body.appendChild(form);
+      form.submit();
     } catch (error) {
       toast.error(error instanceof Error ? error.message : "Could not create your booking.");
       setSelectedTime(null);
@@ -167,33 +220,35 @@ const ArenaBookingModal = ({ arena, onClose }: ArenaBookingModalProps) => {
 
         {bookingResult ? (
           <div className="p-10 text-center flex flex-col items-center gap-4">
-            <BsCheckCircleFill className="text-5xl text-amber-300" />
-            <h2 className="text-2xl font-extrabold text-white">Booking Created</h2>
+            <BsCheckCircleFill className="text-5xl text-emerald-300" />
+            <h2 className="text-2xl font-extrabold text-white">Booking Confirmed</h2>
             <p className="text-sm text-zinc-300 max-w-md">
               Your booking for <span className="text-white font-bold">{arena.name}</span> on{" "}
               <span className="text-[#B7F34A] font-bold">{selectedDateDetails.date} {selectedDateDetails.month}</span> at{" "}
-              <span className="text-[#B7F34A] font-bold">{selectedTime ? formatTimeLabel(selectedTime) : ""}</span> (Court {selectedCourt}, {duration} hour{duration > 1 ? "s" : ""}) has been saved.
+              <span className="text-[#B7F34A] font-bold">{selectedTime ? formatTimeLabel(selectedTime) : ""}</span> (Court {selectedCourt}, {duration} hour{duration > 1 ? "s" : ""}) is confirmed.
             </p>
-            <p className="rounded-full border border-amber-400/20 bg-amber-400/10 px-3 py-1 text-[10px] font-bold uppercase tracking-wide text-amber-300">
-              Pending payment · {bookingResult.id.slice(0, 8)}
+            <p className={`rounded-full border px-3 py-1 text-[10px] font-bold uppercase tracking-wide ${
+              bookingResult.type === "REWARD"
+                ? "border-[#B7F34A]/20 bg-[#B7F34A]/10 text-[#B7F34A]"
+                : "border-amber-400/20 bg-amber-400/10 text-amber-300"
+            }`}>
+              {bookingResult.type === "REWARD"
+                ? "Free-hour reward redeemed"
+                : "Pay cash at venue"} · {bookingResult.id.slice(0, 8)}
             </p>
             <p className="text-xs text-zinc-500">
               Total: NPR {bookingResult.amount.toLocaleString("en-NP")}
             </p>
             <div className="mt-2 flex w-full max-w-sm flex-col gap-3">
-              <EsewaPaymentButton
-                bookingId={bookingResult.id}
-                checking={false}
-                className="rounded-lg bg-[#B7F34A] px-8 py-3 text-xs font-black text-[#111820] transition hover:bg-[#c9ff65] disabled:opacity-50"
-              />
               <button
+                type="button"
                 onClick={() => {
                   onClose();
                   router.push("/player/bookings");
                 }}
-                className="rounded-lg border border-white/10 px-8 py-2.5 text-xs font-bold text-zinc-300 transition hover:border-white/30"
+                className="rounded-lg bg-[#B7F34A] px-8 py-3 text-xs font-black text-[#111820] transition hover:bg-[#c9ff65]"
               >
-                Pay later in My Bookings
+                View My Bookings
               </button>
             </div>
           </div>
@@ -409,17 +464,70 @@ const ArenaBookingModal = ({ arena, onClose }: ArenaBookingModalProps) => {
               Based on the starting hourly rate.
             </p>
 
+            <div className="mt-4 rounded-lg border border-[#B7F34A]/20 bg-[#B7F34A]/5 p-3">
+              <p className="text-[10px] font-bold uppercase tracking-wide text-[#B7F34A]">
+                Venue loyalty
+              </p>
+              {loyaltyError ? (
+                <p role="alert" className="mt-1 text-[10px] text-amber-200">
+                  {loyaltyError}
+                </p>
+              ) : loyaltyProgress ? (
+                <p className="mt-1 text-[11px] text-zinc-300">
+                  {loyaltyProgress.availableRewards > 0
+                    ? `${loyaltyProgress.availableRewards} free-hour reward${loyaltyProgress.availableRewards === 1 ? "" : "s"} available`
+                    : `${loyaltyProgress.bookingsTowardNextReward}/5 paid bookings · ${loyaltyProgress.bookingsUntilNextReward} more for a free hour`}
+                </p>
+              ) : (
+                <p className="mt-1 text-[10px] text-zinc-400">
+                  Checking your paid booking progress...
+                </p>
+              )}
+            </div>
+
+            {loyaltyProgress && loyaltyProgress.availableRewards > 0 && (
+              <>
+                <button
+                  type="button"
+                  disabled={
+                    !selectedTime ||
+                    isAvailabilityLoading ||
+                    isSubmitting ||
+                    duration !== 1
+                  }
+                  onClick={() => submitBooking("REWARD")}
+                  className="mt-4 flex w-full items-center justify-center gap-2 rounded-lg border border-[#B7F34A]/50 py-3 text-xs font-black text-[#B7F34A] transition hover:bg-[#B7F34A]/10 disabled:cursor-not-allowed disabled:opacity-40"
+                >
+                  {isSubmitting ? "Redeeming reward..." : "Use free 1-hour reward"}
+                </button>
+                {duration !== 1 && (
+                  <p className="mt-2 text-center text-[10px] text-amber-200">
+                    Select a 1-hour duration to use this reward.
+                  </p>
+                )}
+              </>
+            )}
+
             <button
+              type="button"
               disabled={!selectedTime || isAvailabilityLoading || isSubmitting}
-              onClick={submitBooking}
+              onClick={() => submitBooking("ESEWA")}
               className="mt-6 flex w-full items-center justify-center gap-2 rounded-lg bg-[#B7F34A] py-3 text-xs font-black text-[#111820] transition hover:bg-[#c9ff65] disabled:cursor-not-allowed disabled:opacity-40 cursor-pointer"
             >
-              {isSubmitting ? "Creating booking..." : "Confirm Booking"}
+              {isSubmitting ? "Preparing payment..." : "Pay with eSewa"}
               {!isSubmitting && <LuArrowRight size={16} />}
+            </button>
+            <button
+              type="button"
+              disabled={!selectedTime || isAvailabilityLoading || isSubmitting}
+              onClick={() => submitBooking("CASH")}
+              className="mt-3 flex w-full items-center justify-center gap-2 rounded-lg border border-white/15 py-3 text-xs font-bold text-zinc-200 transition hover:border-[#B7F34A] hover:text-[#B7F34A] disabled:cursor-not-allowed disabled:opacity-40"
+            >
+              Pay at venue
             </button>
 
             <p className="mt-3 text-center text-[10px] text-zinc-500">
-              The booking stays pending until eSewa verifies your payment.
+              Online bookings confirm after eSewa verifies payment. Pay at venue confirms now and is due in cash.
             </p>
           </aside>
         </div>

@@ -49,6 +49,8 @@ export default async function PlayerPaymentsPage() {
     amount: Number(booking.amount),
     status: booking.status,
     paymentAttemptStatus: booking.paymentAttempts[0]?.status ?? null,
+    paymentMethod: booking.paymentMethod,
+    cashPaymentStatus: booking.cashPaymentStatus,
     venueName: booking.venue.name,
     city: booking.venue.city,
   }));
@@ -70,7 +72,7 @@ export default async function PlayerPaymentsPage() {
         upcomingBookings={upcomingBookings}
       />
       <p className="sr-only" aria-live="polite">
-        eSewa payments are verified by MatchPoint before bookings are confirmed.
+        eSewa payments are verified by MatchPoint. Cash bookings are confirmed with payment due at the venue.
       </p>
     </PlayerDashboardShell>
   );

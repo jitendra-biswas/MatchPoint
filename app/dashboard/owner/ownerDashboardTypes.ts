@@ -54,10 +54,23 @@ export interface BookingRecord {
   duration: number;
   amount: number;
   paymentStatus: "INITIATED" | "COMPLETE" | "FAILED" | null;
+  paymentMethod: "ESEWA" | "CASH" | "REWARD" | null;
+  cashPaymentStatus: "DUE" | "PAID" | null;
+  cashCollectedAt: string | null;
   hasPaymentHistory: boolean;
   status: "CONFIRMED" | "PENDING" | "CANCELLED";
   createdAt: string;
   persisted: boolean;
+}
+
+export interface BookingCheckoutRecord {
+  id: string;
+  venueId: string;
+  bookingDate: string;
+  startTime: string;
+  duration: number;
+  courtNumber: number;
+  expiresAt: string;
 }
 
 export interface MaintenanceBlockRecord {

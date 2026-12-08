@@ -2,6 +2,8 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import {
   getOwnerPaymentLabel,
+  isCashPaymentCollected,
+  isRecordedPayment,
   isVerifiedEsewaBooking,
 } from "./owner-payments";
 
@@ -32,6 +34,54 @@ describe("owner payment reporting", () => {
     assert.equal(
       getOwnerPaymentLabel("COMPLETE"),
       "eSewa verified (sandbox)",
+    );
+  });
+
+  it("counts cash only after the owner records collection", () => {
+    const dueCashBooking = {
+      status: "CONFIRMED",
+      paymentStatus: null,
+      paymentMethod: "CASH" as const,
+      cashPaymentStatus: "DUE" as const,
+    };
+    const paidCashBooking = {
+      ...dueCashBooking,
+      cashPaymentStatus: "PAID" as const,
+    };
+
+    assert.equal(isCashPaymentCollected(dueCashBooking), false);
+    assert.equal(isRecordedPayment(dueCashBooking), false);
+    assert.equal(isCashPaymentCollected(paidCashBooking), true);
+    assert.equal(isRecordedPayment(paidCashBooking), true);
+    assert.equal(
+      getOwnerPaymentLabel(null, "CASH", "DUE"),
+      "Cash due",
+    );
+    assert.equal(
+      getOwnerPaymentLabel(null, "CASH", "PAID"),
+      "Cash collected",
+    );
+    assert.equal(
+      getOwnerPaymentLabel(null, "CASH", "DUE", "CANCELLED"),
+      "Cash not collected (cancelled)",
+    );
+  });
+
+  it("labels reward bookings without counting them as collected payments", () => {
+    const rewardBooking = {
+      status: "CONFIRMED",
+      paymentStatus: null,
+      paymentMethod: "REWARD" as const,
+      cashPaymentStatus: null,
+    };
+    assert.equal(isRecordedPayment(rewardBooking), false);
+    assert.equal(
+      getOwnerPaymentLabel(null, "REWARD", null, "CONFIRMED"),
+      "Free-hour reward",
+    );
+    assert.equal(
+      getOwnerPaymentLabel(null, "REWARD", null, "CANCELLED"),
+      "Reward returned",
     );
   });
 });

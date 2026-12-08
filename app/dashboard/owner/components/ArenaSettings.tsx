@@ -166,9 +166,9 @@ export default function ArenaSettings({
           </span>
         </div>
         <p className="text-xs leading-5 text-zinc-400">
-          Venue payout accounts are not connected. Khalti, automated payouts,
-          walk-in payment tracking, and refunds are not supported. Do not enter
-          provider credentials here.
+          Cash bookings are tracked as due until an owner records collection.
+          Venue payout accounts, Khalti, automated payouts, and refunds are not
+          supported. Do not enter provider credentials here.
         </p>
       </div>
     </div>

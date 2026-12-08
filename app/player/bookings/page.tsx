@@ -10,12 +10,12 @@ export const instant = false;
 export default async function PlayerBookingsPage({
   searchParams,
 }: {
-  searchParams: Promise<{ payment?: string }>;
+  searchParams: Promise<{ payment?: string; checkoutId?: string }>;
 }) {
   const user = await currentUser();
   if (!user) redirect("/sign-in");
   await connection();
-  const { payment } = await searchParams;
+  const { payment, checkoutId } = await searchParams;
 
   const bookings = await prisma.booking.findMany({
     where: { user: { clerkId: user.id } },
@@ -39,11 +39,20 @@ export default async function PlayerBookingsPage({
     >
       <PlayerBookingsPanel
         paymentNotice={payment}
+        paymentCheckoutId={checkoutId}
         bookings={bookings.map((booking) => ({
-          ...booking,
+          id: booking.id,
+          bookingDate: booking.bookingDate,
+          startTime: booking.startTime,
+          duration: booking.duration,
+          courtNumber: booking.courtNumber,
           amount: Number(booking.amount),
+          status: booking.status,
           paymentAttemptStatus: booking.paymentAttempts[0]?.status ?? null,
+          paymentMethod: booking.paymentMethod,
+          cashPaymentStatus: booking.cashPaymentStatus,
           hasPaymentAttempt: booking.paymentAttempts.length > 0,
+          venue: booking.venue,
         }))}
       />
     </PlayerDashboardShell>

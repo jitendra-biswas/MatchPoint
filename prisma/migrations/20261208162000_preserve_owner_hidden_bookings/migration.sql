@@ -1,0 +1,2 @@
+ALTER TABLE "Booking"
+ADD COLUMN "ownerHiddenAt" TIMESTAMP(3);

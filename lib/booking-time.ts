@@ -11,6 +11,11 @@ export interface MaintenanceInterval {
   endTime: string;
 }
 
+export interface BookingInterval {
+  startTime: string;
+  duration: number;
+}
+
 export function parseTime(value: string) {
   const match = value.match(/^([01]\d|2[0-3]):([0-5]\d)$/);
   if (!match) return null;
@@ -136,6 +141,17 @@ export function isWithinOperatingHours(
     (start - hours.open) % 60 === 0 &&
     ((end - hours.open) % 60 === 0 || end === hours.close)
   );
+}
+
+export function overlapsBookingInterval(
+  start: number,
+  end: number,
+  booking: BookingInterval,
+) {
+  const bookingStart = parseTime(booking.startTime);
+  if (bookingStart === null || !Number.isInteger(booking.duration)) return true;
+  const bookingEnd = bookingStart + booking.duration * 60;
+  return start < bookingEnd && end > bookingStart;
 }
 
 export function overlapsMaintenance(

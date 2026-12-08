@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { LuCalendarDays, LuCreditCard, LuUsers } from "react-icons/lu";
 import EsewaPaymentButton from "@/app/player/bookings/EsewaPaymentButton";
+import CashPaymentButton from "@/app/player/bookings/CashPaymentButton";
 
 export interface PlayerPaymentBookingView {
   id: string;
@@ -12,6 +13,8 @@ export interface PlayerPaymentBookingView {
   amount: number;
   status: "PENDING" | "CONFIRMED" | "CANCELLED";
   paymentAttemptStatus: "INITIATED" | "COMPLETE" | "FAILED" | null;
+  paymentMethod: "ESEWA" | "CASH" | "REWARD" | null;
+  cashPaymentStatus: "DUE" | "PAID" | null;
   venueName: string;
   city: string;
 }
@@ -94,7 +97,7 @@ export default function PlayerPaymentsPanel({
             <h2 className="text-sm font-bold text-zinc-100">Split an upcoming court cost</h2>
             <p className="mt-1 max-w-xl text-xs leading-5 text-zinc-400">
               Estimate an even share across your active bookings. Splits are estimates only;
-              payments are handled directly at the venue.
+              choose eSewa or confirm cash payment at the venue from your booking.
             </p>
           </div>
           <label className="flex shrink-0 items-center gap-2 text-xs font-semibold text-zinc-300">
@@ -139,11 +142,20 @@ export default function PlayerPaymentsPanel({
                       : "Enter 2–22 players"}
                   </span>
                   {booking.status === "PENDING" && (
-                    <EsewaPaymentButton
-                      bookingId={booking.id}
-                      checking={booking.paymentAttemptStatus === "INITIATED"}
-                      className="rounded-lg bg-[#B7F34A] px-3 py-2 text-[10px] font-bold text-zinc-950 transition hover:bg-[#c9ff65] disabled:opacity-50"
-                    />
+                    <>
+                      <EsewaPaymentButton
+                        bookingId={booking.id}
+                        checking={booking.paymentAttemptStatus === "INITIATED"}
+                        className="rounded-lg bg-[#B7F34A] px-3 py-2 text-[10px] font-bold text-zinc-950 transition hover:bg-[#c9ff65] disabled:opacity-50"
+                      />
+                      {booking.paymentAttemptStatus !== "INITIATED" && (
+                        <CashPaymentButton
+                          bookingId={booking.id}
+                          amount={booking.amount}
+                          className="rounded-lg border border-zinc-700 px-3 py-2 text-[10px] font-bold text-zinc-200 transition hover:border-[#B7F34A]/60 disabled:opacity-50"
+                        />
+                      )}
+                    </>
                   )}
                 </div>
               </div>
@@ -156,7 +168,7 @@ export default function PlayerPaymentsPanel({
         <div className="border-b border-zinc-800 p-5">
           <h2 className="text-sm font-bold text-zinc-100">Booking cost history</h2>
           <p className="mt-1 text-xs text-zinc-500">
-            Bookings are confirmed only after eSewa verifies the payment. Refunds are not currently supported.
+            eSewa bookings confirm after provider verification; cash bookings confirm with payment due at the venue. Refunds are not currently supported.
           </p>
         </div>
         {bookings.length === 0 ? (
@@ -190,6 +202,20 @@ export default function PlayerPaymentsPanel({
                   <span className="text-xs font-bold text-zinc-200">
                     {formatPrice(booking.amount)}
                   </span>
+                  {booking.paymentMethod === "REWARD" && (
+                    <span className="rounded-full border border-[#B7F34A]/20 bg-[#B7F34A]/10 px-2.5 py-1 text-[9px] font-bold uppercase text-[#B7F34A]">
+                      Free-hour reward
+                    </span>
+                  )}
+                  {booking.paymentMethod === "CASH" && (
+                    <span className={`rounded-full border px-2.5 py-1 text-[9px] font-bold uppercase ${
+                      booking.cashPaymentStatus === "PAID"
+                        ? "border-emerald-500/20 bg-emerald-500/10 text-emerald-300"
+                        : "border-amber-400/20 bg-amber-400/10 text-amber-300"
+                    }`}>
+                      {booking.cashPaymentStatus === "PAID" ? "Cash collected" : "Cash due"}
+                    </span>
+                  )}
                 </div>
               </article>
             ))}

@@ -9,11 +9,13 @@ import {
   makeBookableStartTimes,
   makeOperatingTimeBoundaries,
   nepalNow,
+  overlapsBookingInterval,
   overlapsMaintenance,
   parseTime,
   parseVenueTiming,
 } from "@/lib/booking-time";
 import type {
+  BookingCheckoutRecord,
   BookingRecord,
   MaintenanceBlockInput,
   MaintenanceBlockRecord,
@@ -23,6 +25,7 @@ import type {
 interface SlotsAvailabilityProps {
   venues: VenueRecord[];
   bookings: BookingRecord[];
+  bookingCheckouts: BookingCheckoutRecord[];
   maintenanceBlocks: MaintenanceBlockRecord[];
   onWalkin: (slot: {
     venueId: string;
@@ -57,6 +60,7 @@ function getNextDates() {
 export default function SlotsAvailability({
   venues,
   bookings,
+  bookingCheckouts,
   maintenanceBlocks,
   onWalkin,
   onCreateMaintenance,
@@ -88,6 +92,12 @@ export default function SlotsAvailability({
       block.venueId === selectedVenue?.id &&
       block.bookingDate === selectedDate,
   );
+  const selectedBookingCheckouts = bookingCheckouts.filter(
+    (checkout) =>
+      checkout.venueId === selectedVenue?.id &&
+      checkout.bookingDate === selectedDate &&
+      checkout.expiresAt > new Date().toISOString(),
+  );
   const slots = hours
     ? makeBookableStartTimes(1, selectedDate, hours).flatMap((time) => {
         const minutes = parseTime(time);
@@ -106,8 +116,14 @@ export default function SlotsAvailability({
       if (start === null) return true;
       return minutes >= start && minutes < start + booking.duration * 60;
     });
+    const isHeldForCheckout = selectedBookingCheckouts.some(
+      (checkout) =>
+        checkout.courtNumber === selectedCourt &&
+        overlapsBookingInterval(minutes, minutes + 60, checkout),
+    );
     return (
       !isBooked &&
+      !isHeldForCheckout &&
       !overlapsMaintenance(
         minutes,
         minutes + 60,
@@ -198,7 +214,7 @@ export default function SlotsAvailability({
         <div>
           <h1 className="text-2xl font-black text-zinc-200">Slots Availability</h1>
           <p className="mt-0.5 text-xs text-zinc-400">
-            View bookings and schedule maintenance for each venue.
+            View bookings and temporary online payment holds; schedule maintenance.
           </p>
         </div>
         <button
@@ -425,6 +441,10 @@ export default function SlotsAvailability({
               <span className="h-2 w-2 rounded-full bg-zinc-600" />
               Booked / maintenance
             </span>
+            <span className="flex items-center gap-1">
+              <span className="h-2 w-2 rounded-full bg-amber-400" />
+              eSewa hold
+            </span>
           </div>
         </div>
 
@@ -461,7 +481,12 @@ export default function SlotsAvailability({
                   if (start === null || end === null || end <= start) return true;
                   return minutes < end && minutes + 60 > start;
                 });
-                const unavailable = Boolean(booking || maintenance);
+                const checkout = selectedBookingCheckouts.find(
+                  (item) =>
+                    item.courtNumber === selectedCourt &&
+                    overlapsBookingInterval(minutes, minutes + 60, item),
+                );
+                const unavailable = Boolean(booking || maintenance || checkout);
 
                 return (
                   <button
@@ -469,13 +494,21 @@ export default function SlotsAvailability({
                     type="button"
                     disabled={unavailable}
                     aria-label={`${formatTimeLabel(time)} ${
-                      booking ? "booked" : maintenance ? "maintenance" : "available"
+                      booking
+                        ? "booked"
+                        : maintenance
+                          ? "maintenance"
+                          : checkout
+                            ? "held for eSewa payment"
+                            : "available"
                     }`}
                     title={
                       booking
                         ? `Booked by ${booking.customerName}`
                         : maintenance
                           ? `Maintenance${maintenance.reason ? `: ${maintenance.reason}` : ""}`
+                            : checkout
+                              ? "Temporarily held for an eSewa payment"
                           : undefined
                     }
                     onClick={

@@ -198,7 +198,7 @@ export default async function AdminPaymentsPage({
               {
                 label: "Pending booking value",
                 total: getTotal("PENDING"),
-                detail: "Awaiting venue confirmation",
+                detail: "Awaiting payment choice or eSewa verification",
                 icon: LuClock3,
                 valueClass: "text-amber-300",
               },

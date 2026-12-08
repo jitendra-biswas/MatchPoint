@@ -3,11 +3,17 @@ import {
   getPlayerPaymentReturnUrl,
   parseEsewaCallbackData,
 } from "@/lib/esewa-payment";
-import { verifyEsewaPaymentAttempt } from "@/lib/esewa-payment-service";
+import {
+  verifyEsewaCheckout,
+  verifyEsewaPaymentAttempt,
+} from "@/lib/esewa-payment-service";
 import { prisma } from "@/lib/prisma";
 
-function redirectToPaymentResult(status: string) {
-  return Response.redirect(getPlayerPaymentReturnUrl(status), 303);
+function redirectToPaymentResult(status: string, checkoutId?: string) {
+  return Response.redirect(
+    getPlayerPaymentReturnUrl(status, checkoutId),
+    303,
+  );
 }
 
 export async function GET(request: NextRequest) {
@@ -25,6 +31,56 @@ export async function GET(request: NextRequest) {
     )
   ) {
     return redirectToPaymentResult("verification-pending");
+  }
+
+  const bookingCheckout = await prisma.bookingCheckout.findUnique({
+    where: { transactionUuid },
+    select: { id: true, productCode: true, amount: true },
+  });
+  if (bookingCheckout) {
+    if (callback) {
+      const callbackAmount = Number(
+        callback.total_amount.replaceAll(",", ""),
+      );
+      if (
+        callback.product_code !== bookingCheckout.productCode ||
+        !Number.isFinite(callbackAmount) ||
+        callbackAmount.toFixed(2) !== bookingCheckout.amount.toFixed(2)
+      ) {
+        return redirectToPaymentResult(
+          "verification-pending",
+          bookingCheckout.id,
+        );
+      }
+    } else if (request.nextUrl.searchParams.get("outcome") !== "failure") {
+      return redirectToPaymentResult(
+        "verification-pending",
+        bookingCheckout.id,
+      );
+    }
+
+    try {
+      const result = await verifyEsewaCheckout(bookingCheckout.id);
+      if (result.status === "COMPLETE") {
+        return redirectToPaymentResult("success");
+      }
+      if (result.status === "FAILED") {
+        return redirectToPaymentResult("failed", bookingCheckout.id);
+      }
+      if (result.status === "BOOKING_INACTIVE") {
+        return redirectToPaymentResult("booking-inactive");
+      }
+      return redirectToPaymentResult(
+        "verification-pending",
+        bookingCheckout.id,
+      );
+    } catch (error) {
+      console.error("Could not verify an eSewa checkout return.", error);
+      return redirectToPaymentResult(
+        "verification-pending",
+        bookingCheckout.id,
+      );
+    }
   }
 
   const attempt = await prisma.paymentAttempt.findUnique({

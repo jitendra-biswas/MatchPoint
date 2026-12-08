@@ -43,3 +43,38 @@ export const PaymentAttemptStatus = {
 } as const
 
 export type PaymentAttemptStatus = (typeof PaymentAttemptStatus)[keyof typeof PaymentAttemptStatus]
+
+
+export const BookingPaymentMethod = {
+  ESEWA: 'ESEWA',
+  CASH: 'CASH',
+  REWARD: 'REWARD'
+} as const
+
+export type BookingPaymentMethod = (typeof BookingPaymentMethod)[keyof typeof BookingPaymentMethod]
+
+
+export const CashPaymentStatus = {
+  DUE: 'DUE',
+  PAID: 'PAID'
+} as const
+
+export type CashPaymentStatus = (typeof CashPaymentStatus)[keyof typeof CashPaymentStatus]
+
+
+export const BookingCheckoutStatus = {
+  PENDING: 'PENDING',
+  COMPLETE: 'COMPLETE',
+  FAILED: 'FAILED',
+  BOOKING_INACTIVE: 'BOOKING_INACTIVE'
+} as const
+
+export type BookingCheckoutStatus = (typeof BookingCheckoutStatus)[keyof typeof BookingCheckoutStatus]
+
+
+export const LoyaltyRewardStatus = {
+  AVAILABLE: 'AVAILABLE',
+  REDEEMED: 'REDEEMED'
+} as const
+
+export type LoyaltyRewardStatus = (typeof LoyaltyRewardStatus)[keyof typeof LoyaltyRewardStatus]

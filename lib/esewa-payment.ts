@@ -4,7 +4,7 @@ import { createHmac, timingSafeEqual } from "node:crypto";
 
 const ESEWA_CHECKOUT_URL = "https://rc-epay.esewa.com.np/api/epay/main/v2/form";
 const ESEWA_STATUS_URL = "https://rc.esewa.com.np/api/epay/transaction/status/";
-const ESEWA_SESSION_DURATION_MS = 15 * 60 * 1000;
+export const ESEWA_SESSION_DURATION_MS = 15 * 60 * 1000;
 
 export interface EsewaCheckout {
   actionUrl: string;
@@ -106,10 +106,11 @@ export function createEsewaCheckout(
   return { actionUrl: ESEWA_CHECKOUT_URL, fields };
 }
 
-export function getPlayerPaymentReturnUrl(status: string) {
+export function getPlayerPaymentReturnUrl(status: string, checkoutId?: string) {
   const { appOrigin } = getEsewaConfig();
   const url = new URL("/player/bookings", appOrigin);
   url.searchParams.set("payment", status);
+  if (checkoutId) url.searchParams.set("checkoutId", checkoutId);
   return url.toString();
 }
 

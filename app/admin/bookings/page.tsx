@@ -262,7 +262,7 @@ export default async function AdminBookingsPage({
                       <tr>
                         <th scope="col" className="px-5 py-4">Booking</th>
                         <th scope="col" className="px-5 py-4">Customer</th>
-                        <th scope="col" className="px-5 py-4">Court &amp; Venue</th>
+                        <th scope="col" className="px-5 py-4">Venue &amp; Court</th>
                         <th scope="col" className="px-5 py-4">Date &amp; Time</th>
                         <th scope="col" className="px-5 py-4">Booking Amount</th>
                         <th scope="col" className="px-5 py-4">Status</th>
@@ -291,11 +291,14 @@ export default async function AdminBookingsPage({
                               </p>
                             </td>
                             <td className="px-5 py-4">
-                              <p className="text-xs text-zinc-200">
-                                Court {booking.courtNumber} · {booking.venue.courtType}
+                              <p className="font-semibold text-zinc-100" title={booking.venue.name}>
+                                {booking.venue.name}
                               </p>
                               <p className="mt-1 text-[10px] text-zinc-500">
-                                {booking.venue.name} · {booking.venue.city}
+                                {booking.venue.city}
+                              </p>
+                              <p className="mt-1 text-[10px] text-zinc-400">
+                                Court {booking.courtNumber} · {booking.venue.courtType}
                               </p>
                             </td>
                             <td className="whitespace-nowrap px-5 py-4">
@@ -309,11 +312,21 @@ export default async function AdminBookingsPage({
                             </td>
                             <td className="whitespace-nowrap px-5 py-4 text-xs font-bold text-zinc-200">
                               NPR {Number(booking.amount).toLocaleString("en-NP", { maximumFractionDigits: 2 })}
+                              {booking.paymentMethod === "REWARD" && (
+                                <span className="mt-1 block text-[10px] font-semibold text-[#B7F34A]">
+                                  Free-hour reward
+                                </span>
+                              )}
                             </td>
                             <td className="px-5 py-4">
                               <span className={`inline-flex rounded-full border px-2.5 py-1 text-[10px] font-bold ${BOOKING_STATUS_STYLES[booking.status]}`}>
                                 {statusLabel}
                               </span>
+                              {booking.ownerHiddenAt && (
+                                <span className="ml-2 inline-flex rounded-full border border-zinc-700 bg-zinc-900 px-2.5 py-1 text-[10px] font-semibold text-zinc-400">
+                                  Hidden by venue
+                                </span>
+                              )}
                             </td>
                           </tr>
                         );
@@ -336,6 +349,11 @@ export default async function AdminBookingsPage({
                           <p className="font-mono text-[10px] text-zinc-400">
                             {booking.id}
                           </p>
+                          {booking.ownerHiddenAt && (
+                            <span className="mt-1 inline-flex rounded-full border border-zinc-700 bg-zinc-900 px-2 py-0.5 text-[10px] font-semibold text-zinc-400">
+                              Hidden by venue
+                            </span>
+                          )}
                           <p className="mt-1 text-sm font-semibold text-zinc-100">
                             {booking.user.name || booking.user.email || "Player"}
                           </p>
@@ -345,12 +363,15 @@ export default async function AdminBookingsPage({
                         </div>
                         <div className="grid grid-cols-2 gap-3 text-xs">
                           <div>
-                            <p className="text-zinc-500">Court &amp; venue</p>
-                            <p className="mt-1 text-zinc-300">
-                              Court {booking.courtNumber} · {booking.venue.courtType}
+                            <p className="text-zinc-500">Venue</p>
+                            <p className="mt-1 font-semibold text-zinc-100" title={booking.venue.name}>
+                              {booking.venue.name}
                             </p>
                             <p className="mt-1 text-[10px] text-zinc-500">
-                              {booking.venue.name} · {booking.venue.city}
+                              {booking.venue.city}
+                            </p>
+                            <p className="mt-1 text-[10px] text-zinc-400">
+                              Court {booking.courtNumber} · {booking.venue.courtType}
                             </p>
                           </div>
                           <div>
@@ -367,6 +388,11 @@ export default async function AdminBookingsPage({
                             <p className="mt-1 font-bold text-zinc-300">
                               NPR {Number(booking.amount).toLocaleString("en-NP", { maximumFractionDigits: 2 })}
                             </p>
+                            {booking.paymentMethod === "REWARD" && (
+                              <p className="mt-1 text-[10px] font-semibold text-[#B7F34A]">
+                                Free-hour reward
+                              </p>
+                            )}
                           </div>
                           <div>
                             <p className="text-zinc-500">Status</p>

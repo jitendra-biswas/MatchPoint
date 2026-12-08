@@ -370,6 +370,8 @@ export type VenueWhereInput = {
   updatedAt?: Prisma.DateTimeFilter<"Venue"> | Date | string
   owner?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
   bookings?: Prisma.BookingListRelationFilter
+  bookingCheckouts?: Prisma.BookingCheckoutListRelationFilter
+  loyaltyRewards?: Prisma.LoyaltyRewardListRelationFilter
   maintenanceBlocks?: Prisma.MaintenanceBlockListRelationFilter
 }
 
@@ -399,6 +401,8 @@ export type VenueOrderByWithRelationInput = {
   updatedAt?: Prisma.SortOrder
   owner?: Prisma.UserOrderByWithRelationInput
   bookings?: Prisma.BookingOrderByRelationAggregateInput
+  bookingCheckouts?: Prisma.BookingCheckoutOrderByRelationAggregateInput
+  loyaltyRewards?: Prisma.LoyaltyRewardOrderByRelationAggregateInput
   maintenanceBlocks?: Prisma.MaintenanceBlockOrderByRelationAggregateInput
 }
 
@@ -431,6 +435,8 @@ export type VenueWhereUniqueInput = Prisma.AtLeast<{
   updatedAt?: Prisma.DateTimeFilter<"Venue"> | Date | string
   owner?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
   bookings?: Prisma.BookingListRelationFilter
+  bookingCheckouts?: Prisma.BookingCheckoutListRelationFilter
+  loyaltyRewards?: Prisma.LoyaltyRewardListRelationFilter
   maintenanceBlocks?: Prisma.MaintenanceBlockListRelationFilter
 }, "id">
 
@@ -519,6 +525,8 @@ export type VenueCreateInput = {
   updatedAt?: Date | string
   owner: Prisma.UserCreateNestedOneWithoutVenuesInput
   bookings?: Prisma.BookingCreateNestedManyWithoutVenueInput
+  bookingCheckouts?: Prisma.BookingCheckoutCreateNestedManyWithoutVenueInput
+  loyaltyRewards?: Prisma.LoyaltyRewardCreateNestedManyWithoutVenueInput
   maintenanceBlocks?: Prisma.MaintenanceBlockCreateNestedManyWithoutVenueInput
 }
 
@@ -547,6 +555,8 @@ export type VenueUncheckedCreateInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   bookings?: Prisma.BookingUncheckedCreateNestedManyWithoutVenueInput
+  bookingCheckouts?: Prisma.BookingCheckoutUncheckedCreateNestedManyWithoutVenueInput
+  loyaltyRewards?: Prisma.LoyaltyRewardUncheckedCreateNestedManyWithoutVenueInput
   maintenanceBlocks?: Prisma.MaintenanceBlockUncheckedCreateNestedManyWithoutVenueInput
 }
 
@@ -575,6 +585,8 @@ export type VenueUpdateInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   owner?: Prisma.UserUpdateOneRequiredWithoutVenuesNestedInput
   bookings?: Prisma.BookingUpdateManyWithoutVenueNestedInput
+  bookingCheckouts?: Prisma.BookingCheckoutUpdateManyWithoutVenueNestedInput
+  loyaltyRewards?: Prisma.LoyaltyRewardUpdateManyWithoutVenueNestedInput
   maintenanceBlocks?: Prisma.MaintenanceBlockUpdateManyWithoutVenueNestedInput
 }
 
@@ -603,6 +615,8 @@ export type VenueUncheckedUpdateInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   bookings?: Prisma.BookingUncheckedUpdateManyWithoutVenueNestedInput
+  bookingCheckouts?: Prisma.BookingCheckoutUncheckedUpdateManyWithoutVenueNestedInput
+  loyaltyRewards?: Prisma.LoyaltyRewardUncheckedUpdateManyWithoutVenueNestedInput
   maintenanceBlocks?: Prisma.MaintenanceBlockUncheckedUpdateManyWithoutVenueNestedInput
 }
 
@@ -897,6 +911,34 @@ export type VenueUpdateOneRequiredWithoutBookingsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.VenueUpdateToOneWithWhereWithoutBookingsInput, Prisma.VenueUpdateWithoutBookingsInput>, Prisma.VenueUncheckedUpdateWithoutBookingsInput>
 }
 
+export type VenueCreateNestedOneWithoutBookingCheckoutsInput = {
+  create?: Prisma.XOR<Prisma.VenueCreateWithoutBookingCheckoutsInput, Prisma.VenueUncheckedCreateWithoutBookingCheckoutsInput>
+  connectOrCreate?: Prisma.VenueCreateOrConnectWithoutBookingCheckoutsInput
+  connect?: Prisma.VenueWhereUniqueInput
+}
+
+export type VenueUpdateOneRequiredWithoutBookingCheckoutsNestedInput = {
+  create?: Prisma.XOR<Prisma.VenueCreateWithoutBookingCheckoutsInput, Prisma.VenueUncheckedCreateWithoutBookingCheckoutsInput>
+  connectOrCreate?: Prisma.VenueCreateOrConnectWithoutBookingCheckoutsInput
+  upsert?: Prisma.VenueUpsertWithoutBookingCheckoutsInput
+  connect?: Prisma.VenueWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.VenueUpdateToOneWithWhereWithoutBookingCheckoutsInput, Prisma.VenueUpdateWithoutBookingCheckoutsInput>, Prisma.VenueUncheckedUpdateWithoutBookingCheckoutsInput>
+}
+
+export type VenueCreateNestedOneWithoutLoyaltyRewardsInput = {
+  create?: Prisma.XOR<Prisma.VenueCreateWithoutLoyaltyRewardsInput, Prisma.VenueUncheckedCreateWithoutLoyaltyRewardsInput>
+  connectOrCreate?: Prisma.VenueCreateOrConnectWithoutLoyaltyRewardsInput
+  connect?: Prisma.VenueWhereUniqueInput
+}
+
+export type VenueUpdateOneRequiredWithoutLoyaltyRewardsNestedInput = {
+  create?: Prisma.XOR<Prisma.VenueCreateWithoutLoyaltyRewardsInput, Prisma.VenueUncheckedCreateWithoutLoyaltyRewardsInput>
+  connectOrCreate?: Prisma.VenueCreateOrConnectWithoutLoyaltyRewardsInput
+  upsert?: Prisma.VenueUpsertWithoutLoyaltyRewardsInput
+  connect?: Prisma.VenueWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.VenueUpdateToOneWithWhereWithoutLoyaltyRewardsInput, Prisma.VenueUpdateWithoutLoyaltyRewardsInput>, Prisma.VenueUncheckedUpdateWithoutLoyaltyRewardsInput>
+}
+
 export type VenueCreateNestedOneWithoutMaintenanceBlocksInput = {
   create?: Prisma.XOR<Prisma.VenueCreateWithoutMaintenanceBlocksInput, Prisma.VenueUncheckedCreateWithoutMaintenanceBlocksInput>
   connectOrCreate?: Prisma.VenueCreateOrConnectWithoutMaintenanceBlocksInput
@@ -935,6 +977,8 @@ export type VenueCreateWithoutOwnerInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   bookings?: Prisma.BookingCreateNestedManyWithoutVenueInput
+  bookingCheckouts?: Prisma.BookingCheckoutCreateNestedManyWithoutVenueInput
+  loyaltyRewards?: Prisma.LoyaltyRewardCreateNestedManyWithoutVenueInput
   maintenanceBlocks?: Prisma.MaintenanceBlockCreateNestedManyWithoutVenueInput
 }
 
@@ -962,6 +1006,8 @@ export type VenueUncheckedCreateWithoutOwnerInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   bookings?: Prisma.BookingUncheckedCreateNestedManyWithoutVenueInput
+  bookingCheckouts?: Prisma.BookingCheckoutUncheckedCreateNestedManyWithoutVenueInput
+  loyaltyRewards?: Prisma.LoyaltyRewardUncheckedCreateNestedManyWithoutVenueInput
   maintenanceBlocks?: Prisma.MaintenanceBlockUncheckedCreateNestedManyWithoutVenueInput
 }
 
@@ -1044,6 +1090,8 @@ export type VenueCreateWithoutBookingsInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   owner: Prisma.UserCreateNestedOneWithoutVenuesInput
+  bookingCheckouts?: Prisma.BookingCheckoutCreateNestedManyWithoutVenueInput
+  loyaltyRewards?: Prisma.LoyaltyRewardCreateNestedManyWithoutVenueInput
   maintenanceBlocks?: Prisma.MaintenanceBlockCreateNestedManyWithoutVenueInput
 }
 
@@ -1071,6 +1119,8 @@ export type VenueUncheckedCreateWithoutBookingsInput = {
   isArchived?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
+  bookingCheckouts?: Prisma.BookingCheckoutUncheckedCreateNestedManyWithoutVenueInput
+  loyaltyRewards?: Prisma.LoyaltyRewardUncheckedCreateNestedManyWithoutVenueInput
   maintenanceBlocks?: Prisma.MaintenanceBlockUncheckedCreateNestedManyWithoutVenueInput
 }
 
@@ -1114,6 +1164,8 @@ export type VenueUpdateWithoutBookingsInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   owner?: Prisma.UserUpdateOneRequiredWithoutVenuesNestedInput
+  bookingCheckouts?: Prisma.BookingCheckoutUpdateManyWithoutVenueNestedInput
+  loyaltyRewards?: Prisma.LoyaltyRewardUpdateManyWithoutVenueNestedInput
   maintenanceBlocks?: Prisma.MaintenanceBlockUpdateManyWithoutVenueNestedInput
 }
 
@@ -1141,6 +1193,272 @@ export type VenueUncheckedUpdateWithoutBookingsInput = {
   isArchived?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  bookingCheckouts?: Prisma.BookingCheckoutUncheckedUpdateManyWithoutVenueNestedInput
+  loyaltyRewards?: Prisma.LoyaltyRewardUncheckedUpdateManyWithoutVenueNestedInput
+  maintenanceBlocks?: Prisma.MaintenanceBlockUncheckedUpdateManyWithoutVenueNestedInput
+}
+
+export type VenueCreateWithoutBookingCheckoutsInput = {
+  id?: string
+  name: string
+  location: string
+  city: string
+  address: string
+  image?: string | null
+  description?: string | null
+  contactEmail?: string | null
+  panNumber?: string | null
+  availableCourts: number
+  courtType: string
+  facilities?: Prisma.VenueCreatefacilitiesInput | string[]
+  startingPrice: runtime.Decimal | runtime.DecimalJsLike | number | string
+  rating?: number
+  reviewsCount?: number
+  timing: string
+  contactPhone: string
+  verificationStatus?: $Enums.VenueVerificationStatus
+  reviewedAt?: Date | string | null
+  isArchived?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  owner: Prisma.UserCreateNestedOneWithoutVenuesInput
+  bookings?: Prisma.BookingCreateNestedManyWithoutVenueInput
+  loyaltyRewards?: Prisma.LoyaltyRewardCreateNestedManyWithoutVenueInput
+  maintenanceBlocks?: Prisma.MaintenanceBlockCreateNestedManyWithoutVenueInput
+}
+
+export type VenueUncheckedCreateWithoutBookingCheckoutsInput = {
+  id?: string
+  name: string
+  location: string
+  city: string
+  address: string
+  image?: string | null
+  description?: string | null
+  contactEmail?: string | null
+  panNumber?: string | null
+  availableCourts: number
+  courtType: string
+  facilities?: Prisma.VenueCreatefacilitiesInput | string[]
+  startingPrice: runtime.Decimal | runtime.DecimalJsLike | number | string
+  rating?: number
+  reviewsCount?: number
+  timing: string
+  contactPhone: string
+  ownerId: string
+  verificationStatus?: $Enums.VenueVerificationStatus
+  reviewedAt?: Date | string | null
+  isArchived?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  bookings?: Prisma.BookingUncheckedCreateNestedManyWithoutVenueInput
+  loyaltyRewards?: Prisma.LoyaltyRewardUncheckedCreateNestedManyWithoutVenueInput
+  maintenanceBlocks?: Prisma.MaintenanceBlockUncheckedCreateNestedManyWithoutVenueInput
+}
+
+export type VenueCreateOrConnectWithoutBookingCheckoutsInput = {
+  where: Prisma.VenueWhereUniqueInput
+  create: Prisma.XOR<Prisma.VenueCreateWithoutBookingCheckoutsInput, Prisma.VenueUncheckedCreateWithoutBookingCheckoutsInput>
+}
+
+export type VenueUpsertWithoutBookingCheckoutsInput = {
+  update: Prisma.XOR<Prisma.VenueUpdateWithoutBookingCheckoutsInput, Prisma.VenueUncheckedUpdateWithoutBookingCheckoutsInput>
+  create: Prisma.XOR<Prisma.VenueCreateWithoutBookingCheckoutsInput, Prisma.VenueUncheckedCreateWithoutBookingCheckoutsInput>
+  where?: Prisma.VenueWhereInput
+}
+
+export type VenueUpdateToOneWithWhereWithoutBookingCheckoutsInput = {
+  where?: Prisma.VenueWhereInput
+  data: Prisma.XOR<Prisma.VenueUpdateWithoutBookingCheckoutsInput, Prisma.VenueUncheckedUpdateWithoutBookingCheckoutsInput>
+}
+
+export type VenueUpdateWithoutBookingCheckoutsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  location?: Prisma.StringFieldUpdateOperationsInput | string
+  city?: Prisma.StringFieldUpdateOperationsInput | string
+  address?: Prisma.StringFieldUpdateOperationsInput | string
+  image?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  panNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  availableCourts?: Prisma.IntFieldUpdateOperationsInput | number
+  courtType?: Prisma.StringFieldUpdateOperationsInput | string
+  facilities?: Prisma.VenueUpdatefacilitiesInput | string[]
+  startingPrice?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  rating?: Prisma.FloatFieldUpdateOperationsInput | number
+  reviewsCount?: Prisma.IntFieldUpdateOperationsInput | number
+  timing?: Prisma.StringFieldUpdateOperationsInput | string
+  contactPhone?: Prisma.StringFieldUpdateOperationsInput | string
+  verificationStatus?: Prisma.EnumVenueVerificationStatusFieldUpdateOperationsInput | $Enums.VenueVerificationStatus
+  reviewedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  isArchived?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  owner?: Prisma.UserUpdateOneRequiredWithoutVenuesNestedInput
+  bookings?: Prisma.BookingUpdateManyWithoutVenueNestedInput
+  loyaltyRewards?: Prisma.LoyaltyRewardUpdateManyWithoutVenueNestedInput
+  maintenanceBlocks?: Prisma.MaintenanceBlockUpdateManyWithoutVenueNestedInput
+}
+
+export type VenueUncheckedUpdateWithoutBookingCheckoutsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  location?: Prisma.StringFieldUpdateOperationsInput | string
+  city?: Prisma.StringFieldUpdateOperationsInput | string
+  address?: Prisma.StringFieldUpdateOperationsInput | string
+  image?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  panNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  availableCourts?: Prisma.IntFieldUpdateOperationsInput | number
+  courtType?: Prisma.StringFieldUpdateOperationsInput | string
+  facilities?: Prisma.VenueUpdatefacilitiesInput | string[]
+  startingPrice?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  rating?: Prisma.FloatFieldUpdateOperationsInput | number
+  reviewsCount?: Prisma.IntFieldUpdateOperationsInput | number
+  timing?: Prisma.StringFieldUpdateOperationsInput | string
+  contactPhone?: Prisma.StringFieldUpdateOperationsInput | string
+  ownerId?: Prisma.StringFieldUpdateOperationsInput | string
+  verificationStatus?: Prisma.EnumVenueVerificationStatusFieldUpdateOperationsInput | $Enums.VenueVerificationStatus
+  reviewedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  isArchived?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  bookings?: Prisma.BookingUncheckedUpdateManyWithoutVenueNestedInput
+  loyaltyRewards?: Prisma.LoyaltyRewardUncheckedUpdateManyWithoutVenueNestedInput
+  maintenanceBlocks?: Prisma.MaintenanceBlockUncheckedUpdateManyWithoutVenueNestedInput
+}
+
+export type VenueCreateWithoutLoyaltyRewardsInput = {
+  id?: string
+  name: string
+  location: string
+  city: string
+  address: string
+  image?: string | null
+  description?: string | null
+  contactEmail?: string | null
+  panNumber?: string | null
+  availableCourts: number
+  courtType: string
+  facilities?: Prisma.VenueCreatefacilitiesInput | string[]
+  startingPrice: runtime.Decimal | runtime.DecimalJsLike | number | string
+  rating?: number
+  reviewsCount?: number
+  timing: string
+  contactPhone: string
+  verificationStatus?: $Enums.VenueVerificationStatus
+  reviewedAt?: Date | string | null
+  isArchived?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  owner: Prisma.UserCreateNestedOneWithoutVenuesInput
+  bookings?: Prisma.BookingCreateNestedManyWithoutVenueInput
+  bookingCheckouts?: Prisma.BookingCheckoutCreateNestedManyWithoutVenueInput
+  maintenanceBlocks?: Prisma.MaintenanceBlockCreateNestedManyWithoutVenueInput
+}
+
+export type VenueUncheckedCreateWithoutLoyaltyRewardsInput = {
+  id?: string
+  name: string
+  location: string
+  city: string
+  address: string
+  image?: string | null
+  description?: string | null
+  contactEmail?: string | null
+  panNumber?: string | null
+  availableCourts: number
+  courtType: string
+  facilities?: Prisma.VenueCreatefacilitiesInput | string[]
+  startingPrice: runtime.Decimal | runtime.DecimalJsLike | number | string
+  rating?: number
+  reviewsCount?: number
+  timing: string
+  contactPhone: string
+  ownerId: string
+  verificationStatus?: $Enums.VenueVerificationStatus
+  reviewedAt?: Date | string | null
+  isArchived?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  bookings?: Prisma.BookingUncheckedCreateNestedManyWithoutVenueInput
+  bookingCheckouts?: Prisma.BookingCheckoutUncheckedCreateNestedManyWithoutVenueInput
+  maintenanceBlocks?: Prisma.MaintenanceBlockUncheckedCreateNestedManyWithoutVenueInput
+}
+
+export type VenueCreateOrConnectWithoutLoyaltyRewardsInput = {
+  where: Prisma.VenueWhereUniqueInput
+  create: Prisma.XOR<Prisma.VenueCreateWithoutLoyaltyRewardsInput, Prisma.VenueUncheckedCreateWithoutLoyaltyRewardsInput>
+}
+
+export type VenueUpsertWithoutLoyaltyRewardsInput = {
+  update: Prisma.XOR<Prisma.VenueUpdateWithoutLoyaltyRewardsInput, Prisma.VenueUncheckedUpdateWithoutLoyaltyRewardsInput>
+  create: Prisma.XOR<Prisma.VenueCreateWithoutLoyaltyRewardsInput, Prisma.VenueUncheckedCreateWithoutLoyaltyRewardsInput>
+  where?: Prisma.VenueWhereInput
+}
+
+export type VenueUpdateToOneWithWhereWithoutLoyaltyRewardsInput = {
+  where?: Prisma.VenueWhereInput
+  data: Prisma.XOR<Prisma.VenueUpdateWithoutLoyaltyRewardsInput, Prisma.VenueUncheckedUpdateWithoutLoyaltyRewardsInput>
+}
+
+export type VenueUpdateWithoutLoyaltyRewardsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  location?: Prisma.StringFieldUpdateOperationsInput | string
+  city?: Prisma.StringFieldUpdateOperationsInput | string
+  address?: Prisma.StringFieldUpdateOperationsInput | string
+  image?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  panNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  availableCourts?: Prisma.IntFieldUpdateOperationsInput | number
+  courtType?: Prisma.StringFieldUpdateOperationsInput | string
+  facilities?: Prisma.VenueUpdatefacilitiesInput | string[]
+  startingPrice?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  rating?: Prisma.FloatFieldUpdateOperationsInput | number
+  reviewsCount?: Prisma.IntFieldUpdateOperationsInput | number
+  timing?: Prisma.StringFieldUpdateOperationsInput | string
+  contactPhone?: Prisma.StringFieldUpdateOperationsInput | string
+  verificationStatus?: Prisma.EnumVenueVerificationStatusFieldUpdateOperationsInput | $Enums.VenueVerificationStatus
+  reviewedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  isArchived?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  owner?: Prisma.UserUpdateOneRequiredWithoutVenuesNestedInput
+  bookings?: Prisma.BookingUpdateManyWithoutVenueNestedInput
+  bookingCheckouts?: Prisma.BookingCheckoutUpdateManyWithoutVenueNestedInput
+  maintenanceBlocks?: Prisma.MaintenanceBlockUpdateManyWithoutVenueNestedInput
+}
+
+export type VenueUncheckedUpdateWithoutLoyaltyRewardsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  location?: Prisma.StringFieldUpdateOperationsInput | string
+  city?: Prisma.StringFieldUpdateOperationsInput | string
+  address?: Prisma.StringFieldUpdateOperationsInput | string
+  image?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  panNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  availableCourts?: Prisma.IntFieldUpdateOperationsInput | number
+  courtType?: Prisma.StringFieldUpdateOperationsInput | string
+  facilities?: Prisma.VenueUpdatefacilitiesInput | string[]
+  startingPrice?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  rating?: Prisma.FloatFieldUpdateOperationsInput | number
+  reviewsCount?: Prisma.IntFieldUpdateOperationsInput | number
+  timing?: Prisma.StringFieldUpdateOperationsInput | string
+  contactPhone?: Prisma.StringFieldUpdateOperationsInput | string
+  ownerId?: Prisma.StringFieldUpdateOperationsInput | string
+  verificationStatus?: Prisma.EnumVenueVerificationStatusFieldUpdateOperationsInput | $Enums.VenueVerificationStatus
+  reviewedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  isArchived?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  bookings?: Prisma.BookingUncheckedUpdateManyWithoutVenueNestedInput
+  bookingCheckouts?: Prisma.BookingCheckoutUncheckedUpdateManyWithoutVenueNestedInput
   maintenanceBlocks?: Prisma.MaintenanceBlockUncheckedUpdateManyWithoutVenueNestedInput
 }
 
@@ -1169,6 +1487,8 @@ export type VenueCreateWithoutMaintenanceBlocksInput = {
   updatedAt?: Date | string
   owner: Prisma.UserCreateNestedOneWithoutVenuesInput
   bookings?: Prisma.BookingCreateNestedManyWithoutVenueInput
+  bookingCheckouts?: Prisma.BookingCheckoutCreateNestedManyWithoutVenueInput
+  loyaltyRewards?: Prisma.LoyaltyRewardCreateNestedManyWithoutVenueInput
 }
 
 export type VenueUncheckedCreateWithoutMaintenanceBlocksInput = {
@@ -1196,6 +1516,8 @@ export type VenueUncheckedCreateWithoutMaintenanceBlocksInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   bookings?: Prisma.BookingUncheckedCreateNestedManyWithoutVenueInput
+  bookingCheckouts?: Prisma.BookingCheckoutUncheckedCreateNestedManyWithoutVenueInput
+  loyaltyRewards?: Prisma.LoyaltyRewardUncheckedCreateNestedManyWithoutVenueInput
 }
 
 export type VenueCreateOrConnectWithoutMaintenanceBlocksInput = {
@@ -1239,6 +1561,8 @@ export type VenueUpdateWithoutMaintenanceBlocksInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   owner?: Prisma.UserUpdateOneRequiredWithoutVenuesNestedInput
   bookings?: Prisma.BookingUpdateManyWithoutVenueNestedInput
+  bookingCheckouts?: Prisma.BookingCheckoutUpdateManyWithoutVenueNestedInput
+  loyaltyRewards?: Prisma.LoyaltyRewardUpdateManyWithoutVenueNestedInput
 }
 
 export type VenueUncheckedUpdateWithoutMaintenanceBlocksInput = {
@@ -1266,6 +1590,8 @@ export type VenueUncheckedUpdateWithoutMaintenanceBlocksInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   bookings?: Prisma.BookingUncheckedUpdateManyWithoutVenueNestedInput
+  bookingCheckouts?: Prisma.BookingCheckoutUncheckedUpdateManyWithoutVenueNestedInput
+  loyaltyRewards?: Prisma.LoyaltyRewardUncheckedUpdateManyWithoutVenueNestedInput
 }
 
 export type VenueCreateManyOwnerInput = {
@@ -1317,6 +1643,8 @@ export type VenueUpdateWithoutOwnerInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   bookings?: Prisma.BookingUpdateManyWithoutVenueNestedInput
+  bookingCheckouts?: Prisma.BookingCheckoutUpdateManyWithoutVenueNestedInput
+  loyaltyRewards?: Prisma.LoyaltyRewardUpdateManyWithoutVenueNestedInput
   maintenanceBlocks?: Prisma.MaintenanceBlockUpdateManyWithoutVenueNestedInput
 }
 
@@ -1344,6 +1672,8 @@ export type VenueUncheckedUpdateWithoutOwnerInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   bookings?: Prisma.BookingUncheckedUpdateManyWithoutVenueNestedInput
+  bookingCheckouts?: Prisma.BookingCheckoutUncheckedUpdateManyWithoutVenueNestedInput
+  loyaltyRewards?: Prisma.LoyaltyRewardUncheckedUpdateManyWithoutVenueNestedInput
   maintenanceBlocks?: Prisma.MaintenanceBlockUncheckedUpdateManyWithoutVenueNestedInput
 }
 
@@ -1379,11 +1709,15 @@ export type VenueUncheckedUpdateManyWithoutOwnerInput = {
 
 export type VenueCountOutputType = {
   bookings: number
+  bookingCheckouts: number
+  loyaltyRewards: number
   maintenanceBlocks: number
 }
 
 export type VenueCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   bookings?: boolean | VenueCountOutputTypeCountBookingsArgs
+  bookingCheckouts?: boolean | VenueCountOutputTypeCountBookingCheckoutsArgs
+  loyaltyRewards?: boolean | VenueCountOutputTypeCountLoyaltyRewardsArgs
   maintenanceBlocks?: boolean | VenueCountOutputTypeCountMaintenanceBlocksArgs
 }
 
@@ -1402,6 +1736,20 @@ export type VenueCountOutputTypeDefaultArgs<ExtArgs extends runtime.Types.Extens
  */
 export type VenueCountOutputTypeCountBookingsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   where?: Prisma.BookingWhereInput
+}
+
+/**
+ * VenueCountOutputType without action
+ */
+export type VenueCountOutputTypeCountBookingCheckoutsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.BookingCheckoutWhereInput
+}
+
+/**
+ * VenueCountOutputType without action
+ */
+export type VenueCountOutputTypeCountLoyaltyRewardsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.LoyaltyRewardWhereInput
 }
 
 /**
@@ -1438,6 +1786,8 @@ export type VenueSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
   updatedAt?: boolean
   owner?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   bookings?: boolean | Prisma.Venue$bookingsArgs<ExtArgs>
+  bookingCheckouts?: boolean | Prisma.Venue$bookingCheckoutsArgs<ExtArgs>
+  loyaltyRewards?: boolean | Prisma.Venue$loyaltyRewardsArgs<ExtArgs>
   maintenanceBlocks?: boolean | Prisma.Venue$maintenanceBlocksArgs<ExtArgs>
   _count?: boolean | Prisma.VenueCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["venue"]>
@@ -1526,6 +1876,8 @@ export type VenueOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = ru
 export type VenueInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   owner?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   bookings?: boolean | Prisma.Venue$bookingsArgs<ExtArgs>
+  bookingCheckouts?: boolean | Prisma.Venue$bookingCheckoutsArgs<ExtArgs>
+  loyaltyRewards?: boolean | Prisma.Venue$loyaltyRewardsArgs<ExtArgs>
   maintenanceBlocks?: boolean | Prisma.Venue$maintenanceBlocksArgs<ExtArgs>
   _count?: boolean | Prisma.VenueCountOutputTypeDefaultArgs<ExtArgs>
 }
@@ -1541,6 +1893,8 @@ export type $VenuePayload<ExtArgs extends runtime.Types.Extensions.InternalArgs 
   objects: {
     owner: Prisma.$UserPayload<ExtArgs>
     bookings: Prisma.$BookingPayload<ExtArgs>[]
+    bookingCheckouts: Prisma.$BookingCheckoutPayload<ExtArgs>[]
+    loyaltyRewards: Prisma.$LoyaltyRewardPayload<ExtArgs>[]
     maintenanceBlocks: Prisma.$MaintenanceBlockPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
@@ -1963,6 +2317,8 @@ export interface Prisma__VenueClient<T, Null = never, ExtArgs extends runtime.Ty
   readonly [Symbol.toStringTag]: "PrismaPromise"
   owner<T extends Prisma.UserDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.UserDefaultArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   bookings<T extends Prisma.Venue$bookingsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Venue$bookingsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$BookingPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  bookingCheckouts<T extends Prisma.Venue$bookingCheckoutsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Venue$bookingCheckoutsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$BookingCheckoutPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  loyaltyRewards<T extends Prisma.Venue$loyaltyRewardsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Venue$loyaltyRewardsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$LoyaltyRewardPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   maintenanceBlocks<T extends Prisma.Venue$maintenanceBlocksArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Venue$maintenanceBlocksArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$MaintenanceBlockPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
@@ -2438,6 +2794,54 @@ export type Venue$bookingsArgs<ExtArgs extends runtime.Types.Extensions.Internal
   take?: number
   skip?: number
   distinct?: Prisma.BookingScalarFieldEnum | Prisma.BookingScalarFieldEnum[]
+}
+
+/**
+ * Venue.bookingCheckouts
+ */
+export type Venue$bookingCheckoutsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the BookingCheckout
+   */
+  select?: Prisma.BookingCheckoutSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the BookingCheckout
+   */
+  omit?: Prisma.BookingCheckoutOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.BookingCheckoutInclude<ExtArgs> | null
+  where?: Prisma.BookingCheckoutWhereInput
+  orderBy?: Prisma.BookingCheckoutOrderByWithRelationInput | Prisma.BookingCheckoutOrderByWithRelationInput[]
+  cursor?: Prisma.BookingCheckoutWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.BookingCheckoutScalarFieldEnum | Prisma.BookingCheckoutScalarFieldEnum[]
+}
+
+/**
+ * Venue.loyaltyRewards
+ */
+export type Venue$loyaltyRewardsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the LoyaltyReward
+   */
+  select?: Prisma.LoyaltyRewardSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the LoyaltyReward
+   */
+  omit?: Prisma.LoyaltyRewardOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.LoyaltyRewardInclude<ExtArgs> | null
+  where?: Prisma.LoyaltyRewardWhereInput
+  orderBy?: Prisma.LoyaltyRewardOrderByWithRelationInput | Prisma.LoyaltyRewardOrderByWithRelationInput[]
+  cursor?: Prisma.LoyaltyRewardWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.LoyaltyRewardScalarFieldEnum | Prisma.LoyaltyRewardScalarFieldEnum[]
 }
 
 /**

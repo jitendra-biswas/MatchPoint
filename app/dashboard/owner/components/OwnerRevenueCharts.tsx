@@ -16,7 +16,10 @@ import {
   YAxis,
 } from "recharts";
 import type { BookingRecord } from "../ownerDashboardTypes";
-import { isVerifiedEsewaBooking } from "@/lib/owner-payments";
+import {
+  isCashPaymentCollected,
+  isRecordedPayment,
+} from "@/lib/owner-payments";
 
 interface OwnerRevenueChartsProps {
   bookings: BookingRecord[];
@@ -36,19 +39,30 @@ const statusColors: Record<BookingRecord["status"], string> = {
   CANCELLED: "#F87171",
 };
 
-function isVerifiedBooking(booking: BookingRecord) {
-  return isVerifiedEsewaBooking(booking);
+function isRecordedBooking(booking: BookingRecord) {
+  return isRecordedPayment(booking);
 }
 
 function revenueByDate(bookings: BookingRecord[]) {
   const revenue = new Map<string, number>();
+  const today = new Date();
 
   bookings
-    .filter(isVerifiedBooking)
+    .filter(isRecordedBooking)
     .forEach((booking) => {
+      const collectedDate =
+        isCashPaymentCollected(booking) && booking.cashCollectedAt
+          ? new Date(booking.cashCollectedAt)
+          : bookingCreatedDate(booking.createdAt, today);
+      if (!collectedDate) return;
+      const date = new Intl.DateTimeFormat("en-US", {
+        month: "short",
+        day: "numeric",
+        timeZone: "Asia/Kathmandu",
+      }).format(collectedDate);
       revenue.set(
-        booking.date,
-        (revenue.get(booking.date) || 0) + booking.amount,
+        date,
+        (revenue.get(date) || 0) + booking.amount,
       );
     });
 
@@ -59,11 +73,14 @@ function revenueByPaymentMethod(bookings: BookingRecord[]) {
   const revenue = new Map<string, number>();
 
   bookings
-    .filter(isVerifiedBooking)
+    .filter(isRecordedBooking)
     .forEach((booking) => {
+      const method = isCashPaymentCollected(booking)
+        ? "Cash collected"
+        : "eSewa sandbox";
       revenue.set(
-        "eSewa sandbox",
-        (revenue.get("eSewa sandbox") || 0) + booking.amount,
+        method,
+        (revenue.get(method) || 0) + booking.amount,
       );
     });
 
@@ -124,9 +141,12 @@ function dailyRevenue(bookings: BookingRecord[], period: RevenuePeriod) {
 
   const dailyTotals = new Map<string, number>();
   bookings
-    .filter(isVerifiedBooking)
+    .filter(isRecordedBooking)
     .forEach((booking) => {
-      const date = bookingCreatedDate(booking.createdAt, today);
+      const date =
+        isCashPaymentCollected(booking) && booking.cashCollectedAt
+          ? new Date(booking.cashCollectedAt)
+          : bookingCreatedDate(booking.createdAt, today);
       if (!date) return;
 
       const day = new Date(date.getFullYear(), date.getMonth(), date.getDate());
@@ -173,10 +193,10 @@ export function OwnerRevenueTrendChart({ bookings }: OwnerRevenueChartsProps) {
             Financial analytics
           </p>
           <h2 className="mt-1.5 text-lg font-bold text-white sm:text-xl">
-            Verified eSewa Booking Value
+            Recorded Booking Payments
           </h2>
           <p className="mt-1 text-xs text-zinc-400">
-            Daily verified eSewa sandbox booking value in NPR. Sandbox payments do not transfer money.
+            Cash is counted when marked collected; eSewa sandbox payments do not transfer money.
           </p>
         </div>
         <div
@@ -228,7 +248,7 @@ export function OwnerRevenueTrendChart({ bookings }: OwnerRevenueChartsProps) {
             <Tooltip
               contentStyle={tooltipStyle}
               cursor={{ stroke: "#3F3F46" }}
-              formatter={(value) => [`NPR ${Number(value).toLocaleString()}`, "Verified sandbox booking value"]}
+              formatter={(value) => [`NPR ${Number(value).toLocaleString()}`, "Recorded booking payment"]}
             />
             <Area
               type="monotone"
@@ -247,10 +267,10 @@ export function OwnerRevenueTrendChart({ bookings }: OwnerRevenueChartsProps) {
 
 export default function OwnerRevenueAnalytics({ bookings }: OwnerRevenueChartsProps) {
   const confirmedBookings = bookings.filter((booking) => booking.status === "CONFIRMED");
-  const verifiedBookings = confirmedBookings.filter(isVerifiedBooking);
-  const verifiedBookingValue = verifiedBookings.reduce((total, booking) => total + booking.amount, 0);
-  const averageBooking = verifiedBookings.length > 0
-    ? Math.round(verifiedBookingValue / verifiedBookings.length)
+  const recordedBookings = confirmedBookings.filter(isRecordedBooking);
+  const recordedBookingValue = recordedBookings.reduce((total, booking) => total + booking.amount, 0);
+  const averageBooking = recordedBookings.length > 0
+    ? Math.round(recordedBookingValue / recordedBookings.length)
     : 0;
   const dateData = revenueByDate(bookings);
   const paymentData = revenueByPaymentMethod(bookings);
@@ -261,13 +281,13 @@ export default function OwnerRevenueAnalytics({ bookings }: OwnerRevenueChartsPr
       <div>
         <h1 className="text-2xl font-black text-zinc-100">Payment Analytics</h1>
         <p className="mt-1 text-sm text-zinc-500">
-          Only confirmed eSewa sandbox transactions appear here. Walk-in payment collection is not tracked, and sandbox payments do not transfer money.
+          Cash appears only after collection is recorded. eSewa sandbox payments are verified for testing but do not transfer money.
         </p>
       </div>
 
       <section aria-label="Payment summary" className="grid gap-4 sm:grid-cols-3">
         {[
-          { label: "Verified sandbox booking value", value: `NPR ${verifiedBookingValue.toLocaleString()}` },
+          { label: "Recorded payment value", value: `NPR ${recordedBookingValue.toLocaleString()}` },
           { label: "Confirmed Bookings", value: confirmedBookings.length.toString() },
           { label: "Average Booking", value: `NPR ${averageBooking.toLocaleString()}` },
         ].map((metric) => (
@@ -284,8 +304,8 @@ export default function OwnerRevenueAnalytics({ bookings }: OwnerRevenueChartsPr
       <div className="grid gap-5 xl:grid-cols-2">
         <section className="rounded-2xl border border-zinc-800 bg-[#161F29] p-5">
           <div>
-            <h2 className="text-base font-bold text-zinc-200">Verified Value by Booking Date</h2>
-            <p className="mt-1 text-xs text-zinc-500">Verified eSewa sandbox booking value in NPR</p>
+            <h2 className="text-base font-bold text-zinc-200">Recorded Value by Date</h2>
+            <p className="mt-1 text-xs text-zinc-500">Includes cash marked collected and verified eSewa sandbox bookings</p>
           </div>
           <div className="mt-5 h-72">
             {dateData.length > 0 ? (
@@ -311,7 +331,7 @@ export default function OwnerRevenueAnalytics({ bookings }: OwnerRevenueChartsPr
                   />
                   <Tooltip
                     contentStyle={tooltipStyle}
-                    formatter={(value) => [`NPR ${Number(value).toLocaleString()}`, "Verified sandbox booking value"]}
+                    formatter={(value) => [`NPR ${Number(value).toLocaleString()}`, "Recorded booking payment"]}
                   />
                   <Area
                     type="monotone"
@@ -330,8 +350,8 @@ export default function OwnerRevenueAnalytics({ bookings }: OwnerRevenueChartsPr
 
         <section className="rounded-2xl border border-zinc-800 bg-[#161F29] p-5">
           <div>
-            <h2 className="text-base font-bold text-zinc-200">Verified Value by Payment Provider</h2>
-            <p className="mt-1 text-xs text-zinc-500">Verified sandbox booking value grouped by provider</p>
+            <h2 className="text-base font-bold text-zinc-200">Recorded Value by Payment Method</h2>
+            <p className="mt-1 text-xs text-zinc-500">Cash collection and eSewa sandbox amounts shown separately</p>
           </div>
           <div className="mt-5 h-72">
             {paymentData.length > 0 ? (
@@ -358,7 +378,7 @@ export default function OwnerRevenueAnalytics({ bookings }: OwnerRevenueChartsPr
                   />
                   <Tooltip
                     contentStyle={tooltipStyle}
-                    formatter={(value) => [`NPR ${Number(value).toLocaleString()}`, "Verified sandbox booking value"]}
+                    formatter={(value) => [`NPR ${Number(value).toLocaleString()}`, "Recorded booking payment"]}
                   />
                   <Bar dataKey="amount" fill="#B7F34A" radius={[0, 6, 6, 0]} maxBarSize={32} />
                 </BarChart>

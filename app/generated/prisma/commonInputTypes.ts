@@ -270,6 +270,20 @@ export type EnumBookingStatusFilter<$PrismaModel = never> = {
   not?: Prisma.NestedEnumBookingStatusFilter<$PrismaModel> | $Enums.BookingStatus
 }
 
+export type EnumBookingPaymentMethodNullableFilter<$PrismaModel = never> = {
+  equals?: $Enums.BookingPaymentMethod | Prisma.EnumBookingPaymentMethodFieldRefInput<$PrismaModel> | null
+  in?: $Enums.BookingPaymentMethod[] | Prisma.ListEnumBookingPaymentMethodFieldRefInput<$PrismaModel> | null
+  notIn?: $Enums.BookingPaymentMethod[] | Prisma.ListEnumBookingPaymentMethodFieldRefInput<$PrismaModel> | null
+  not?: Prisma.NestedEnumBookingPaymentMethodNullableFilter<$PrismaModel> | $Enums.BookingPaymentMethod | null
+}
+
+export type EnumCashPaymentStatusNullableFilter<$PrismaModel = never> = {
+  equals?: $Enums.CashPaymentStatus | Prisma.EnumCashPaymentStatusFieldRefInput<$PrismaModel> | null
+  in?: $Enums.CashPaymentStatus[] | Prisma.ListEnumCashPaymentStatusFieldRefInput<$PrismaModel> | null
+  notIn?: $Enums.CashPaymentStatus[] | Prisma.ListEnumCashPaymentStatusFieldRefInput<$PrismaModel> | null
+  not?: Prisma.NestedEnumCashPaymentStatusNullableFilter<$PrismaModel> | $Enums.CashPaymentStatus | null
+}
+
 export type EnumBookingStatusWithAggregatesFilter<$PrismaModel = never> = {
   equals?: $Enums.BookingStatus | Prisma.EnumBookingStatusFieldRefInput<$PrismaModel>
   in?: $Enums.BookingStatus[] | Prisma.ListEnumBookingStatusFieldRefInput<$PrismaModel>
@@ -278,6 +292,60 @@ export type EnumBookingStatusWithAggregatesFilter<$PrismaModel = never> = {
   _count?: Prisma.NestedIntFilter<$PrismaModel>
   _min?: Prisma.NestedEnumBookingStatusFilter<$PrismaModel>
   _max?: Prisma.NestedEnumBookingStatusFilter<$PrismaModel>
+}
+
+export type EnumBookingPaymentMethodNullableWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.BookingPaymentMethod | Prisma.EnumBookingPaymentMethodFieldRefInput<$PrismaModel> | null
+  in?: $Enums.BookingPaymentMethod[] | Prisma.ListEnumBookingPaymentMethodFieldRefInput<$PrismaModel> | null
+  notIn?: $Enums.BookingPaymentMethod[] | Prisma.ListEnumBookingPaymentMethodFieldRefInput<$PrismaModel> | null
+  not?: Prisma.NestedEnumBookingPaymentMethodNullableWithAggregatesFilter<$PrismaModel> | $Enums.BookingPaymentMethod | null
+  _count?: Prisma.NestedIntNullableFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumBookingPaymentMethodNullableFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumBookingPaymentMethodNullableFilter<$PrismaModel>
+}
+
+export type EnumCashPaymentStatusNullableWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.CashPaymentStatus | Prisma.EnumCashPaymentStatusFieldRefInput<$PrismaModel> | null
+  in?: $Enums.CashPaymentStatus[] | Prisma.ListEnumCashPaymentStatusFieldRefInput<$PrismaModel> | null
+  notIn?: $Enums.CashPaymentStatus[] | Prisma.ListEnumCashPaymentStatusFieldRefInput<$PrismaModel> | null
+  not?: Prisma.NestedEnumCashPaymentStatusNullableWithAggregatesFilter<$PrismaModel> | $Enums.CashPaymentStatus | null
+  _count?: Prisma.NestedIntNullableFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumCashPaymentStatusNullableFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumCashPaymentStatusNullableFilter<$PrismaModel>
+}
+
+export type EnumBookingCheckoutStatusFilter<$PrismaModel = never> = {
+  equals?: $Enums.BookingCheckoutStatus | Prisma.EnumBookingCheckoutStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.BookingCheckoutStatus[] | Prisma.ListEnumBookingCheckoutStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.BookingCheckoutStatus[] | Prisma.ListEnumBookingCheckoutStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumBookingCheckoutStatusFilter<$PrismaModel> | $Enums.BookingCheckoutStatus
+}
+
+export type EnumBookingCheckoutStatusWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.BookingCheckoutStatus | Prisma.EnumBookingCheckoutStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.BookingCheckoutStatus[] | Prisma.ListEnumBookingCheckoutStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.BookingCheckoutStatus[] | Prisma.ListEnumBookingCheckoutStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumBookingCheckoutStatusWithAggregatesFilter<$PrismaModel> | $Enums.BookingCheckoutStatus
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumBookingCheckoutStatusFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumBookingCheckoutStatusFilter<$PrismaModel>
+}
+
+export type EnumLoyaltyRewardStatusFilter<$PrismaModel = never> = {
+  equals?: $Enums.LoyaltyRewardStatus | Prisma.EnumLoyaltyRewardStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.LoyaltyRewardStatus[] | Prisma.ListEnumLoyaltyRewardStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.LoyaltyRewardStatus[] | Prisma.ListEnumLoyaltyRewardStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumLoyaltyRewardStatusFilter<$PrismaModel> | $Enums.LoyaltyRewardStatus
+}
+
+export type EnumLoyaltyRewardStatusWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.LoyaltyRewardStatus | Prisma.EnumLoyaltyRewardStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.LoyaltyRewardStatus[] | Prisma.ListEnumLoyaltyRewardStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.LoyaltyRewardStatus[] | Prisma.ListEnumLoyaltyRewardStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumLoyaltyRewardStatusWithAggregatesFilter<$PrismaModel> | $Enums.LoyaltyRewardStatus
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumLoyaltyRewardStatusFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumLoyaltyRewardStatusFilter<$PrismaModel>
 }
 
 export type IntNullableFilter<$PrismaModel = never> = {
@@ -582,6 +650,20 @@ export type NestedEnumBookingStatusFilter<$PrismaModel = never> = {
   not?: Prisma.NestedEnumBookingStatusFilter<$PrismaModel> | $Enums.BookingStatus
 }
 
+export type NestedEnumBookingPaymentMethodNullableFilter<$PrismaModel = never> = {
+  equals?: $Enums.BookingPaymentMethod | Prisma.EnumBookingPaymentMethodFieldRefInput<$PrismaModel> | null
+  in?: $Enums.BookingPaymentMethod[] | Prisma.ListEnumBookingPaymentMethodFieldRefInput<$PrismaModel> | null
+  notIn?: $Enums.BookingPaymentMethod[] | Prisma.ListEnumBookingPaymentMethodFieldRefInput<$PrismaModel> | null
+  not?: Prisma.NestedEnumBookingPaymentMethodNullableFilter<$PrismaModel> | $Enums.BookingPaymentMethod | null
+}
+
+export type NestedEnumCashPaymentStatusNullableFilter<$PrismaModel = never> = {
+  equals?: $Enums.CashPaymentStatus | Prisma.EnumCashPaymentStatusFieldRefInput<$PrismaModel> | null
+  in?: $Enums.CashPaymentStatus[] | Prisma.ListEnumCashPaymentStatusFieldRefInput<$PrismaModel> | null
+  notIn?: $Enums.CashPaymentStatus[] | Prisma.ListEnumCashPaymentStatusFieldRefInput<$PrismaModel> | null
+  not?: Prisma.NestedEnumCashPaymentStatusNullableFilter<$PrismaModel> | $Enums.CashPaymentStatus | null
+}
+
 export type NestedEnumBookingStatusWithAggregatesFilter<$PrismaModel = never> = {
   equals?: $Enums.BookingStatus | Prisma.EnumBookingStatusFieldRefInput<$PrismaModel>
   in?: $Enums.BookingStatus[] | Prisma.ListEnumBookingStatusFieldRefInput<$PrismaModel>
@@ -590,6 +672,60 @@ export type NestedEnumBookingStatusWithAggregatesFilter<$PrismaModel = never> = 
   _count?: Prisma.NestedIntFilter<$PrismaModel>
   _min?: Prisma.NestedEnumBookingStatusFilter<$PrismaModel>
   _max?: Prisma.NestedEnumBookingStatusFilter<$PrismaModel>
+}
+
+export type NestedEnumBookingPaymentMethodNullableWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.BookingPaymentMethod | Prisma.EnumBookingPaymentMethodFieldRefInput<$PrismaModel> | null
+  in?: $Enums.BookingPaymentMethod[] | Prisma.ListEnumBookingPaymentMethodFieldRefInput<$PrismaModel> | null
+  notIn?: $Enums.BookingPaymentMethod[] | Prisma.ListEnumBookingPaymentMethodFieldRefInput<$PrismaModel> | null
+  not?: Prisma.NestedEnumBookingPaymentMethodNullableWithAggregatesFilter<$PrismaModel> | $Enums.BookingPaymentMethod | null
+  _count?: Prisma.NestedIntNullableFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumBookingPaymentMethodNullableFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumBookingPaymentMethodNullableFilter<$PrismaModel>
+}
+
+export type NestedEnumCashPaymentStatusNullableWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.CashPaymentStatus | Prisma.EnumCashPaymentStatusFieldRefInput<$PrismaModel> | null
+  in?: $Enums.CashPaymentStatus[] | Prisma.ListEnumCashPaymentStatusFieldRefInput<$PrismaModel> | null
+  notIn?: $Enums.CashPaymentStatus[] | Prisma.ListEnumCashPaymentStatusFieldRefInput<$PrismaModel> | null
+  not?: Prisma.NestedEnumCashPaymentStatusNullableWithAggregatesFilter<$PrismaModel> | $Enums.CashPaymentStatus | null
+  _count?: Prisma.NestedIntNullableFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumCashPaymentStatusNullableFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumCashPaymentStatusNullableFilter<$PrismaModel>
+}
+
+export type NestedEnumBookingCheckoutStatusFilter<$PrismaModel = never> = {
+  equals?: $Enums.BookingCheckoutStatus | Prisma.EnumBookingCheckoutStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.BookingCheckoutStatus[] | Prisma.ListEnumBookingCheckoutStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.BookingCheckoutStatus[] | Prisma.ListEnumBookingCheckoutStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumBookingCheckoutStatusFilter<$PrismaModel> | $Enums.BookingCheckoutStatus
+}
+
+export type NestedEnumBookingCheckoutStatusWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.BookingCheckoutStatus | Prisma.EnumBookingCheckoutStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.BookingCheckoutStatus[] | Prisma.ListEnumBookingCheckoutStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.BookingCheckoutStatus[] | Prisma.ListEnumBookingCheckoutStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumBookingCheckoutStatusWithAggregatesFilter<$PrismaModel> | $Enums.BookingCheckoutStatus
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumBookingCheckoutStatusFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumBookingCheckoutStatusFilter<$PrismaModel>
+}
+
+export type NestedEnumLoyaltyRewardStatusFilter<$PrismaModel = never> = {
+  equals?: $Enums.LoyaltyRewardStatus | Prisma.EnumLoyaltyRewardStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.LoyaltyRewardStatus[] | Prisma.ListEnumLoyaltyRewardStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.LoyaltyRewardStatus[] | Prisma.ListEnumLoyaltyRewardStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumLoyaltyRewardStatusFilter<$PrismaModel> | $Enums.LoyaltyRewardStatus
+}
+
+export type NestedEnumLoyaltyRewardStatusWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.LoyaltyRewardStatus | Prisma.EnumLoyaltyRewardStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.LoyaltyRewardStatus[] | Prisma.ListEnumLoyaltyRewardStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.LoyaltyRewardStatus[] | Prisma.ListEnumLoyaltyRewardStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumLoyaltyRewardStatusWithAggregatesFilter<$PrismaModel> | $Enums.LoyaltyRewardStatus
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumLoyaltyRewardStatusFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumLoyaltyRewardStatusFilter<$PrismaModel>
 }
 
 export type NestedIntNullableWithAggregatesFilter<$PrismaModel = never> = {

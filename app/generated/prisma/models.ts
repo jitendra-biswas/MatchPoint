@@ -11,6 +11,8 @@
 export type * from './models/User'
 export type * from './models/Venue'
 export type * from './models/Booking'
+export type * from './models/BookingCheckout'
+export type * from './models/LoyaltyReward'
 export type * from './models/MaintenanceBlock'
 export type * from './models/PaymentAttempt'
 export type * from './models/Team'

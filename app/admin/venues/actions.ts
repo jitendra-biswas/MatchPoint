@@ -30,7 +30,36 @@ export async function deleteAdminVenue(venueId: string) {
         );
       }
 
-      await transaction.booking.deleteMany({ where: { venueId } });
+      const activeCheckout = await transaction.bookingCheckout.findFirst({
+        where: {
+          venueId,
+          status: "PENDING",
+          expiresAt: { gt: new Date() },
+        },
+        select: { id: true },
+      });
+      if (activeCheckout) {
+        throw new Error(
+          "This venue has an active online payment checkout. Try again after it completes or expires.",
+        );
+      }
+
+      const collectedCash = await transaction.booking.findFirst({
+        where: { venueId, cashPaymentStatus: "PAID" },
+        select: { id: true },
+      });
+      if (collectedCash) {
+        throw new Error(
+          "This venue has recorded cash payments and cannot be deleted.",
+        );
+      }
+
+      await transaction.booking.deleteMany({
+        where: {
+          venueId,
+          OR: [{ cashPaymentStatus: null }, { cashPaymentStatus: "DUE" }],
+        },
+      });
       const result = await transaction.venue.deleteMany({ where: { id: venueId } });
       return result.count === 1;
     });

@@ -8,6 +8,7 @@ import {
 } from "@/lib/esewa-payment";
 import {
   type PaymentCheckResult,
+  verifyEsewaCheckout,
   verifyEsewaPaymentAttempt,
 } from "@/lib/esewa-payment-service";
 import { prisma } from "@/lib/prisma";
@@ -22,7 +23,7 @@ export async function startEsewaPayment(bookingId: string) {
   const player = await ensurePlayerAccount(user);
   const booking = await prisma.booking.findFirst({
     where: { id: bookingId, userId: player.id },
-    select: { id: true, amount: true, status: true },
+    select: { id: true, amount: true, status: true, paymentMethod: true },
   });
   if (!booking) throw new Error("Booking not found.");
   if (booking.status === "CONFIRMED") {
@@ -30,6 +31,9 @@ export async function startEsewaPayment(bookingId: string) {
   }
   if (booking.status !== "PENDING") {
     throw new Error("Only pending bookings can be paid.");
+  }
+  if (booking.paymentMethod === "CASH") {
+    throw new Error("This booking is set to pay by cash at the venue.");
   }
 
   const latestAttempt = await prisma.paymentAttempt.findFirst({
@@ -61,8 +65,15 @@ export async function startEsewaPayment(bookingId: string) {
             id: booking.id,
             userId: player.id,
             status: "PENDING",
+            OR: [{ paymentMethod: null }, { paymentMethod: "ESEWA" }],
           },
-          data: { updatedAt: new Date() },
+          data: {
+            updatedAt: new Date(),
+            paymentMethod: "ESEWA",
+            cashPaymentStatus: null,
+            cashCollectedAt: null,
+            cashCollectedByClerkId: null,
+          },
         });
         if (stillPending.count !== 1) {
           throw new Error("This booking is no longer available for payment.");
@@ -120,4 +131,21 @@ export async function checkEsewaBookingPayment(
   if (!attempt) return { status: "NO_ATTEMPT" };
 
   return verifyEsewaPaymentAttempt(attempt.id);
+}
+
+export async function checkEsewaCheckout(
+  checkoutId: string,
+): Promise<PaymentCheckResult> {
+  const user = await requirePlayerUser();
+  if (typeof checkoutId !== "string" || !checkoutId.trim()) {
+    throw new Error("Choose a valid payment checkout.");
+  }
+
+  const checkout = await prisma.bookingCheckout.findFirst({
+    where: { id: checkoutId, user: { clerkId: user.id } },
+    select: { id: true },
+  });
+  if (!checkout) throw new Error("Payment checkout not found.");
+
+  return verifyEsewaCheckout(checkout.id);
 }
