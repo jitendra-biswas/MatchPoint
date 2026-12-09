@@ -4,6 +4,7 @@ import {
   formatTime,
   formatTimeLabel,
   isWithinOperatingHours,
+  isBookingStarted,
   isValidDateKey,
   makeBookableStartTimes,
   makeOperatingTimeBoundaries,
@@ -34,6 +35,15 @@ describe("booking time helpers", () => {
     assert.equal(isValidDateKey("2026-12-06"), true);
     assert.equal(isValidDateKey("2026-02-29"), false);
     assert.equal(isValidDateKey("2026-12-32"), false);
+  });
+
+  it("recognizes started bookings at the current Nepal time", () => {
+    const now = { date: "2026-12-06", minutes: 600 };
+    assert.equal(isBookingStarted("2026-12-05", "10:00", now), true);
+    assert.equal(isBookingStarted("2026-12-06", "10:00", now), true);
+    assert.equal(isBookingStarted("2026-12-06", "10:01", now), false);
+    assert.equal(isBookingStarted("2026-12-07", "10:00", now), false);
+    assert.equal(isBookingStarted("2026-12-06", "invalid", now), true);
   });
 
   it("parses venue-specific operating hours and rejects invalid ranges", () => {

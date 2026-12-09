@@ -11,8 +11,9 @@ import {
 import { requireAppRoleAction } from "@/lib/app-authorization";
 import { parseNprAmount } from "@/lib/money";
 import {
-  isWithinOperatingHours,
+  isBookingStarted,
   isValidDateKey,
+  isWithinOperatingHours,
   nepalNow,
   overlapsBookingInterval,
   overlapsMaintenance,
@@ -875,9 +876,28 @@ export async function updateOwnerBookingStatus(
         }
         const currentBooking = await transaction.booking.findUnique({
           where: { id: booking.id },
-          select: { cashPaymentStatus: true, paymentMethod: true },
+          select: {
+            cashPaymentStatus: true,
+            paymentMethod: true,
+            bookingDate: true,
+            startTime: true,
+          },
         });
-        if (currentBooking?.cashPaymentStatus === "PAID") {
+        if (!currentBooking) {
+          throw new Error("This booking no longer exists.");
+        }
+        if (
+          isBookingStarted(
+            currentBooking.bookingDate,
+            currentBooking.startTime,
+            nepalNow(),
+          )
+        ) {
+          throw new Error(
+            "Bookings that have already started can no longer be cancelled.",
+          );
+        }
+        if (currentBooking.cashPaymentStatus === "PAID") {
           throw new Error(
             "This booking has a cash payment recorded. Arrange any refund directly with the player.",
           );

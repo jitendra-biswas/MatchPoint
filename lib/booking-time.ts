@@ -91,6 +91,19 @@ export function nepalNow() {
   };
 }
 
+export function isBookingStarted(
+  bookingDate: string,
+  startTime: string,
+  now: { date: string; minutes: number },
+) {
+  const start = parseTime(startTime);
+  return (
+    start === null ||
+    bookingDate < now.date ||
+    (bookingDate === now.date && start <= now.minutes)
+  );
+}
+
 export function makeBookableStartTimes(
   duration: number,
   bookingDate: string,
