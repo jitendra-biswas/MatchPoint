@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { LuCalendarDays, LuCreditCard, LuUsers } from "react-icons/lu";
 import EsewaPaymentButton from "@/app/player/bookings/EsewaPaymentButton";
-import CashPaymentButton from "@/app/player/bookings/CashPaymentButton";
+import { ESEWA_ADVANCE_PERCENT } from "@/lib/payment-constants";
 
 export interface PlayerPaymentBookingView {
   id: string;
@@ -13,6 +13,9 @@ export interface PlayerPaymentBookingView {
   amount: number;
   status: "PENDING" | "CONFIRMED" | "CANCELLED";
   paymentAttemptStatus: "INITIATED" | "COMPLETE" | "FAILED" | null;
+  esewaAdvanceAmount: number;
+  esewaPaidAmount: number;
+  cashBalanceAmount: number;
   paymentMethod: "ESEWA" | "CASH" | "REWARD" | null;
   cashPaymentStatus: "DUE" | "PAID" | null;
   venueName: string;
@@ -136,6 +139,11 @@ export default function PlayerPaymentsPanel({
                   <span className="text-xs font-semibold text-zinc-300">
                     {formatPrice(booking.amount)} total
                   </span>
+                  {booking.status === "PENDING" && (
+                    <span className="text-[10px] text-zinc-500">
+                      eSewa advance: {formatPrice(booking.esewaAdvanceAmount)}
+                    </span>
+                  )}
                   <span className="min-w-28 text-right text-xs font-bold text-[#B7F34A]">
                     {isValidPlayerCount
                       ? `${formatPrice(booking.amount / playerCount)} each`
@@ -148,13 +156,6 @@ export default function PlayerPaymentsPanel({
                         checking={booking.paymentAttemptStatus === "INITIATED"}
                         className="rounded-lg bg-[#B7F34A] px-3 py-2 text-[10px] font-bold text-zinc-950 transition hover:bg-[#c9ff65] disabled:opacity-50"
                       />
-                      {booking.paymentAttemptStatus !== "INITIATED" && (
-                        <CashPaymentButton
-                          bookingId={booking.id}
-                          amount={booking.amount}
-                          className="rounded-lg border border-zinc-700 px-3 py-2 text-[10px] font-bold text-zinc-200 transition hover:border-[#B7F34A]/60 disabled:opacity-50"
-                        />
-                      )}
                     </>
                   )}
                 </div>
@@ -168,7 +169,7 @@ export default function PlayerPaymentsPanel({
         <div className="border-b border-zinc-800 p-5">
           <h2 className="text-sm font-bold text-zinc-100">Booking cost history</h2>
           <p className="mt-1 text-xs text-zinc-500">
-            eSewa bookings confirm after provider verification; cash bookings confirm with payment due at the venue. Refunds are not currently supported.
+            eSewa bookings confirm after a {ESEWA_ADVANCE_PERCENT}% advance is verified; the balance is due in cash at the venue. Cash-only bookings are due in full at the venue. Refunds are not currently supported.
           </p>
         </div>
         {bookings.length === 0 ? (
@@ -214,6 +215,16 @@ export default function PlayerPaymentsPanel({
                         : "border-amber-400/20 bg-amber-400/10 text-amber-300"
                     }`}>
                       {booking.cashPaymentStatus === "PAID" ? "Cash collected" : "Cash due"}
+                    </span>
+                  )}
+                  {booking.paymentMethod === "ESEWA" && (
+                    <span className="rounded-full border border-[#B7F34A]/20 bg-[#B7F34A]/10 px-2.5 py-1 text-[9px] font-bold uppercase text-[#B7F34A]">
+                      eSewa paid {formatPrice(booking.esewaPaidAmount)}
+                      {booking.cashPaymentStatus === "DUE"
+                        ? ` · Cash due ${formatPrice(booking.cashBalanceAmount)}`
+                        : booking.cashPaymentStatus === "PAID"
+                          ? ` · Cash collected ${formatPrice(booking.cashBalanceAmount)}`
+                          : ""}
                     </span>
                   )}
                 </div>

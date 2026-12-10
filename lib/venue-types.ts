@@ -20,3 +20,13 @@ export interface FutsalArena {
 export interface PublicVenue extends FutsalArena {
   city: string;
 }
+
+export interface PublicVenueReview {
+  id: string;
+  rating: number;
+  comment: string;
+  playerName: string;
+  venueName: string;
+  city: string;
+  date: string;
+}

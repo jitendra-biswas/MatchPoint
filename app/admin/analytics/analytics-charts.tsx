@@ -7,6 +7,7 @@ import {
   BarChart,
   CartesianGrid,
   Cell,
+  Legend,
   Pie,
   PieChart,
   ResponsiveContainer,
@@ -26,7 +27,7 @@ const tooltipStyle = {
 interface AnalyticsChartsProps {
   bookingActivity: { day: string; bookings: number }[];
   bookingStatuses: { name: string; value: number; color: string }[];
-  monthlyPayments: { month: string; amount: number }[];
+  monthlyPayments: { month: string; esewaAmount: number; cashAmount: number }[];
 }
 
 export default function AnalyticsCharts({
@@ -112,8 +113,8 @@ export default function AnalyticsCharts({
 
       <section className="rounded-2xl border border-zinc-800 bg-[#111820] p-5 xl:col-span-12">
         <div>
-          <h2 className="text-base font-bold text-white">Verified eSewa payments</h2>
-          <p className="mt-1 text-xs text-zinc-500">Completed payment amounts by verification month · NPR</p>
+          <h2 className="text-base font-bold text-white">Collected payments by method</h2>
+          <p className="mt-1 text-xs text-zinc-500">Verified eSewa advances and recorded venue cash by month · NPR</p>
         </div>
         <div className="mt-6 h-72">
           <ResponsiveContainer width="100%" height="100%">
@@ -129,9 +130,16 @@ export default function AnalyticsCharts({
               <Tooltip
                 contentStyle={tooltipStyle}
                 cursor={{ fill: "rgba(183, 243, 74, 0.05)" }}
-                formatter={(value) => [`NPR ${Number(value).toLocaleString("en-NP")}`, "Verified amount"]}
+                formatter={(value, name) => [
+                  `NPR ${Number(value).toLocaleString("en-NP")}`,
+                  String(name),
+                ]}
               />
-              <Bar dataKey="amount" fill="#B7F34A" radius={[6, 6, 0, 0]} maxBarSize={52} />
+              <Legend
+                wrapperStyle={{ color: "#A1A1AA", fontSize: "11px" }}
+              />
+              <Bar dataKey="esewaAmount" name="Verified eSewa" fill="#B7F34A" radius={[6, 6, 0, 0]} maxBarSize={40} />
+              <Bar dataKey="cashAmount" name="Cash collected" fill="#FBBF24" radius={[6, 6, 0, 0]} maxBarSize={40} />
             </BarChart>
           </ResponsiveContainer>
         </div>

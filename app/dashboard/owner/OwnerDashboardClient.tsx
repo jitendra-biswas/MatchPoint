@@ -122,7 +122,13 @@ export default function OwnerDashboardClient({
       booking.status === "CONFIRMED" &&
       booking.date === "Today"
     )
-    .reduce((total, booking) => total + booking.amount, 0);
+    .reduce(
+      (total, booking) =>
+        total +
+        booking.esewaPaidAmount +
+        (booking.cashPaymentStatus === "PAID" ? booking.cashBalanceAmount : 0),
+      0,
+    );
   const totalCourts = activeVenues.reduce((total, venue) => total + venue.courtsCount, 0);
 
   const updateBookingStatus = async (id: string, status: "CANCELLED") => {
@@ -294,6 +300,10 @@ export default function OwnerDashboardClient({
         timeSlot: walkinForm.timeSlot,
         duration: 1,
         amount: Number(walkinForm.amount) || venue?.startingPrice || 1600,
+        esewaPaidAmount: 0,
+        cashBalanceAmount:
+          Number(walkinForm.amount) || venue?.startingPrice || 1600,
+        esewaPaidAt: null,
         paymentStatus: null,
         paymentMethod: "CASH",
         cashPaymentStatus: "DUE",

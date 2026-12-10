@@ -1,5 +1,66 @@
 import { prisma } from "@/lib/prisma";
-import type { PublicVenue } from "@/lib/venue-types";
+import type { PublicVenue, PublicVenueReview } from "@/lib/venue-types";
+
+const publicReviewSelect = {
+  id: true,
+  rating: true,
+  comment: true,
+  createdAt: true,
+  user: { select: { name: true } },
+  venue: { select: { name: true, city: true } },
+} as const;
+
+function toPublicVenueReview(review: {
+  id: string;
+  rating: number;
+  comment: string;
+  createdAt: Date;
+  user: { name: string | null };
+  venue: { name: string; city: string };
+}): PublicVenueReview {
+  return {
+    id: review.id,
+    rating: review.rating,
+    comment: review.comment,
+    playerName: review.user.name?.trim() || "Player",
+    venueName: review.venue.name,
+    city: review.venue.city,
+    date: new Intl.DateTimeFormat("en-NP", {
+      dateStyle: "medium",
+      timeZone: "Asia/Kathmandu",
+    }).format(review.createdAt),
+  };
+}
+
+export async function getPublicVenueReviews(
+  venueId: string,
+  take = 20,
+): Promise<PublicVenueReview[]> {
+  const reviews = await prisma.venueReview.findMany({
+    where: {
+      venueId,
+      venue: { verificationStatus: "APPROVED", isArchived: false },
+    },
+    orderBy: { createdAt: "desc" },
+    take,
+    select: publicReviewSelect,
+  });
+
+  return reviews.map(toPublicVenueReview);
+}
+
+export async function getRecentPublicVenueReviews(
+  take = 3,
+): Promise<PublicVenueReview[]> {
+  const reviews = await prisma.venueReview.findMany({
+    where: { venue: { verificationStatus: "APPROVED", isArchived: false } },
+    orderBy: { createdAt: "desc" },
+    take,
+    select: publicReviewSelect,
+  });
+
+  return reviews.map(toPublicVenueReview);
+}
 
 export async function getPublicVenues(): Promise<PublicVenue[]> {
   const venues = await prisma.venue.findMany({

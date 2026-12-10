@@ -54,11 +54,10 @@ export default function OwnerOverview({
   const cashDueBookings = bookings.filter(
     (booking) =>
       booking.status === "CONFIRMED" &&
-      booking.paymentMethod === "CASH" &&
       booking.cashPaymentStatus === "DUE",
   );
   const cashDueValue = cashDueBookings.reduce(
-    (total, booking) => total + booking.amount,
+    (total, booking) => total + booking.cashBalanceAmount,
     0,
   );
 

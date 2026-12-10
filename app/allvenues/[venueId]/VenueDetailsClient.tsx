@@ -12,9 +12,16 @@ import Footer from "@/app/Components/Footer";
 import ArenaBookingModal from "@/app/Components/ArenaBookingModal";
 import VenueShareButton from "@/app/Components/VenueShareButton";
 import { canUsePlayerFeatures } from "@/lib/client-authorization";
-import type { PublicVenue } from "@/lib/venue-types";
+import type { PublicVenue, PublicVenueReview } from "@/lib/venue-types";
+import VenueReviews from "./VenueReviews";
 
-export default function VenueDetailsClient({ venue }: { venue: PublicVenue }) {
+export default function VenueDetailsClient({
+  venue,
+  reviews,
+}: {
+  venue: PublicVenue;
+  reviews: PublicVenueReview[];
+}) {
   const [bookingOpen, setBookingOpen] = useState(false);
   const { isLoaded, isSignedIn, user } = useUser();
   const { redirectToSignIn } = useClerk();
@@ -141,6 +148,13 @@ export default function VenueDetailsClient({ venue }: { venue: PublicVenue }) {
                 </div>
               </section>
 
+              <VenueReviews
+                venueId={venue.id}
+                rating={venue.rating ?? 0}
+                reviewsCount={venue.reviewsCount ?? 0}
+                reviews={reviews}
+              />
+
               <section>
                 <div className="flex flex-wrap items-center justify-between gap-3">
                   <div>
@@ -180,8 +194,19 @@ export default function VenueDetailsClient({ venue }: { venue: PublicVenue }) {
                 </div>
                 {venue.rating !== undefined && (
                   <span className="flex items-center gap-1 text-sm font-bold text-white">
-                    <BsStarFill className="text-amber-400" /> {venue.rating}
-                    <span className="text-xs font-normal text-zinc-500">({venue.reviewsCount ?? 0})</span>
+                    {(venue.reviewsCount ?? 0) > 0 ? (
+                      <>
+                        <BsStarFill className="text-amber-400" />
+                        {venue.rating.toFixed(1)}
+                        <span className="text-xs font-normal text-zinc-500">
+                          ({venue.reviewsCount})
+                        </span>
+                      </>
+                    ) : (
+                      <span className="text-xs font-medium text-zinc-400">
+                        No reviews yet
+                      </span>
+                    )}
                   </span>
                 )}
               </div>

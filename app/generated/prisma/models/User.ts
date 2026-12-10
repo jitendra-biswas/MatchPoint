@@ -222,6 +222,7 @@ export type UserWhereInput = {
   teamMemberships?: Prisma.TeamMemberListRelationFilter
   organizedMatches?: Prisma.OpenMatchListRelationFilter
   matchParticipations?: Prisma.MatchParticipantListRelationFilter
+  venueReviews?: Prisma.VenueReviewListRelationFilter
 }
 
 export type UserOrderByWithRelationInput = {
@@ -242,6 +243,7 @@ export type UserOrderByWithRelationInput = {
   teamMemberships?: Prisma.TeamMemberOrderByRelationAggregateInput
   organizedMatches?: Prisma.OpenMatchOrderByRelationAggregateInput
   matchParticipations?: Prisma.MatchParticipantOrderByRelationAggregateInput
+  venueReviews?: Prisma.VenueReviewOrderByRelationAggregateInput
 }
 
 export type UserWhereUniqueInput = Prisma.AtLeast<{
@@ -265,6 +267,7 @@ export type UserWhereUniqueInput = Prisma.AtLeast<{
   teamMemberships?: Prisma.TeamMemberListRelationFilter
   organizedMatches?: Prisma.OpenMatchListRelationFilter
   matchParticipations?: Prisma.MatchParticipantListRelationFilter
+  venueReviews?: Prisma.VenueReviewListRelationFilter
 }, "id" | "clerkId" | "email">
 
 export type UserOrderByWithAggregationInput = {
@@ -315,6 +318,7 @@ export type UserCreateInput = {
   teamMemberships?: Prisma.TeamMemberCreateNestedManyWithoutUserInput
   organizedMatches?: Prisma.OpenMatchCreateNestedManyWithoutOrganizerInput
   matchParticipations?: Prisma.MatchParticipantCreateNestedManyWithoutUserInput
+  venueReviews?: Prisma.VenueReviewCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateInput = {
@@ -335,6 +339,7 @@ export type UserUncheckedCreateInput = {
   teamMemberships?: Prisma.TeamMemberUncheckedCreateNestedManyWithoutUserInput
   organizedMatches?: Prisma.OpenMatchUncheckedCreateNestedManyWithoutOrganizerInput
   matchParticipations?: Prisma.MatchParticipantUncheckedCreateNestedManyWithoutUserInput
+  venueReviews?: Prisma.VenueReviewUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserUpdateInput = {
@@ -355,6 +360,7 @@ export type UserUpdateInput = {
   teamMemberships?: Prisma.TeamMemberUpdateManyWithoutUserNestedInput
   organizedMatches?: Prisma.OpenMatchUpdateManyWithoutOrganizerNestedInput
   matchParticipations?: Prisma.MatchParticipantUpdateManyWithoutUserNestedInput
+  venueReviews?: Prisma.VenueReviewUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateInput = {
@@ -375,6 +381,7 @@ export type UserUncheckedUpdateInput = {
   teamMemberships?: Prisma.TeamMemberUncheckedUpdateManyWithoutUserNestedInput
   organizedMatches?: Prisma.OpenMatchUncheckedUpdateManyWithoutOrganizerNestedInput
   matchParticipations?: Prisma.MatchParticipantUncheckedUpdateManyWithoutUserNestedInput
+  venueReviews?: Prisma.VenueReviewUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateManyInput = {
@@ -498,6 +505,20 @@ export type UserUpdateOneRequiredWithoutBookingsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutBookingsInput, Prisma.UserUpdateWithoutBookingsInput>, Prisma.UserUncheckedUpdateWithoutBookingsInput>
 }
 
+export type UserCreateNestedOneWithoutVenueReviewsInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutVenueReviewsInput, Prisma.UserUncheckedCreateWithoutVenueReviewsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutVenueReviewsInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserUpdateOneRequiredWithoutVenueReviewsNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutVenueReviewsInput, Prisma.UserUncheckedCreateWithoutVenueReviewsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutVenueReviewsInput
+  upsert?: Prisma.UserUpsertWithoutVenueReviewsInput
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutVenueReviewsInput, Prisma.UserUpdateWithoutVenueReviewsInput>, Prisma.UserUncheckedUpdateWithoutVenueReviewsInput>
+}
+
 export type UserCreateNestedOneWithoutBookingCheckoutsInput = {
   create?: Prisma.XOR<Prisma.UserCreateWithoutBookingCheckoutsInput, Prisma.UserUncheckedCreateWithoutBookingCheckoutsInput>
   connectOrCreate?: Prisma.UserCreateOrConnectWithoutBookingCheckoutsInput
@@ -599,6 +620,7 @@ export type UserCreateWithoutVenuesInput = {
   teamMemberships?: Prisma.TeamMemberCreateNestedManyWithoutUserInput
   organizedMatches?: Prisma.OpenMatchCreateNestedManyWithoutOrganizerInput
   matchParticipations?: Prisma.MatchParticipantCreateNestedManyWithoutUserInput
+  venueReviews?: Prisma.VenueReviewCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutVenuesInput = {
@@ -618,6 +640,7 @@ export type UserUncheckedCreateWithoutVenuesInput = {
   teamMemberships?: Prisma.TeamMemberUncheckedCreateNestedManyWithoutUserInput
   organizedMatches?: Prisma.OpenMatchUncheckedCreateNestedManyWithoutOrganizerInput
   matchParticipations?: Prisma.MatchParticipantUncheckedCreateNestedManyWithoutUserInput
+  venueReviews?: Prisma.VenueReviewUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutVenuesInput = {
@@ -653,6 +676,7 @@ export type UserUpdateWithoutVenuesInput = {
   teamMemberships?: Prisma.TeamMemberUpdateManyWithoutUserNestedInput
   organizedMatches?: Prisma.OpenMatchUpdateManyWithoutOrganizerNestedInput
   matchParticipations?: Prisma.MatchParticipantUpdateManyWithoutUserNestedInput
+  venueReviews?: Prisma.VenueReviewUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutVenuesInput = {
@@ -672,6 +696,7 @@ export type UserUncheckedUpdateWithoutVenuesInput = {
   teamMemberships?: Prisma.TeamMemberUncheckedUpdateManyWithoutUserNestedInput
   organizedMatches?: Prisma.OpenMatchUncheckedUpdateManyWithoutOrganizerNestedInput
   matchParticipations?: Prisma.MatchParticipantUncheckedUpdateManyWithoutUserNestedInput
+  venueReviews?: Prisma.VenueReviewUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutBookingsInput = {
@@ -691,6 +716,7 @@ export type UserCreateWithoutBookingsInput = {
   teamMemberships?: Prisma.TeamMemberCreateNestedManyWithoutUserInput
   organizedMatches?: Prisma.OpenMatchCreateNestedManyWithoutOrganizerInput
   matchParticipations?: Prisma.MatchParticipantCreateNestedManyWithoutUserInput
+  venueReviews?: Prisma.VenueReviewCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutBookingsInput = {
@@ -710,6 +736,7 @@ export type UserUncheckedCreateWithoutBookingsInput = {
   teamMemberships?: Prisma.TeamMemberUncheckedCreateNestedManyWithoutUserInput
   organizedMatches?: Prisma.OpenMatchUncheckedCreateNestedManyWithoutOrganizerInput
   matchParticipations?: Prisma.MatchParticipantUncheckedCreateNestedManyWithoutUserInput
+  venueReviews?: Prisma.VenueReviewUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutBookingsInput = {
@@ -745,6 +772,7 @@ export type UserUpdateWithoutBookingsInput = {
   teamMemberships?: Prisma.TeamMemberUpdateManyWithoutUserNestedInput
   organizedMatches?: Prisma.OpenMatchUpdateManyWithoutOrganizerNestedInput
   matchParticipations?: Prisma.MatchParticipantUpdateManyWithoutUserNestedInput
+  venueReviews?: Prisma.VenueReviewUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutBookingsInput = {
@@ -758,6 +786,103 @@ export type UserUncheckedUpdateWithoutBookingsInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   venues?: Prisma.VenueUncheckedUpdateManyWithoutOwnerNestedInput
+  bookingCheckouts?: Prisma.BookingCheckoutUncheckedUpdateManyWithoutUserNestedInput
+  loyaltyRewards?: Prisma.LoyaltyRewardUncheckedUpdateManyWithoutUserNestedInput
+  createdTeams?: Prisma.TeamUncheckedUpdateManyWithoutCreatorNestedInput
+  teamMemberships?: Prisma.TeamMemberUncheckedUpdateManyWithoutUserNestedInput
+  organizedMatches?: Prisma.OpenMatchUncheckedUpdateManyWithoutOrganizerNestedInput
+  matchParticipations?: Prisma.MatchParticipantUncheckedUpdateManyWithoutUserNestedInput
+  venueReviews?: Prisma.VenueReviewUncheckedUpdateManyWithoutUserNestedInput
+}
+
+export type UserCreateWithoutVenueReviewsInput = {
+  id?: string
+  clerkId: string
+  email?: string | null
+  name?: string | null
+  phone?: string | null
+  imageUrl?: string | null
+  role?: $Enums.UserRole
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  venues?: Prisma.VenueCreateNestedManyWithoutOwnerInput
+  bookings?: Prisma.BookingCreateNestedManyWithoutUserInput
+  bookingCheckouts?: Prisma.BookingCheckoutCreateNestedManyWithoutUserInput
+  loyaltyRewards?: Prisma.LoyaltyRewardCreateNestedManyWithoutUserInput
+  createdTeams?: Prisma.TeamCreateNestedManyWithoutCreatorInput
+  teamMemberships?: Prisma.TeamMemberCreateNestedManyWithoutUserInput
+  organizedMatches?: Prisma.OpenMatchCreateNestedManyWithoutOrganizerInput
+  matchParticipations?: Prisma.MatchParticipantCreateNestedManyWithoutUserInput
+}
+
+export type UserUncheckedCreateWithoutVenueReviewsInput = {
+  id?: string
+  clerkId: string
+  email?: string | null
+  name?: string | null
+  phone?: string | null
+  imageUrl?: string | null
+  role?: $Enums.UserRole
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  venues?: Prisma.VenueUncheckedCreateNestedManyWithoutOwnerInput
+  bookings?: Prisma.BookingUncheckedCreateNestedManyWithoutUserInput
+  bookingCheckouts?: Prisma.BookingCheckoutUncheckedCreateNestedManyWithoutUserInput
+  loyaltyRewards?: Prisma.LoyaltyRewardUncheckedCreateNestedManyWithoutUserInput
+  createdTeams?: Prisma.TeamUncheckedCreateNestedManyWithoutCreatorInput
+  teamMemberships?: Prisma.TeamMemberUncheckedCreateNestedManyWithoutUserInput
+  organizedMatches?: Prisma.OpenMatchUncheckedCreateNestedManyWithoutOrganizerInput
+  matchParticipations?: Prisma.MatchParticipantUncheckedCreateNestedManyWithoutUserInput
+}
+
+export type UserCreateOrConnectWithoutVenueReviewsInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutVenueReviewsInput, Prisma.UserUncheckedCreateWithoutVenueReviewsInput>
+}
+
+export type UserUpsertWithoutVenueReviewsInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutVenueReviewsInput, Prisma.UserUncheckedUpdateWithoutVenueReviewsInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutVenueReviewsInput, Prisma.UserUncheckedCreateWithoutVenueReviewsInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutVenueReviewsInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutVenueReviewsInput, Prisma.UserUncheckedUpdateWithoutVenueReviewsInput>
+}
+
+export type UserUpdateWithoutVenueReviewsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  clerkId?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  imageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  venues?: Prisma.VenueUpdateManyWithoutOwnerNestedInput
+  bookings?: Prisma.BookingUpdateManyWithoutUserNestedInput
+  bookingCheckouts?: Prisma.BookingCheckoutUpdateManyWithoutUserNestedInput
+  loyaltyRewards?: Prisma.LoyaltyRewardUpdateManyWithoutUserNestedInput
+  createdTeams?: Prisma.TeamUpdateManyWithoutCreatorNestedInput
+  teamMemberships?: Prisma.TeamMemberUpdateManyWithoutUserNestedInput
+  organizedMatches?: Prisma.OpenMatchUpdateManyWithoutOrganizerNestedInput
+  matchParticipations?: Prisma.MatchParticipantUpdateManyWithoutUserNestedInput
+}
+
+export type UserUncheckedUpdateWithoutVenueReviewsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  clerkId?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  imageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  venues?: Prisma.VenueUncheckedUpdateManyWithoutOwnerNestedInput
+  bookings?: Prisma.BookingUncheckedUpdateManyWithoutUserNestedInput
   bookingCheckouts?: Prisma.BookingCheckoutUncheckedUpdateManyWithoutUserNestedInput
   loyaltyRewards?: Prisma.LoyaltyRewardUncheckedUpdateManyWithoutUserNestedInput
   createdTeams?: Prisma.TeamUncheckedUpdateManyWithoutCreatorNestedInput
@@ -783,6 +908,7 @@ export type UserCreateWithoutBookingCheckoutsInput = {
   teamMemberships?: Prisma.TeamMemberCreateNestedManyWithoutUserInput
   organizedMatches?: Prisma.OpenMatchCreateNestedManyWithoutOrganizerInput
   matchParticipations?: Prisma.MatchParticipantCreateNestedManyWithoutUserInput
+  venueReviews?: Prisma.VenueReviewCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutBookingCheckoutsInput = {
@@ -802,6 +928,7 @@ export type UserUncheckedCreateWithoutBookingCheckoutsInput = {
   teamMemberships?: Prisma.TeamMemberUncheckedCreateNestedManyWithoutUserInput
   organizedMatches?: Prisma.OpenMatchUncheckedCreateNestedManyWithoutOrganizerInput
   matchParticipations?: Prisma.MatchParticipantUncheckedCreateNestedManyWithoutUserInput
+  venueReviews?: Prisma.VenueReviewUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutBookingCheckoutsInput = {
@@ -837,6 +964,7 @@ export type UserUpdateWithoutBookingCheckoutsInput = {
   teamMemberships?: Prisma.TeamMemberUpdateManyWithoutUserNestedInput
   organizedMatches?: Prisma.OpenMatchUpdateManyWithoutOrganizerNestedInput
   matchParticipations?: Prisma.MatchParticipantUpdateManyWithoutUserNestedInput
+  venueReviews?: Prisma.VenueReviewUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutBookingCheckoutsInput = {
@@ -856,6 +984,7 @@ export type UserUncheckedUpdateWithoutBookingCheckoutsInput = {
   teamMemberships?: Prisma.TeamMemberUncheckedUpdateManyWithoutUserNestedInput
   organizedMatches?: Prisma.OpenMatchUncheckedUpdateManyWithoutOrganizerNestedInput
   matchParticipations?: Prisma.MatchParticipantUncheckedUpdateManyWithoutUserNestedInput
+  venueReviews?: Prisma.VenueReviewUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutLoyaltyRewardsInput = {
@@ -875,6 +1004,7 @@ export type UserCreateWithoutLoyaltyRewardsInput = {
   teamMemberships?: Prisma.TeamMemberCreateNestedManyWithoutUserInput
   organizedMatches?: Prisma.OpenMatchCreateNestedManyWithoutOrganizerInput
   matchParticipations?: Prisma.MatchParticipantCreateNestedManyWithoutUserInput
+  venueReviews?: Prisma.VenueReviewCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutLoyaltyRewardsInput = {
@@ -894,6 +1024,7 @@ export type UserUncheckedCreateWithoutLoyaltyRewardsInput = {
   teamMemberships?: Prisma.TeamMemberUncheckedCreateNestedManyWithoutUserInput
   organizedMatches?: Prisma.OpenMatchUncheckedCreateNestedManyWithoutOrganizerInput
   matchParticipations?: Prisma.MatchParticipantUncheckedCreateNestedManyWithoutUserInput
+  venueReviews?: Prisma.VenueReviewUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutLoyaltyRewardsInput = {
@@ -929,6 +1060,7 @@ export type UserUpdateWithoutLoyaltyRewardsInput = {
   teamMemberships?: Prisma.TeamMemberUpdateManyWithoutUserNestedInput
   organizedMatches?: Prisma.OpenMatchUpdateManyWithoutOrganizerNestedInput
   matchParticipations?: Prisma.MatchParticipantUpdateManyWithoutUserNestedInput
+  venueReviews?: Prisma.VenueReviewUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutLoyaltyRewardsInput = {
@@ -948,6 +1080,7 @@ export type UserUncheckedUpdateWithoutLoyaltyRewardsInput = {
   teamMemberships?: Prisma.TeamMemberUncheckedUpdateManyWithoutUserNestedInput
   organizedMatches?: Prisma.OpenMatchUncheckedUpdateManyWithoutOrganizerNestedInput
   matchParticipations?: Prisma.MatchParticipantUncheckedUpdateManyWithoutUserNestedInput
+  venueReviews?: Prisma.VenueReviewUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutCreatedTeamsInput = {
@@ -967,6 +1100,7 @@ export type UserCreateWithoutCreatedTeamsInput = {
   teamMemberships?: Prisma.TeamMemberCreateNestedManyWithoutUserInput
   organizedMatches?: Prisma.OpenMatchCreateNestedManyWithoutOrganizerInput
   matchParticipations?: Prisma.MatchParticipantCreateNestedManyWithoutUserInput
+  venueReviews?: Prisma.VenueReviewCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutCreatedTeamsInput = {
@@ -986,6 +1120,7 @@ export type UserUncheckedCreateWithoutCreatedTeamsInput = {
   teamMemberships?: Prisma.TeamMemberUncheckedCreateNestedManyWithoutUserInput
   organizedMatches?: Prisma.OpenMatchUncheckedCreateNestedManyWithoutOrganizerInput
   matchParticipations?: Prisma.MatchParticipantUncheckedCreateNestedManyWithoutUserInput
+  venueReviews?: Prisma.VenueReviewUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutCreatedTeamsInput = {
@@ -1021,6 +1156,7 @@ export type UserUpdateWithoutCreatedTeamsInput = {
   teamMemberships?: Prisma.TeamMemberUpdateManyWithoutUserNestedInput
   organizedMatches?: Prisma.OpenMatchUpdateManyWithoutOrganizerNestedInput
   matchParticipations?: Prisma.MatchParticipantUpdateManyWithoutUserNestedInput
+  venueReviews?: Prisma.VenueReviewUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutCreatedTeamsInput = {
@@ -1040,6 +1176,7 @@ export type UserUncheckedUpdateWithoutCreatedTeamsInput = {
   teamMemberships?: Prisma.TeamMemberUncheckedUpdateManyWithoutUserNestedInput
   organizedMatches?: Prisma.OpenMatchUncheckedUpdateManyWithoutOrganizerNestedInput
   matchParticipations?: Prisma.MatchParticipantUncheckedUpdateManyWithoutUserNestedInput
+  venueReviews?: Prisma.VenueReviewUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutTeamMembershipsInput = {
@@ -1059,6 +1196,7 @@ export type UserCreateWithoutTeamMembershipsInput = {
   createdTeams?: Prisma.TeamCreateNestedManyWithoutCreatorInput
   organizedMatches?: Prisma.OpenMatchCreateNestedManyWithoutOrganizerInput
   matchParticipations?: Prisma.MatchParticipantCreateNestedManyWithoutUserInput
+  venueReviews?: Prisma.VenueReviewCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutTeamMembershipsInput = {
@@ -1078,6 +1216,7 @@ export type UserUncheckedCreateWithoutTeamMembershipsInput = {
   createdTeams?: Prisma.TeamUncheckedCreateNestedManyWithoutCreatorInput
   organizedMatches?: Prisma.OpenMatchUncheckedCreateNestedManyWithoutOrganizerInput
   matchParticipations?: Prisma.MatchParticipantUncheckedCreateNestedManyWithoutUserInput
+  venueReviews?: Prisma.VenueReviewUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutTeamMembershipsInput = {
@@ -1113,6 +1252,7 @@ export type UserUpdateWithoutTeamMembershipsInput = {
   createdTeams?: Prisma.TeamUpdateManyWithoutCreatorNestedInput
   organizedMatches?: Prisma.OpenMatchUpdateManyWithoutOrganizerNestedInput
   matchParticipations?: Prisma.MatchParticipantUpdateManyWithoutUserNestedInput
+  venueReviews?: Prisma.VenueReviewUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutTeamMembershipsInput = {
@@ -1132,6 +1272,7 @@ export type UserUncheckedUpdateWithoutTeamMembershipsInput = {
   createdTeams?: Prisma.TeamUncheckedUpdateManyWithoutCreatorNestedInput
   organizedMatches?: Prisma.OpenMatchUncheckedUpdateManyWithoutOrganizerNestedInput
   matchParticipations?: Prisma.MatchParticipantUncheckedUpdateManyWithoutUserNestedInput
+  venueReviews?: Prisma.VenueReviewUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutOrganizedMatchesInput = {
@@ -1151,6 +1292,7 @@ export type UserCreateWithoutOrganizedMatchesInput = {
   createdTeams?: Prisma.TeamCreateNestedManyWithoutCreatorInput
   teamMemberships?: Prisma.TeamMemberCreateNestedManyWithoutUserInput
   matchParticipations?: Prisma.MatchParticipantCreateNestedManyWithoutUserInput
+  venueReviews?: Prisma.VenueReviewCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutOrganizedMatchesInput = {
@@ -1170,6 +1312,7 @@ export type UserUncheckedCreateWithoutOrganizedMatchesInput = {
   createdTeams?: Prisma.TeamUncheckedCreateNestedManyWithoutCreatorInput
   teamMemberships?: Prisma.TeamMemberUncheckedCreateNestedManyWithoutUserInput
   matchParticipations?: Prisma.MatchParticipantUncheckedCreateNestedManyWithoutUserInput
+  venueReviews?: Prisma.VenueReviewUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutOrganizedMatchesInput = {
@@ -1205,6 +1348,7 @@ export type UserUpdateWithoutOrganizedMatchesInput = {
   createdTeams?: Prisma.TeamUpdateManyWithoutCreatorNestedInput
   teamMemberships?: Prisma.TeamMemberUpdateManyWithoutUserNestedInput
   matchParticipations?: Prisma.MatchParticipantUpdateManyWithoutUserNestedInput
+  venueReviews?: Prisma.VenueReviewUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutOrganizedMatchesInput = {
@@ -1224,6 +1368,7 @@ export type UserUncheckedUpdateWithoutOrganizedMatchesInput = {
   createdTeams?: Prisma.TeamUncheckedUpdateManyWithoutCreatorNestedInput
   teamMemberships?: Prisma.TeamMemberUncheckedUpdateManyWithoutUserNestedInput
   matchParticipations?: Prisma.MatchParticipantUncheckedUpdateManyWithoutUserNestedInput
+  venueReviews?: Prisma.VenueReviewUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutMatchParticipationsInput = {
@@ -1243,6 +1388,7 @@ export type UserCreateWithoutMatchParticipationsInput = {
   createdTeams?: Prisma.TeamCreateNestedManyWithoutCreatorInput
   teamMemberships?: Prisma.TeamMemberCreateNestedManyWithoutUserInput
   organizedMatches?: Prisma.OpenMatchCreateNestedManyWithoutOrganizerInput
+  venueReviews?: Prisma.VenueReviewCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutMatchParticipationsInput = {
@@ -1262,6 +1408,7 @@ export type UserUncheckedCreateWithoutMatchParticipationsInput = {
   createdTeams?: Prisma.TeamUncheckedCreateNestedManyWithoutCreatorInput
   teamMemberships?: Prisma.TeamMemberUncheckedCreateNestedManyWithoutUserInput
   organizedMatches?: Prisma.OpenMatchUncheckedCreateNestedManyWithoutOrganizerInput
+  venueReviews?: Prisma.VenueReviewUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutMatchParticipationsInput = {
@@ -1297,6 +1444,7 @@ export type UserUpdateWithoutMatchParticipationsInput = {
   createdTeams?: Prisma.TeamUpdateManyWithoutCreatorNestedInput
   teamMemberships?: Prisma.TeamMemberUpdateManyWithoutUserNestedInput
   organizedMatches?: Prisma.OpenMatchUpdateManyWithoutOrganizerNestedInput
+  venueReviews?: Prisma.VenueReviewUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutMatchParticipationsInput = {
@@ -1316,6 +1464,7 @@ export type UserUncheckedUpdateWithoutMatchParticipationsInput = {
   createdTeams?: Prisma.TeamUncheckedUpdateManyWithoutCreatorNestedInput
   teamMemberships?: Prisma.TeamMemberUncheckedUpdateManyWithoutUserNestedInput
   organizedMatches?: Prisma.OpenMatchUncheckedUpdateManyWithoutOrganizerNestedInput
+  venueReviews?: Prisma.VenueReviewUncheckedUpdateManyWithoutUserNestedInput
 }
 
 
@@ -1332,6 +1481,7 @@ export type UserCountOutputType = {
   teamMemberships: number
   organizedMatches: number
   matchParticipations: number
+  venueReviews: number
 }
 
 export type UserCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1343,6 +1493,7 @@ export type UserCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.I
   teamMemberships?: boolean | UserCountOutputTypeCountTeamMembershipsArgs
   organizedMatches?: boolean | UserCountOutputTypeCountOrganizedMatchesArgs
   matchParticipations?: boolean | UserCountOutputTypeCountMatchParticipationsArgs
+  venueReviews?: boolean | UserCountOutputTypeCountVenueReviewsArgs
 }
 
 /**
@@ -1411,6 +1562,13 @@ export type UserCountOutputTypeCountMatchParticipationsArgs<ExtArgs extends runt
   where?: Prisma.MatchParticipantWhereInput
 }
 
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountVenueReviewsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.VenueReviewWhereInput
+}
+
 
 export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -1430,6 +1588,7 @@ export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   teamMemberships?: boolean | Prisma.User$teamMembershipsArgs<ExtArgs>
   organizedMatches?: boolean | Prisma.User$organizedMatchesArgs<ExtArgs>
   matchParticipations?: boolean | Prisma.User$matchParticipationsArgs<ExtArgs>
+  venueReviews?: boolean | Prisma.User$venueReviewsArgs<ExtArgs>
   _count?: boolean | Prisma.UserCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["user"]>
 
@@ -1479,6 +1638,7 @@ export type UserInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
   teamMemberships?: boolean | Prisma.User$teamMembershipsArgs<ExtArgs>
   organizedMatches?: boolean | Prisma.User$organizedMatchesArgs<ExtArgs>
   matchParticipations?: boolean | Prisma.User$matchParticipationsArgs<ExtArgs>
+  venueReviews?: boolean | Prisma.User$venueReviewsArgs<ExtArgs>
   _count?: boolean | Prisma.UserCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type UserIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {}
@@ -1495,6 +1655,7 @@ export type $UserPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
     teamMemberships: Prisma.$TeamMemberPayload<ExtArgs>[]
     organizedMatches: Prisma.$OpenMatchPayload<ExtArgs>[]
     matchParticipations: Prisma.$MatchParticipantPayload<ExtArgs>[]
+    venueReviews: Prisma.$VenueReviewPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -1908,6 +2069,7 @@ export interface Prisma__UserClient<T, Null = never, ExtArgs extends runtime.Typ
   teamMemberships<T extends Prisma.User$teamMembershipsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$teamMembershipsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$TeamMemberPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   organizedMatches<T extends Prisma.User$organizedMatchesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$organizedMatchesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$OpenMatchPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   matchParticipations<T extends Prisma.User$matchParticipationsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$matchParticipationsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$MatchParticipantPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  venueReviews<T extends Prisma.User$venueReviewsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$venueReviewsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$VenueReviewPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -2528,6 +2690,30 @@ export type User$matchParticipationsArgs<ExtArgs extends runtime.Types.Extension
   take?: number
   skip?: number
   distinct?: Prisma.MatchParticipantScalarFieldEnum | Prisma.MatchParticipantScalarFieldEnum[]
+}
+
+/**
+ * User.venueReviews
+ */
+export type User$venueReviewsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the VenueReview
+   */
+  select?: Prisma.VenueReviewSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the VenueReview
+   */
+  omit?: Prisma.VenueReviewOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.VenueReviewInclude<ExtArgs> | null
+  where?: Prisma.VenueReviewWhereInput
+  orderBy?: Prisma.VenueReviewOrderByWithRelationInput | Prisma.VenueReviewOrderByWithRelationInput[]
+  cursor?: Prisma.VenueReviewWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.VenueReviewScalarFieldEnum | Prisma.VenueReviewScalarFieldEnum[]
 }
 
 /**

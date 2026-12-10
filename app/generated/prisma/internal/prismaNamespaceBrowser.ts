@@ -54,6 +54,7 @@ export const ModelName = {
   User: 'User',
   Venue: 'Venue',
   Booking: 'Booking',
+  VenueReview: 'VenueReview',
   BookingCheckout: 'BookingCheckout',
   LoyaltyReward: 'LoyaltyReward',
   MaintenanceBlock: 'MaintenanceBlock',
@@ -147,6 +148,19 @@ export const BookingScalarFieldEnum = {
 export type BookingScalarFieldEnum = (typeof BookingScalarFieldEnum)[keyof typeof BookingScalarFieldEnum]
 
 
+export const VenueReviewScalarFieldEnum = {
+  id: 'id',
+  venueId: 'venueId',
+  userId: 'userId',
+  bookingId: 'bookingId',
+  rating: 'rating',
+  comment: 'comment',
+  createdAt: 'createdAt'
+} as const
+
+export type VenueReviewScalarFieldEnum = (typeof VenueReviewScalarFieldEnum)[keyof typeof VenueReviewScalarFieldEnum]
+
+
 export const BookingCheckoutScalarFieldEnum = {
   id: 'id',
   userId: 'userId',
@@ -156,6 +170,7 @@ export const BookingCheckoutScalarFieldEnum = {
   duration: 'duration',
   courtNumber: 'courtNumber',
   amount: 'amount',
+  bookingAmount: 'bookingAmount',
   transactionUuid: 'transactionUuid',
   productCode: 'productCode',
   status: 'status',

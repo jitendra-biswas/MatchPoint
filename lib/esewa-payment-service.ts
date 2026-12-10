@@ -13,6 +13,7 @@ import {
   overlapsBookingInterval,
 } from "@/lib/booking-time";
 import { grantLoyaltyRewardForBooking } from "@/lib/venue-loyalty-service";
+import { calculateCashBalance } from "@/lib/payment-amounts";
 
 export type PaymentCheckResult =
   | { status: "COMPLETE" }
@@ -29,6 +30,7 @@ function revalidateBookingPages() {
   revalidatePath("/owner/revenue-analytics");
   revalidatePath("/admin/bookings");
   revalidatePath("/admin/payments");
+  revalidatePath("/admin/analytics");
 }
 
 async function getCurrentAttemptResult(
@@ -95,7 +97,7 @@ export async function verifyEsewaPaymentAttempt(
       async (transaction) => {
         const currentAttempt = await transaction.paymentAttempt.findUnique({
           where: { id: attempt.id },
-          include: { booking: { select: { id: true, status: true } } },
+          include: { booking: { select: { id: true, status: true, amount: true } } },
         });
         if (!currentAttempt) throw new Error("Payment attempt not found.");
         if (currentAttempt.status === "COMPLETE") {
@@ -122,7 +124,12 @@ export async function verifyEsewaPaymentAttempt(
           data: {
             status: "CONFIRMED",
             paymentMethod: "ESEWA",
-            cashPaymentStatus: null,
+            cashPaymentStatus: calculateCashBalance(
+              currentAttempt.booking.amount,
+              currentAttempt.amount,
+            ).greaterThan(0)
+              ? "DUE"
+              : null,
             cashCollectedAt: null,
             cashCollectedByClerkId: null,
           },
@@ -359,9 +366,15 @@ export async function verifyEsewaCheckout(
             startTime: currentCheckout.startTime,
             duration: currentCheckout.duration,
             courtNumber: currentCheckout.courtNumber,
-            amount: currentCheckout.amount,
+            amount: currentCheckout.bookingAmount,
             status: "CONFIRMED",
             paymentMethod: "ESEWA",
+            cashPaymentStatus: calculateCashBalance(
+              currentCheckout.bookingAmount,
+              currentCheckout.amount,
+            ).greaterThan(0)
+              ? "DUE"
+              : null,
             loyaltyEligible: true,
           },
           select: { id: true },

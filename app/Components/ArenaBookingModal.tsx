@@ -13,6 +13,7 @@ import {
   getVenueLoyaltyProgress,
 } from "@/app/player/bookings/actions";
 import { formatTimeLabel } from "@/lib/booking-time";
+import { ESEWA_ADVANCE_PERCENT } from "@/lib/payment-constants";
 import type { FutsalArena } from "@/lib/venue-types";
 
 interface ArenaBookingModalProps {
@@ -67,7 +68,7 @@ const ArenaBookingModal = ({ arena, onClose }: ArenaBookingModalProps) => {
   const [bookingResult, setBookingResult] = useState<{
     id: string;
     amount: number;
-    type: "CASH" | "REWARD";
+    type: "REWARD";
   } | null>(null);
 
   useEffect(() => {
@@ -82,6 +83,11 @@ const ArenaBookingModal = ({ arena, onClose }: ArenaBookingModalProps) => {
 
   const selectedDateDetails = dates.find((date) => date.value === selectedDate) ?? dates[0];
   const price = arena.startingPrice * duration;
+  const advanceAmount =
+    Math.round(
+      (Math.round(price * 100) * ESEWA_ADVANCE_PERCENT) / 100,
+    ) / 100;
+  const remainingAmount = Number((price - advanceAmount).toFixed(2));
   const availabilityKey = `${arena.id}:${selectedDate}:${selectedCourt}:${duration}:${availabilityVersion}`;
   const isAvailabilityLoading = availabilityResult?.key !== availabilityKey;
   const timeSlots = isAvailabilityLoading ? [] : availabilityResult.slots;
@@ -127,7 +133,9 @@ const ArenaBookingModal = ({ arena, onClose }: ArenaBookingModalProps) => {
     };
   }, [arena.id, selectedDate, selectedCourt, duration, availabilityKey]);
 
-  const submitBooking = async (paymentMethod: "ESEWA" | "CASH" | "REWARD") => {
+  const submitBooking = async (
+    paymentMethod: "ESEWA_ADVANCE" | "ESEWA_FULL" | "REWARD",
+  ) => {
     if (
       !selectedTime ||
       isAvailabilityLoading ||
@@ -174,6 +182,14 @@ const ArenaBookingModal = ({ arena, onClose }: ArenaBookingModalProps) => {
     } finally {
       setIsSubmitting(false);
     }
+  };
+
+  const payAdvanceForVenueBooking = () => {
+    const confirmed = window.confirm(
+      `A ${ESEWA_ADVANCE_PERCENT}% advance of NPR ${advanceAmount.toLocaleString("en-NP", { maximumFractionDigits: 2 })} must be paid through eSewa to confirm this booking. The remaining NPR ${remainingAmount.toLocaleString("en-NP", { maximumFractionDigits: 2 })} is due in cash at the venue. Continue to eSewa?`,
+    );
+    if (!confirmed) return;
+    void submitBooking("ESEWA_ADVANCE");
   };
 
   return (
@@ -227,14 +243,8 @@ const ArenaBookingModal = ({ arena, onClose }: ArenaBookingModalProps) => {
               <span className="text-[#B7F34A] font-bold">{selectedDateDetails.date} {selectedDateDetails.month}</span> at{" "}
               <span className="text-[#B7F34A] font-bold">{selectedTime ? formatTimeLabel(selectedTime) : ""}</span> (Court {selectedCourt}, {duration} hour{duration > 1 ? "s" : ""}) is confirmed.
             </p>
-            <p className={`rounded-full border px-3 py-1 text-[10px] font-bold uppercase tracking-wide ${
-              bookingResult.type === "REWARD"
-                ? "border-[#B7F34A]/20 bg-[#B7F34A]/10 text-[#B7F34A]"
-                : "border-amber-400/20 bg-amber-400/10 text-amber-300"
-            }`}>
-              {bookingResult.type === "REWARD"
-                ? "Free-hour reward redeemed"
-                : "Pay cash at venue"} · {bookingResult.id.slice(0, 8)}
+            <p className="rounded-full border border-[#B7F34A]/20 bg-[#B7F34A]/10 px-3 py-1 text-[10px] font-bold uppercase tracking-wide text-[#B7F34A]">
+              Free-hour reward redeemed · {bookingResult.id.slice(0, 8)}
             </p>
             <p className="text-xs text-zinc-500">
               Total: NPR {bookingResult.amount.toLocaleString("en-NP")}
@@ -511,23 +521,40 @@ const ArenaBookingModal = ({ arena, onClose }: ArenaBookingModalProps) => {
             <button
               type="button"
               disabled={!selectedTime || isAvailabilityLoading || isSubmitting}
-              onClick={() => submitBooking("ESEWA")}
-              className="mt-6 flex w-full items-center justify-center gap-2 rounded-lg bg-[#B7F34A] py-3 text-xs font-black text-[#111820] transition hover:bg-[#c9ff65] disabled:cursor-not-allowed disabled:opacity-40 cursor-pointer"
+              onClick={() => submitBooking("ESEWA_FULL")}
+              aria-label={isSubmitting ? "Preparing eSewa payment" : "Pay with eSewa"}
+              aria-busy={isSubmitting}
+              className="group mt-6 flex w-42 overflow-hidden items-center  gap-2.5 rounded-xl   transition duration-200 hover:-translate-y-0.5 focus-visible:outline-2   disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:translate-y-0"
             >
-              {isSubmitting ? "Preparing payment..." : "Pay with eSewa"}
-              {!isSubmitting && <LuArrowRight size={16} />}
+              <span className="rounded-lg bg-white px-2 py-1 shadow-sm transition-transform group-hover:scale-[1.02]">
+                <Image
+                  src="/images/esewa-logo.png"
+                  alt=""
+                  width={130}
+                  height={46}
+                  className="w-full h-full object-cover"
+                />
+              </span>
             </button>
             <button
               type="button"
               disabled={!selectedTime || isAvailabilityLoading || isSubmitting}
-              onClick={() => submitBooking("CASH")}
-              className="mt-3 flex w-full items-center justify-center gap-2 rounded-lg border border-white/15 py-3 text-xs font-bold text-zinc-200 transition hover:border-[#B7F34A] hover:text-[#B7F34A] disabled:cursor-not-allowed disabled:opacity-40"
+              onClick={payAdvanceForVenueBooking}
+              className="mt-3 flex w-full items-center justify-between gap-3 rounded-xl border border-zinc-700 bg-[#111820] px-4 py-3 text-left transition hover:border-[#B7F34A]/60 hover:bg-[#1A252F] disabled:cursor-not-allowed disabled:opacity-40"
             >
-              Pay at venue
+              <span>
+                <span className="block text-xs font-bold text-zinc-100">
+                  {isSubmitting ? "Preparing payment..." : "Pay at venue"}
+                </span>
+                <span className="mt-1 block text-[10px] text-zinc-400">
+                  {ESEWA_ADVANCE_PERCENT}% eSewa advance · NPR {advanceAmount.toLocaleString("en-NP", { maximumFractionDigits: 2 })} now
+                </span>
+              </span>
+              {!isSubmitting && <LuArrowRight size={16} className="shrink-0 text-[#B7F34A]" />}
             </button>
 
             <p className="mt-3 text-center text-[10px] text-zinc-500">
-              Online bookings confirm after eSewa verifies payment. Pay at venue confirms now and is due in cash.
+              “Pay with eSewa” pays the full amount now. “Pay at venue” pays a {ESEWA_ADVANCE_PERCENT}% eSewa advance now, with the remaining balance due in cash at the venue.
             </p>
           </aside>
         </div>

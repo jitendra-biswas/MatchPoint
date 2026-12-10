@@ -1,62 +1,63 @@
 import React from "react";
 import Link from "next/link";
 import { GoArrowRight } from "react-icons/go";
+import { BsStarFill } from "react-icons/bs";
+import { getRecentPublicVenueReviews } from "@/lib/public-venues";
 
-const ReviewSectionLandingPage = () => {
-  const reviewData = [
-    {
-      id: 1,
-      review:
-        "MatchPoint made organizing our Friday night matches so simple. Splitting payment per player directly stopped me from chasing cash from 10 guys.",
-      name: "Siddhartha Shakya",
-      role: "Team Captain, Himalayan Strikers",
-      location: "Patan, Lalitpur",
-    },
-    {
-      id: 2,
-      review:
-        "Before MatchPoint, we had two double-booking arguments every weekend. Now our courts are locked online with real-time confirmation. Revenue is up 25%.",
-      name: "Bikash Adhikari",
-      role: "Futsal Arena Manager",
-      location: "Field Futsal Sanepa",
-    },
-    {
-      id: 3,
-      review:
-        "I just moved to Kathmandu and did not have a team. Used the public match pool and joined a 5v5 game at Dhuku Futsal within two hours. Fantastic experience!",
-      name: "Prashant Joshi",
-      role: "Casual Futsal Player",
-      location: "Kathmandu",
-    },
-  ];
-
+const ReviewSectionLandingPage = async () => {
+  const reviewData = await getRecentPublicVenueReviews();
   return (
     <div className="w-full h-fit bg-[#111820] flex flex-col items-center pt-24 border-t border-t-zinc-800">
       <h2 className="text-sm font-bold text-[#B7F34A] uppercase">
-        Trusted by the community
+        Trusted by players
       </h2>
       <h1 className="text-3xl font-extrabold text-zinc-100 max-md:text-xl">
-        Loved by Players & Venue Managers
+        Real reviews from MatchPoint venues
       </h1>
 
-      <div className="reviews flex max-md:flex-col gap-6 mt-14 px-5 pb-20">
-        {reviewData.map((item) => {
-          return (
+      {reviewData.length > 0 ? (
+        <div className="reviews flex max-md:flex-col gap-6 mt-14 px-5 pb-20">
+          {reviewData.map((item) => (
             <div
               key={item.id}
               className="card w-96 max-md:w-full border border-zinc-800 rounded-2xl bg-[#161F29] p-7 flex flex-col justify-between gap-6"
             >
-              <p className="text-zinc-200 italic text-sm">&ldquo;{item.review}&rdquo;</p>
+              <div>
+                <div
+                  role="img"
+                  aria-label={`${item.rating} out of 5 stars`}
+                  className="flex gap-1"
+                >
+                  {Array.from({ length: 5 }, (_, index) => (
+                    <BsStarFill
+                      key={index}
+                      aria-hidden="true"
+                      className={
+                        index < item.rating ? "text-amber-400" : "text-zinc-700"
+                      }
+                    />
+                  ))}
+                </div>
+                <p className="mt-4 text-sm italic text-zinc-200">
+                  &ldquo;{item.comment}&rdquo;
+                </p>
+              </div>
 
               <div className="border-t border-zinc-800 pt-5">
-                <h1 className="font-bold text-zinc-100">{item.name}</h1>
-                <p className="text-sm text-[#B7F34A]">{item.role}</p>
-                <p className="text-xs text-gray-500 mt-3">{item.location}</p>
+                <p className="font-bold text-zinc-100">{item.playerName}</p>
+                <p className="mt-1 text-sm text-[#B7F34A]">{item.venueName}</p>
+                <p className="mt-2 text-xs text-gray-500">
+                  {item.city}, {item.date}
+                </p>
               </div>
             </div>
-          );
-        })}
-      </div>
+          ))}
+        </div>
+      ) : (
+        <p className="mt-8 pb-20 text-sm text-zinc-400">
+          No player reviews yet. Book a venue and share your experience.
+        </p>
+      )}
 
       <div className="w-full h-fit border-t border-t-gray-700 flex flex-col items-center gap-5 py-20 border-b border-b-gray-700">
         <h1 className="text-4xl max-md:text-3xl text-center font-extrabold text-zinc-100">

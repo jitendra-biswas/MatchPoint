@@ -5,6 +5,7 @@ import { randomUUID } from "node:crypto";
 import { Prisma } from "@/app/generated/prisma/client";
 import { ensurePlayerAccount } from "@/lib/player-account";
 import { multiplyNprAmount } from "@/lib/money";
+import { calculateEsewaCharge } from "@/lib/payment-amounts";
 import { prisma } from "@/lib/prisma";
 import {
   createEsewaCheckout,
@@ -149,14 +150,14 @@ export async function getVenueLoyaltyProgress(venueId: string) {
 
 export async function createPlayerBooking(
   input: CreateBookingInput,
-  paymentMethod: "ESEWA" | "CASH" | "REWARD",
+  paymentMethod: "ESEWA_ADVANCE" | "ESEWA_FULL" | "REWARD",
 ) {
   const user = await requirePlayerUser();
   if (
     !input ||
     typeof input !== "object" ||
-    (paymentMethod !== "ESEWA" &&
-      paymentMethod !== "CASH" &&
+    (paymentMethod !== "ESEWA_ADVANCE" &&
+      paymentMethod !== "ESEWA_FULL" &&
       paymentMethod !== "REWARD")
   ) {
     throw new Error("Booking details are required.");
@@ -217,10 +218,15 @@ export async function createPlayerBooking(
     paymentMethod === "REWARD"
       ? new Prisma.Decimal(0)
       : multiplyNprAmount(venue.startingPrice, duration);
-  const checkout =
-    paymentMethod === "ESEWA"
-      ? createEsewaCheckout(amount, randomUUID())
-      : null;
+  const esewaPaymentAmount =
+    paymentMethod === "ESEWA_FULL"
+      ? calculateEsewaCharge(amount, "FULL")
+      : paymentMethod === "ESEWA_ADVANCE"
+        ? calculateEsewaCharge(amount, "ADVANCE")
+        : null;
+  const checkout = esewaPaymentAmount
+    ? createEsewaCheckout(esewaPaymentAmount, randomUUID())
+    : null;
   const transactionUuid = checkout?.fields.transaction_uuid;
   const expiresAt = new Date(Date.now() + ESEWA_SESSION_DURATION_MS);
 
@@ -277,29 +283,6 @@ export async function createPlayerBooking(
           throw new Error("This court is unavailable for maintenance during that time.");
         }
 
-        if (paymentMethod === "CASH") {
-          const booking = await transaction.booking.create({
-            data: {
-              userId: storedUser.id,
-              venueId,
-              bookingDate,
-              startTime,
-              duration,
-              courtNumber,
-              amount,
-              status: "CONFIRMED",
-              paymentMethod: "CASH",
-              cashPaymentStatus: "DUE",
-              loyaltyEligible: true,
-            },
-            select: { id: true, status: true, amount: true },
-          });
-          return {
-            type: "CASH" as const,
-            booking,
-          };
-        }
-
         if (paymentMethod === "REWARD") {
           const reward = await transaction.loyaltyReward.findFirst({
             where: {
@@ -345,7 +328,7 @@ export async function createPlayerBooking(
           };
         }
 
-        if (!checkout || !transactionUuid) {
+        if (!checkout || !transactionUuid || !esewaPaymentAmount) {
           throw new Error("Could not prepare the eSewa checkout.");
         }
 
@@ -357,7 +340,8 @@ export async function createPlayerBooking(
             startTime,
             duration,
             courtNumber,
-            amount,
+            amount: esewaPaymentAmount,
+            bookingAmount: amount,
             transactionUuid,
             productCode: checkout.fields.product_code,
             expiresAt,
@@ -376,9 +360,9 @@ export async function createPlayerBooking(
     revalidatePath("/player");
     revalidatePath("/player/payments");
     revalidatePath("/owner/booking-desk");
-    if (result.type === "CASH" || result.type === "REWARD") {
+    if (result.type === "REWARD") {
       return {
-        type: result.type,
+        type: "REWARD" as const,
         booking: {
           ...result.booking,
           amount: Number(result.booking.amount),
@@ -395,97 +379,6 @@ export async function createPlayerBooking(
     }
     throw error;
   }
-}
-
-export async function chooseCashPayment(bookingId: string) {
-  const user = await requirePlayerUser();
-  if (typeof bookingId !== "string" || !bookingId.trim()) {
-    throw new Error("Choose a valid booking.");
-  }
-
-  const player = await ensurePlayerAccount(user);
-  try {
-    await prisma.$transaction(
-      async (transaction) => {
-        const booking = await transaction.booking.findFirst({
-          where: { id: bookingId, userId: player.id },
-          select: {
-            id: true,
-            status: true,
-            paymentMethod: true,
-            cashPaymentStatus: true,
-          },
-        });
-        if (!booking) throw new Error("Booking not found.");
-        if (
-          booking.status === "CONFIRMED" &&
-          booking.paymentMethod === "CASH" &&
-          booking.cashPaymentStatus === "DUE"
-        ) {
-          return;
-        }
-        if (booking.status !== "PENDING") {
-          throw new Error("Only pending bookings can be changed to cash payment.");
-        }
-
-        const inFlightAttempt = await transaction.paymentAttempt.findFirst({
-          where: { bookingId: booking.id, status: "INITIATED" },
-          select: { id: true },
-        });
-        if (inFlightAttempt) {
-          throw new Error(
-            "Check the eSewa payment status before choosing cash payment.",
-          );
-        }
-        const completedAttempt = await transaction.paymentAttempt.findFirst({
-          where: { bookingId: booking.id, status: "COMPLETE" },
-          select: { id: true },
-        });
-        if (completedAttempt) {
-          throw new Error("This booking has already been paid online.");
-        }
-
-        const updated = await transaction.booking.updateMany({
-          where: {
-            id: booking.id,
-            userId: player.id,
-            status: "PENDING",
-          },
-          data: {
-            status: "CONFIRMED",
-            paymentMethod: "CASH",
-            cashPaymentStatus: "DUE",
-            cashCollectedAt: null,
-            cashCollectedByClerkId: null,
-          },
-        });
-        if (updated.count !== 1) {
-          throw new Error(
-            "This booking changed while choosing cash payment. Refresh and try again.",
-          );
-        }
-      },
-      { isolationLevel: Prisma.TransactionIsolationLevel.Serializable },
-    );
-  } catch (error) {
-    if (
-      error instanceof Prisma.PrismaClientKnownRequestError &&
-      error.code === "P2034"
-    ) {
-      throw new Error(
-        "The booking payment changed while choosing cash. Refresh and check its status.",
-      );
-    }
-    throw error;
-  }
-
-  revalidatePath("/player/bookings");
-  revalidatePath("/player");
-  revalidatePath("/player/payments");
-  revalidatePath("/player/match-pool");
-  revalidatePath("/owner");
-  revalidatePath("/owner/booking-desk");
-  revalidatePath("/owner/revenue-analytics");
 }
 
 export async function cancelPlayerBooking(bookingId: string) {
@@ -624,6 +517,14 @@ export async function deletePlayerBooking(bookingId: string) {
   try {
     await prisma.$transaction(
       async (transaction) => {
+        const existingReview = await transaction.venueReview.findUnique({
+          where: { bookingId: booking.id },
+          select: { id: true },
+        });
+        if (existingReview) {
+          throw new Error("Bookings with a published review cannot be deleted.");
+        }
+
         if (isCancelled) {
           const currentBooking = await transaction.booking.findUnique({
             where: { id: booking.id },

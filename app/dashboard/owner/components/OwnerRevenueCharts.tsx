@@ -19,6 +19,7 @@ import type { BookingRecord } from "../ownerDashboardTypes";
 import {
   isCashPaymentCollected,
   isRecordedPayment,
+  isVerifiedEsewaBooking,
 } from "@/lib/owner-payments";
 
 interface OwnerRevenueChartsProps {
@@ -43,27 +44,37 @@ function isRecordedBooking(booking: BookingRecord) {
   return isRecordedPayment(booking);
 }
 
+function getEsewaAmount(booking: BookingRecord) {
+  return isVerifiedEsewaBooking(booking)
+    ? booking.esewaPaidAmount
+    : 0;
+}
+
+function getCashAmount(booking: BookingRecord) {
+  return isCashPaymentCollected(booking)
+    ? booking.cashBalanceAmount
+    : 0;
+}
+
 function revenueByDate(bookings: BookingRecord[]) {
   const revenue = new Map<string, number>();
-  const today = new Date();
 
   bookings
     .filter(isRecordedBooking)
     .forEach((booking) => {
-      const collectedDate =
-        isCashPaymentCollected(booking) && booking.cashCollectedAt
-          ? new Date(booking.cashCollectedAt)
-          : bookingCreatedDate(booking.createdAt, today);
-      if (!collectedDate) return;
-      const date = new Intl.DateTimeFormat("en-US", {
-        month: "short",
-        day: "numeric",
-        timeZone: "Asia/Kathmandu",
-      }).format(collectedDate);
-      revenue.set(
-        date,
-        (revenue.get(date) || 0) + booking.amount,
-      );
+      const entries = [
+        { amount: getEsewaAmount(booking), at: booking.esewaPaidAt },
+        { amount: getCashAmount(booking), at: booking.cashCollectedAt },
+      ];
+      for (const entry of entries) {
+        if (entry.amount <= 0 || !entry.at) continue;
+        const date = new Intl.DateTimeFormat("en-US", {
+          month: "short",
+          day: "numeric",
+          timeZone: "Asia/Kathmandu",
+        }).format(new Date(entry.at));
+        revenue.set(date, (revenue.get(date) || 0) + entry.amount);
+      }
     });
 
   return Array.from(revenue, ([date, amount]) => ({ date, amount }));
@@ -75,13 +86,14 @@ function revenueByPaymentMethod(bookings: BookingRecord[]) {
   bookings
     .filter(isRecordedBooking)
     .forEach((booking) => {
-      const method = isCashPaymentCollected(booking)
-        ? "Cash collected"
-        : "eSewa sandbox";
-      revenue.set(
-        method,
-        (revenue.get(method) || 0) + booking.amount,
-      );
+      const esewaAmount = getEsewaAmount(booking);
+      const cashAmount = getCashAmount(booking);
+      if (esewaAmount > 0) {
+        revenue.set("eSewa sandbox", (revenue.get("eSewa sandbox") || 0) + esewaAmount);
+      }
+      if (cashAmount > 0) {
+        revenue.set("Cash collected", (revenue.get("Cash collected") || 0) + cashAmount);
+      }
     });
 
   return Array.from(revenue, ([method, amount]) => ({ method, amount }));
@@ -111,27 +123,6 @@ const periodDays: Record<RevenuePeriod, number> = {
   "3m": 90,
 };
 
-function bookingCreatedDate(createdAt: string, today: Date) {
-  const relativeDays = createdAt.match(/^(\d+)\s+days?\s+ago$/i);
-  if (relativeDays) {
-    const date = new Date(today);
-    date.setDate(date.getDate() - Number(relativeDays[1]));
-    return date;
-  }
-  if (/^yesterday$/i.test(createdAt)) {
-    const date = new Date(today);
-    date.setDate(date.getDate() - 1);
-    return date;
-  }
-  if (/^(just now|today|\d+\s+(minutes?|mins?|hours?|hrs?)\s+ago)$/i.test(createdAt)) {
-    return new Date(today);
-  }
-
-  const parsedDate = new Date(createdAt);
-  if (Number.isNaN(parsedDate.getTime())) return null;
-  return parsedDate;
-}
-
 function dailyRevenue(bookings: BookingRecord[], period: RevenuePeriod) {
   const now = new Date();
   const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
@@ -143,17 +134,19 @@ function dailyRevenue(bookings: BookingRecord[], period: RevenuePeriod) {
   bookings
     .filter(isRecordedBooking)
     .forEach((booking) => {
-      const date =
-        isCashPaymentCollected(booking) && booking.cashCollectedAt
-          ? new Date(booking.cashCollectedAt)
-          : bookingCreatedDate(booking.createdAt, today);
-      if (!date) return;
+      const entries = [
+        { amount: getEsewaAmount(booking), at: booking.esewaPaidAt },
+        { amount: getCashAmount(booking), at: booking.cashCollectedAt },
+      ];
+      for (const entry of entries) {
+        if (entry.amount <= 0 || !entry.at) continue;
+        const date = new Date(entry.at);
+        const day = new Date(date.getFullYear(), date.getMonth(), date.getDate());
+        if (day < firstDay || day > today) continue;
 
-      const day = new Date(date.getFullYear(), date.getMonth(), date.getDate());
-      if (day < firstDay || day > today) return;
-
-      const key = `${day.getFullYear()}-${day.getMonth()}-${day.getDate()}`;
-      dailyTotals.set(key, (dailyTotals.get(key) || 0) + booking.amount);
+        const key = `${day.getFullYear()}-${day.getMonth()}-${day.getDate()}`;
+        dailyTotals.set(key, (dailyTotals.get(key) || 0) + entry.amount);
+      }
     });
 
   return Array.from({ length: days }, (_, index) => {
@@ -268,7 +261,10 @@ export function OwnerRevenueTrendChart({ bookings }: OwnerRevenueChartsProps) {
 export default function OwnerRevenueAnalytics({ bookings }: OwnerRevenueChartsProps) {
   const confirmedBookings = bookings.filter((booking) => booking.status === "CONFIRMED");
   const recordedBookings = confirmedBookings.filter(isRecordedBooking);
-  const recordedBookingValue = recordedBookings.reduce((total, booking) => total + booking.amount, 0);
+  const recordedBookingValue = recordedBookings.reduce(
+    (total, booking) => total + getEsewaAmount(booking) + getCashAmount(booking),
+    0,
+  );
   const averageBooking = recordedBookings.length > 0
     ? Math.round(recordedBookingValue / recordedBookings.length)
     : 0;

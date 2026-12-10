@@ -1,5 +1,8 @@
 import { notFound } from "next/navigation";
-import { getPublicVenueById } from "@/lib/public-venues";
+import {
+  getPublicVenueById,
+  getPublicVenueReviews,
+} from "@/lib/public-venues";
 import VenueDetailsClient from "./VenueDetailsClient";
 
 export const instant = false;
@@ -14,5 +17,7 @@ export default async function VenueDetailsPage({
 
   if (!venue) notFound();
 
-  return <VenueDetailsClient venue={venue} />;
+  const reviews = await getPublicVenueReviews(venueId);
+
+  return <VenueDetailsClient venue={venue} reviews={reviews} />;
 }

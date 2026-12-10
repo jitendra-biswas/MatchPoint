@@ -3,6 +3,8 @@ export interface OwnerPaymentRecord {
   paymentStatus: "INITIATED" | "COMPLETE" | "FAILED" | null;
   paymentMethod?: "ESEWA" | "CASH" | "REWARD" | null;
   cashPaymentStatus?: "DUE" | "PAID" | null;
+  esewaPaidAmount?: number;
+  cashBalanceAmount?: number;
 }
 
 export function isVerifiedEsewaBooking(booking: OwnerPaymentRecord) {
@@ -17,7 +19,7 @@ export function isVerifiedEsewaBooking(booking: OwnerPaymentRecord) {
 export function isCashPaymentCollected(booking: OwnerPaymentRecord) {
   return (
     booking.status === "CONFIRMED" &&
-    booking.paymentMethod === "CASH" &&
+    (booking.paymentMethod === "CASH" || booking.paymentMethod === "ESEWA") &&
     booking.cashPaymentStatus === "PAID"
   );
 }
@@ -45,6 +47,15 @@ export function getOwnerPaymentLabel(
         : "Cash due";
     }
     return "Cash status not recorded";
+  }
+  if (paymentMethod === "ESEWA" && paymentStatus === "COMPLETE") {
+    if (cashPaymentStatus === "PAID") {
+      return "eSewa advance verified; cash balance collected";
+    }
+    if (cashPaymentStatus === "DUE") {
+      return "eSewa advance verified; cash balance due";
+    }
+    return "eSewa verified (sandbox)";
   }
   if (paymentStatus === "COMPLETE") return "eSewa verified (sandbox)";
   if (paymentStatus === "INITIATED") return "eSewa processing";

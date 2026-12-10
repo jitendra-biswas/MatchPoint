@@ -15,7 +15,6 @@ import {
 import VenueShareButton from "@/app/Components/VenueShareButton";
 import EsewaPaymentButton from "./EsewaPaymentButton";
 import EsewaCheckoutStatusButton from "./EsewaCheckoutStatusButton";
-import CashPaymentButton from "./CashPaymentButton";
 import { cancelPlayerBooking, deletePlayerBooking } from "./actions";
 import { nepalNow, parseTime, formatTime } from "@/lib/booking-time";
 
@@ -28,9 +27,12 @@ export interface PlayerBookingView {
   amount: number;
   status: "PENDING" | "CONFIRMED" | "CANCELLED";
   paymentAttemptStatus: "INITIATED" | "COMPLETE" | "FAILED" | null;
+  esewaPaidAmount: number;
+  cashBalanceAmount: number;
   paymentMethod: "ESEWA" | "CASH" | "REWARD" | null;
   cashPaymentStatus: "DUE" | "PAID" | null;
   hasPaymentAttempt: boolean;
+  hasReview: boolean;
   venue: {
     id: string;
     name: string;
@@ -82,6 +84,10 @@ function formatBookingDate(value: string) {
 function formatEndTime(startTime: string, duration: number) {
   const start = parseTime(startTime);
   return start === null ? startTime : formatTime(start + duration * 60);
+}
+
+function formatNpr(amount: number) {
+  return `NPR ${amount.toLocaleString("en-NP", { maximumFractionDigits: 2 })}`;
 }
 
 export default function PlayerBookingsPanel({
@@ -162,7 +168,7 @@ export default function PlayerBookingsPanel({
     <div className="space-y-5">
       {paymentNotice === "success" && (
         <p role="status" className="rounded-xl border border-emerald-500/20 bg-emerald-500/10 p-4 text-sm text-emerald-200">
-          eSewa verified your payment and the booking is confirmed.
+          eSewa verified your payment and confirmed the booking. Any remaining cash balance is shown in your booking details.
         </p>
       )}
       {paymentNotice === "failed" && (
@@ -276,12 +282,13 @@ export default function PlayerBookingsPanel({
                 booking.paymentAttemptStatus !== "COMPLETE" &&
                 booking.cashPaymentStatus !== "PAID";
               const canDelete =
-                booking.status === "CANCELLED"
+                !booking.hasReview &&
+                (booking.status === "CANCELLED"
                   ? booking.paymentAttemptStatus !== "COMPLETE" &&
                     booking.cashPaymentStatus !== "PAID"
                   : !booking.hasPaymentAttempt &&
                     booking.paymentMethod !== "CASH" &&
-                    hasEnded(booking);
+                    hasEnded(booking));
               return (
                 <article key={booking.id} className="flex flex-col gap-4 p-4 sm:p-5 md:flex-row md:items-center">
                   <Link
@@ -351,7 +358,11 @@ export default function PlayerBookingsPanel({
                               ? "Cancelled · cash not collected"
                               : "Cash due at venue"
                           : booking.paymentAttemptStatus === "COMPLETE"
-                          ? "Paid with eSewa"
+                            ? booking.cashPaymentStatus === "DUE"
+                              ? `eSewa advance paid ${formatNpr(booking.esewaPaidAmount)} · cash balance due ${formatNpr(booking.cashBalanceAmount)}`
+                              : booking.cashPaymentStatus === "PAID"
+                                ? `eSewa advance paid ${formatNpr(booking.esewaPaidAmount)} · cash balance collected`
+                                : "Paid with eSewa"
                           : booking.status === "PENDING"
                             ? "Payment required"
                             : "No online payment"}
@@ -365,13 +376,6 @@ export default function PlayerBookingsPanel({
                             checking={booking.paymentAttemptStatus === "INITIATED"}
                             className="rounded-lg bg-[#B7F34A] px-3 py-2 text-[10px] font-bold text-zinc-950 transition hover:bg-[#c9ff65] disabled:opacity-50"
                           />
-                          {booking.paymentAttemptStatus !== "INITIATED" && (
-                            <CashPaymentButton
-                              bookingId={booking.id}
-                              amount={booking.amount}
-                              className="rounded-lg border border-zinc-700 px-3 py-2 text-[10px] font-bold text-zinc-200 transition hover:border-[#B7F34A]/60 disabled:opacity-50"
-                            />
-                          )}
                         </>
                       )}
                       <VenueShareButton

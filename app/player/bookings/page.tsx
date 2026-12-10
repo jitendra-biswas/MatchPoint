@@ -2,6 +2,10 @@ import { currentUser } from "@clerk/nextjs/server";
 import { redirect } from "next/navigation";
 import { connection } from "next/server";
 import { prisma } from "@/lib/prisma";
+import {
+  calculateCashBalance,
+  sumCompletedEsewaPayments,
+} from "@/lib/payment-amounts";
 import PlayerDashboardShell from "../PlayerDashboardShell";
 import PlayerBookingsPanel from "./PlayerBookingsPanel";
 
@@ -25,9 +29,9 @@ export default async function PlayerBookingsPage({
       },
       paymentAttempts: {
         orderBy: { createdAt: "desc" },
-        take: 1,
-        select: { status: true },
+        select: { status: true, amount: true },
       },
+      venueReview: { select: { id: true } },
     },
     orderBy: [{ bookingDate: "desc" }, { startTime: "desc" }],
   });
@@ -49,9 +53,19 @@ export default async function PlayerBookingsPage({
           amount: Number(booking.amount),
           status: booking.status,
           paymentAttemptStatus: booking.paymentAttempts[0]?.status ?? null,
+          esewaPaidAmount: Number(
+            sumCompletedEsewaPayments(booking.paymentAttempts),
+          ),
+          cashBalanceAmount: Number(
+            calculateCashBalance(
+              booking.amount,
+              sumCompletedEsewaPayments(booking.paymentAttempts),
+            ),
+          ),
           paymentMethod: booking.paymentMethod,
           cashPaymentStatus: booking.cashPaymentStatus,
           hasPaymentAttempt: booking.paymentAttempts.length > 0,
+          hasReview: booking.venueReview !== null,
           venue: booking.venue,
         }))}
       />

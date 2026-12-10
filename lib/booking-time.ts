@@ -104,6 +104,28 @@ export function isBookingStarted(
   );
 }
 
+export function isBookingFinished(
+  bookingDate: string,
+  startTime: string,
+  duration: number,
+  now: { date: string; minutes: number } = nepalNow(),
+) {
+  const start = parseTime(startTime);
+  if (
+    !isValidDateKey(bookingDate) ||
+    start === null ||
+    !Number.isInteger(duration) ||
+    duration < 1
+  ) {
+    return false;
+  }
+
+  return (
+    bookingDate < now.date ||
+    (bookingDate === now.date && start + duration * 60 <= now.minutes)
+  );
+}
+
 export function makeBookableStartTimes(
   duration: number,
   bookingDate: string,

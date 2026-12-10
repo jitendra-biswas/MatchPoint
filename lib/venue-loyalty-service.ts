@@ -17,6 +17,10 @@ function qualifyingPaidBookingWhere(userId: string, venueId: string) {
       {
         paymentMethod: "ESEWA" as const,
         paymentAttempts: { some: { status: "COMPLETE" as const } },
+        OR: [
+          { cashPaymentStatus: null },
+          { cashPaymentStatus: "PAID" as const },
+        ],
       },
       {
         paymentMethod: "CASH" as const,
@@ -65,7 +69,9 @@ export async function grantLoyaltyRewardForBooking(
 
   const isPaid =
     (booking.paymentMethod === "ESEWA" &&
-      booking.paymentAttempts.length > 0) ||
+      booking.paymentAttempts.length > 0 &&
+      (booking.cashPaymentStatus === null ||
+        booking.cashPaymentStatus === "PAID")) ||
     (booking.paymentMethod === "CASH" &&
       booking.cashPaymentStatus === "PAID");
   if (!isPaid) return false;

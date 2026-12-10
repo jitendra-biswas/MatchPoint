@@ -30,12 +30,14 @@ export type BookingCheckoutAvgAggregateOutputType = {
   duration: number | null
   courtNumber: number | null
   amount: runtime.Decimal | null
+  bookingAmount: runtime.Decimal | null
 }
 
 export type BookingCheckoutSumAggregateOutputType = {
   duration: number | null
   courtNumber: number | null
   amount: runtime.Decimal | null
+  bookingAmount: runtime.Decimal | null
 }
 
 export type BookingCheckoutMinAggregateOutputType = {
@@ -47,6 +49,7 @@ export type BookingCheckoutMinAggregateOutputType = {
   duration: number | null
   courtNumber: number | null
   amount: runtime.Decimal | null
+  bookingAmount: runtime.Decimal | null
   transactionUuid: string | null
   productCode: string | null
   status: $Enums.BookingCheckoutStatus | null
@@ -67,6 +70,7 @@ export type BookingCheckoutMaxAggregateOutputType = {
   duration: number | null
   courtNumber: number | null
   amount: runtime.Decimal | null
+  bookingAmount: runtime.Decimal | null
   transactionUuid: string | null
   productCode: string | null
   status: $Enums.BookingCheckoutStatus | null
@@ -87,6 +91,7 @@ export type BookingCheckoutCountAggregateOutputType = {
   duration: number
   courtNumber: number
   amount: number
+  bookingAmount: number
   transactionUuid: number
   productCode: number
   status: number
@@ -104,12 +109,14 @@ export type BookingCheckoutAvgAggregateInputType = {
   duration?: true
   courtNumber?: true
   amount?: true
+  bookingAmount?: true
 }
 
 export type BookingCheckoutSumAggregateInputType = {
   duration?: true
   courtNumber?: true
   amount?: true
+  bookingAmount?: true
 }
 
 export type BookingCheckoutMinAggregateInputType = {
@@ -121,6 +128,7 @@ export type BookingCheckoutMinAggregateInputType = {
   duration?: true
   courtNumber?: true
   amount?: true
+  bookingAmount?: true
   transactionUuid?: true
   productCode?: true
   status?: true
@@ -141,6 +149,7 @@ export type BookingCheckoutMaxAggregateInputType = {
   duration?: true
   courtNumber?: true
   amount?: true
+  bookingAmount?: true
   transactionUuid?: true
   productCode?: true
   status?: true
@@ -161,6 +170,7 @@ export type BookingCheckoutCountAggregateInputType = {
   duration?: true
   courtNumber?: true
   amount?: true
+  bookingAmount?: true
   transactionUuid?: true
   productCode?: true
   status?: true
@@ -268,6 +278,7 @@ export type BookingCheckoutGroupByOutputType = {
   duration: number
   courtNumber: number
   amount: runtime.Decimal
+  bookingAmount: runtime.Decimal
   transactionUuid: string
   productCode: string
   status: $Enums.BookingCheckoutStatus
@@ -311,6 +322,7 @@ export type BookingCheckoutWhereInput = {
   duration?: Prisma.IntFilter<"BookingCheckout"> | number
   courtNumber?: Prisma.IntFilter<"BookingCheckout"> | number
   amount?: Prisma.DecimalFilter<"BookingCheckout"> | runtime.Decimal | runtime.DecimalJsLike | number | string
+  bookingAmount?: Prisma.DecimalFilter<"BookingCheckout"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   transactionUuid?: Prisma.StringFilter<"BookingCheckout"> | string
   productCode?: Prisma.StringFilter<"BookingCheckout"> | string
   status?: Prisma.EnumBookingCheckoutStatusFilter<"BookingCheckout"> | $Enums.BookingCheckoutStatus
@@ -334,6 +346,7 @@ export type BookingCheckoutOrderByWithRelationInput = {
   duration?: Prisma.SortOrder
   courtNumber?: Prisma.SortOrder
   amount?: Prisma.SortOrder
+  bookingAmount?: Prisma.SortOrder
   transactionUuid?: Prisma.SortOrder
   productCode?: Prisma.SortOrder
   status?: Prisma.SortOrder
@@ -362,6 +375,7 @@ export type BookingCheckoutWhereUniqueInput = Prisma.AtLeast<{
   duration?: Prisma.IntFilter<"BookingCheckout"> | number
   courtNumber?: Prisma.IntFilter<"BookingCheckout"> | number
   amount?: Prisma.DecimalFilter<"BookingCheckout"> | runtime.Decimal | runtime.DecimalJsLike | number | string
+  bookingAmount?: Prisma.DecimalFilter<"BookingCheckout"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   productCode?: Prisma.StringFilter<"BookingCheckout"> | string
   status?: Prisma.EnumBookingCheckoutStatusFilter<"BookingCheckout"> | $Enums.BookingCheckoutStatus
   referenceId?: Prisma.StringNullableFilter<"BookingCheckout"> | string | null
@@ -383,6 +397,7 @@ export type BookingCheckoutOrderByWithAggregationInput = {
   duration?: Prisma.SortOrder
   courtNumber?: Prisma.SortOrder
   amount?: Prisma.SortOrder
+  bookingAmount?: Prisma.SortOrder
   transactionUuid?: Prisma.SortOrder
   productCode?: Prisma.SortOrder
   status?: Prisma.SortOrder
@@ -411,6 +426,7 @@ export type BookingCheckoutScalarWhereWithAggregatesInput = {
   duration?: Prisma.IntWithAggregatesFilter<"BookingCheckout"> | number
   courtNumber?: Prisma.IntWithAggregatesFilter<"BookingCheckout"> | number
   amount?: Prisma.DecimalWithAggregatesFilter<"BookingCheckout"> | runtime.Decimal | runtime.DecimalJsLike | number | string
+  bookingAmount?: Prisma.DecimalWithAggregatesFilter<"BookingCheckout"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   transactionUuid?: Prisma.StringWithAggregatesFilter<"BookingCheckout"> | string
   productCode?: Prisma.StringWithAggregatesFilter<"BookingCheckout"> | string
   status?: Prisma.EnumBookingCheckoutStatusWithAggregatesFilter<"BookingCheckout"> | $Enums.BookingCheckoutStatus
@@ -429,6 +445,7 @@ export type BookingCheckoutCreateInput = {
   duration: number
   courtNumber: number
   amount: runtime.Decimal | runtime.DecimalJsLike | number | string
+  bookingAmount: runtime.Decimal | runtime.DecimalJsLike | number | string
   transactionUuid: string
   productCode: string
   status?: $Enums.BookingCheckoutStatus
@@ -451,6 +468,7 @@ export type BookingCheckoutUncheckedCreateInput = {
   duration: number
   courtNumber: number
   amount: runtime.Decimal | runtime.DecimalJsLike | number | string
+  bookingAmount: runtime.Decimal | runtime.DecimalJsLike | number | string
   transactionUuid: string
   productCode: string
   status?: $Enums.BookingCheckoutStatus
@@ -469,6 +487,7 @@ export type BookingCheckoutUpdateInput = {
   duration?: Prisma.IntFieldUpdateOperationsInput | number
   courtNumber?: Prisma.IntFieldUpdateOperationsInput | number
   amount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  bookingAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   transactionUuid?: Prisma.StringFieldUpdateOperationsInput | string
   productCode?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumBookingCheckoutStatusFieldUpdateOperationsInput | $Enums.BookingCheckoutStatus
@@ -491,6 +510,7 @@ export type BookingCheckoutUncheckedUpdateInput = {
   duration?: Prisma.IntFieldUpdateOperationsInput | number
   courtNumber?: Prisma.IntFieldUpdateOperationsInput | number
   amount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  bookingAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   transactionUuid?: Prisma.StringFieldUpdateOperationsInput | string
   productCode?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumBookingCheckoutStatusFieldUpdateOperationsInput | $Enums.BookingCheckoutStatus
@@ -511,6 +531,7 @@ export type BookingCheckoutCreateManyInput = {
   duration: number
   courtNumber: number
   amount: runtime.Decimal | runtime.DecimalJsLike | number | string
+  bookingAmount: runtime.Decimal | runtime.DecimalJsLike | number | string
   transactionUuid: string
   productCode: string
   status?: $Enums.BookingCheckoutStatus
@@ -529,6 +550,7 @@ export type BookingCheckoutUpdateManyMutationInput = {
   duration?: Prisma.IntFieldUpdateOperationsInput | number
   courtNumber?: Prisma.IntFieldUpdateOperationsInput | number
   amount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  bookingAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   transactionUuid?: Prisma.StringFieldUpdateOperationsInput | string
   productCode?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumBookingCheckoutStatusFieldUpdateOperationsInput | $Enums.BookingCheckoutStatus
@@ -548,6 +570,7 @@ export type BookingCheckoutUncheckedUpdateManyInput = {
   duration?: Prisma.IntFieldUpdateOperationsInput | number
   courtNumber?: Prisma.IntFieldUpdateOperationsInput | number
   amount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  bookingAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   transactionUuid?: Prisma.StringFieldUpdateOperationsInput | string
   productCode?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumBookingCheckoutStatusFieldUpdateOperationsInput | $Enums.BookingCheckoutStatus
@@ -583,6 +606,7 @@ export type BookingCheckoutCountOrderByAggregateInput = {
   duration?: Prisma.SortOrder
   courtNumber?: Prisma.SortOrder
   amount?: Prisma.SortOrder
+  bookingAmount?: Prisma.SortOrder
   transactionUuid?: Prisma.SortOrder
   productCode?: Prisma.SortOrder
   status?: Prisma.SortOrder
@@ -598,6 +622,7 @@ export type BookingCheckoutAvgOrderByAggregateInput = {
   duration?: Prisma.SortOrder
   courtNumber?: Prisma.SortOrder
   amount?: Prisma.SortOrder
+  bookingAmount?: Prisma.SortOrder
 }
 
 export type BookingCheckoutMaxOrderByAggregateInput = {
@@ -609,6 +634,7 @@ export type BookingCheckoutMaxOrderByAggregateInput = {
   duration?: Prisma.SortOrder
   courtNumber?: Prisma.SortOrder
   amount?: Prisma.SortOrder
+  bookingAmount?: Prisma.SortOrder
   transactionUuid?: Prisma.SortOrder
   productCode?: Prisma.SortOrder
   status?: Prisma.SortOrder
@@ -629,6 +655,7 @@ export type BookingCheckoutMinOrderByAggregateInput = {
   duration?: Prisma.SortOrder
   courtNumber?: Prisma.SortOrder
   amount?: Prisma.SortOrder
+  bookingAmount?: Prisma.SortOrder
   transactionUuid?: Prisma.SortOrder
   productCode?: Prisma.SortOrder
   status?: Prisma.SortOrder
@@ -644,6 +671,7 @@ export type BookingCheckoutSumOrderByAggregateInput = {
   duration?: Prisma.SortOrder
   courtNumber?: Prisma.SortOrder
   amount?: Prisma.SortOrder
+  bookingAmount?: Prisma.SortOrder
 }
 
 export type BookingCheckoutCreateNestedManyWithoutUserInput = {
@@ -773,6 +801,7 @@ export type BookingCheckoutCreateWithoutUserInput = {
   duration: number
   courtNumber: number
   amount: runtime.Decimal | runtime.DecimalJsLike | number | string
+  bookingAmount: runtime.Decimal | runtime.DecimalJsLike | number | string
   transactionUuid: string
   productCode: string
   status?: $Enums.BookingCheckoutStatus
@@ -793,6 +822,7 @@ export type BookingCheckoutUncheckedCreateWithoutUserInput = {
   duration: number
   courtNumber: number
   amount: runtime.Decimal | runtime.DecimalJsLike | number | string
+  bookingAmount: runtime.Decimal | runtime.DecimalJsLike | number | string
   transactionUuid: string
   productCode: string
   status?: $Enums.BookingCheckoutStatus
@@ -842,6 +872,7 @@ export type BookingCheckoutScalarWhereInput = {
   duration?: Prisma.IntFilter<"BookingCheckout"> | number
   courtNumber?: Prisma.IntFilter<"BookingCheckout"> | number
   amount?: Prisma.DecimalFilter<"BookingCheckout"> | runtime.Decimal | runtime.DecimalJsLike | number | string
+  bookingAmount?: Prisma.DecimalFilter<"BookingCheckout"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   transactionUuid?: Prisma.StringFilter<"BookingCheckout"> | string
   productCode?: Prisma.StringFilter<"BookingCheckout"> | string
   status?: Prisma.EnumBookingCheckoutStatusFilter<"BookingCheckout"> | $Enums.BookingCheckoutStatus
@@ -860,6 +891,7 @@ export type BookingCheckoutCreateWithoutVenueInput = {
   duration: number
   courtNumber: number
   amount: runtime.Decimal | runtime.DecimalJsLike | number | string
+  bookingAmount: runtime.Decimal | runtime.DecimalJsLike | number | string
   transactionUuid: string
   productCode: string
   status?: $Enums.BookingCheckoutStatus
@@ -880,6 +912,7 @@ export type BookingCheckoutUncheckedCreateWithoutVenueInput = {
   duration: number
   courtNumber: number
   amount: runtime.Decimal | runtime.DecimalJsLike | number | string
+  bookingAmount: runtime.Decimal | runtime.DecimalJsLike | number | string
   transactionUuid: string
   productCode: string
   status?: $Enums.BookingCheckoutStatus
@@ -924,6 +957,7 @@ export type BookingCheckoutCreateWithoutBookingInput = {
   duration: number
   courtNumber: number
   amount: runtime.Decimal | runtime.DecimalJsLike | number | string
+  bookingAmount: runtime.Decimal | runtime.DecimalJsLike | number | string
   transactionUuid: string
   productCode: string
   status?: $Enums.BookingCheckoutStatus
@@ -945,6 +979,7 @@ export type BookingCheckoutUncheckedCreateWithoutBookingInput = {
   duration: number
   courtNumber: number
   amount: runtime.Decimal | runtime.DecimalJsLike | number | string
+  bookingAmount: runtime.Decimal | runtime.DecimalJsLike | number | string
   transactionUuid: string
   productCode: string
   status?: $Enums.BookingCheckoutStatus
@@ -978,6 +1013,7 @@ export type BookingCheckoutUpdateWithoutBookingInput = {
   duration?: Prisma.IntFieldUpdateOperationsInput | number
   courtNumber?: Prisma.IntFieldUpdateOperationsInput | number
   amount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  bookingAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   transactionUuid?: Prisma.StringFieldUpdateOperationsInput | string
   productCode?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumBookingCheckoutStatusFieldUpdateOperationsInput | $Enums.BookingCheckoutStatus
@@ -999,6 +1035,7 @@ export type BookingCheckoutUncheckedUpdateWithoutBookingInput = {
   duration?: Prisma.IntFieldUpdateOperationsInput | number
   courtNumber?: Prisma.IntFieldUpdateOperationsInput | number
   amount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  bookingAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   transactionUuid?: Prisma.StringFieldUpdateOperationsInput | string
   productCode?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumBookingCheckoutStatusFieldUpdateOperationsInput | $Enums.BookingCheckoutStatus
@@ -1017,6 +1054,7 @@ export type BookingCheckoutCreateManyUserInput = {
   duration: number
   courtNumber: number
   amount: runtime.Decimal | runtime.DecimalJsLike | number | string
+  bookingAmount: runtime.Decimal | runtime.DecimalJsLike | number | string
   transactionUuid: string
   productCode: string
   status?: $Enums.BookingCheckoutStatus
@@ -1035,6 +1073,7 @@ export type BookingCheckoutUpdateWithoutUserInput = {
   duration?: Prisma.IntFieldUpdateOperationsInput | number
   courtNumber?: Prisma.IntFieldUpdateOperationsInput | number
   amount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  bookingAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   transactionUuid?: Prisma.StringFieldUpdateOperationsInput | string
   productCode?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumBookingCheckoutStatusFieldUpdateOperationsInput | $Enums.BookingCheckoutStatus
@@ -1055,6 +1094,7 @@ export type BookingCheckoutUncheckedUpdateWithoutUserInput = {
   duration?: Prisma.IntFieldUpdateOperationsInput | number
   courtNumber?: Prisma.IntFieldUpdateOperationsInput | number
   amount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  bookingAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   transactionUuid?: Prisma.StringFieldUpdateOperationsInput | string
   productCode?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumBookingCheckoutStatusFieldUpdateOperationsInput | $Enums.BookingCheckoutStatus
@@ -1074,6 +1114,7 @@ export type BookingCheckoutUncheckedUpdateManyWithoutUserInput = {
   duration?: Prisma.IntFieldUpdateOperationsInput | number
   courtNumber?: Prisma.IntFieldUpdateOperationsInput | number
   amount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  bookingAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   transactionUuid?: Prisma.StringFieldUpdateOperationsInput | string
   productCode?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumBookingCheckoutStatusFieldUpdateOperationsInput | $Enums.BookingCheckoutStatus
@@ -1093,6 +1134,7 @@ export type BookingCheckoutCreateManyVenueInput = {
   duration: number
   courtNumber: number
   amount: runtime.Decimal | runtime.DecimalJsLike | number | string
+  bookingAmount: runtime.Decimal | runtime.DecimalJsLike | number | string
   transactionUuid: string
   productCode: string
   status?: $Enums.BookingCheckoutStatus
@@ -1111,6 +1153,7 @@ export type BookingCheckoutUpdateWithoutVenueInput = {
   duration?: Prisma.IntFieldUpdateOperationsInput | number
   courtNumber?: Prisma.IntFieldUpdateOperationsInput | number
   amount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  bookingAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   transactionUuid?: Prisma.StringFieldUpdateOperationsInput | string
   productCode?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumBookingCheckoutStatusFieldUpdateOperationsInput | $Enums.BookingCheckoutStatus
@@ -1131,6 +1174,7 @@ export type BookingCheckoutUncheckedUpdateWithoutVenueInput = {
   duration?: Prisma.IntFieldUpdateOperationsInput | number
   courtNumber?: Prisma.IntFieldUpdateOperationsInput | number
   amount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  bookingAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   transactionUuid?: Prisma.StringFieldUpdateOperationsInput | string
   productCode?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumBookingCheckoutStatusFieldUpdateOperationsInput | $Enums.BookingCheckoutStatus
@@ -1150,6 +1194,7 @@ export type BookingCheckoutUncheckedUpdateManyWithoutVenueInput = {
   duration?: Prisma.IntFieldUpdateOperationsInput | number
   courtNumber?: Prisma.IntFieldUpdateOperationsInput | number
   amount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  bookingAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   transactionUuid?: Prisma.StringFieldUpdateOperationsInput | string
   productCode?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumBookingCheckoutStatusFieldUpdateOperationsInput | $Enums.BookingCheckoutStatus
@@ -1172,6 +1217,7 @@ export type BookingCheckoutSelect<ExtArgs extends runtime.Types.Extensions.Inter
   duration?: boolean
   courtNumber?: boolean
   amount?: boolean
+  bookingAmount?: boolean
   transactionUuid?: boolean
   productCode?: boolean
   status?: boolean
@@ -1195,6 +1241,7 @@ export type BookingCheckoutSelectCreateManyAndReturn<ExtArgs extends runtime.Typ
   duration?: boolean
   courtNumber?: boolean
   amount?: boolean
+  bookingAmount?: boolean
   transactionUuid?: boolean
   productCode?: boolean
   status?: boolean
@@ -1218,6 +1265,7 @@ export type BookingCheckoutSelectUpdateManyAndReturn<ExtArgs extends runtime.Typ
   duration?: boolean
   courtNumber?: boolean
   amount?: boolean
+  bookingAmount?: boolean
   transactionUuid?: boolean
   productCode?: boolean
   status?: boolean
@@ -1241,6 +1289,7 @@ export type BookingCheckoutSelectScalar = {
   duration?: boolean
   courtNumber?: boolean
   amount?: boolean
+  bookingAmount?: boolean
   transactionUuid?: boolean
   productCode?: boolean
   status?: boolean
@@ -1252,7 +1301,7 @@ export type BookingCheckoutSelectScalar = {
   updatedAt?: boolean
 }
 
-export type BookingCheckoutOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "userId" | "venueId" | "bookingDate" | "startTime" | "duration" | "courtNumber" | "amount" | "transactionUuid" | "productCode" | "status" | "referenceId" | "lastCheckedAt" | "expiresAt" | "bookingId" | "createdAt" | "updatedAt", ExtArgs["result"]["bookingCheckout"]>
+export type BookingCheckoutOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "userId" | "venueId" | "bookingDate" | "startTime" | "duration" | "courtNumber" | "amount" | "bookingAmount" | "transactionUuid" | "productCode" | "status" | "referenceId" | "lastCheckedAt" | "expiresAt" | "bookingId" | "createdAt" | "updatedAt", ExtArgs["result"]["bookingCheckout"]>
 export type BookingCheckoutInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   venue?: boolean | Prisma.VenueDefaultArgs<ExtArgs>
@@ -1285,6 +1334,7 @@ export type $BookingCheckoutPayload<ExtArgs extends runtime.Types.Extensions.Int
     duration: number
     courtNumber: number
     amount: runtime.Decimal
+    bookingAmount: runtime.Decimal
     transactionUuid: string
     productCode: string
     status: $Enums.BookingCheckoutStatus
@@ -1728,6 +1778,7 @@ export interface BookingCheckoutFieldRefs {
   readonly duration: Prisma.FieldRef<"BookingCheckout", 'Int'>
   readonly courtNumber: Prisma.FieldRef<"BookingCheckout", 'Int'>
   readonly amount: Prisma.FieldRef<"BookingCheckout", 'Decimal'>
+  readonly bookingAmount: Prisma.FieldRef<"BookingCheckout", 'Decimal'>
   readonly transactionUuid: Prisma.FieldRef<"BookingCheckout", 'String'>
   readonly productCode: Prisma.FieldRef<"BookingCheckout", 'String'>
   readonly status: Prisma.FieldRef<"BookingCheckout", 'BookingCheckoutStatus'>

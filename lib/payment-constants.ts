@@ -1,0 +1,1 @@
+export const ESEWA_ADVANCE_PERCENT = 50;

@@ -3,6 +3,7 @@
 import { randomUUID } from "node:crypto";
 import { Prisma } from "@/app/generated/prisma/client";
 import { ensurePlayerAccount } from "@/lib/player-account";
+import { calculateEsewaAdvance } from "@/lib/payment-amounts";
 import {
   createEsewaCheckout,
 } from "@/lib/esewa-payment";
@@ -55,7 +56,8 @@ export async function startEsewaPayment(bookingId: string) {
   }
 
   const transactionUuid = randomUUID();
-  const checkout = createEsewaCheckout(booking.amount, transactionUuid);
+  const amount = calculateEsewaAdvance(booking.amount);
+  const checkout = createEsewaCheckout(amount, transactionUuid);
 
   try {
     await prisma.$transaction(
@@ -94,7 +96,7 @@ export async function startEsewaPayment(bookingId: string) {
             bookingId: booking.id,
             transactionUuid,
             productCode: checkout.fields.product_code,
-            amount: booking.amount.toFixed(2),
+            amount: amount.toFixed(2),
           },
         });
       },

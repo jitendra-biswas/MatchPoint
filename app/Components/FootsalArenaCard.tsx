@@ -49,9 +49,15 @@ const FootsalArenaCard = ({
         {/* Rating Badge */}
         {arena.rating !== undefined && (
           <div className="absolute bottom-3 right-3 flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#0C1114]/80 backdrop-blur-md border border-white/10 text-xs font-bold text-white">
-            <BsStarFill className="text-amber-400 text-xs" />
-            <span>{arena.rating}</span>
-            {arena.reviewsCount !== undefined && (
+            {arena.reviewsCount ? (
+              <>
+                <BsStarFill className="text-amber-400 text-xs" />
+                <span>{arena.rating.toFixed(1)}</span>
+              </>
+            ) : (
+              <span className="font-medium text-zinc-300">No reviews</span>
+            )}
+            {arena.reviewsCount !== undefined && arena.reviewsCount > 0 && (
               <span className="text-zinc-400 font-normal text-[10px]">
                 ({arena.reviewsCount})
               </span>

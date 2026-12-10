@@ -65,6 +65,19 @@ describe("owner payment reporting", () => {
       getOwnerPaymentLabel(null, "CASH", "DUE", "CANCELLED"),
       "Cash not collected (cancelled)",
     );
+
+    const advanceBooking = {
+      status: "CONFIRMED",
+      paymentStatus: "COMPLETE" as const,
+      paymentMethod: "ESEWA" as const,
+      cashPaymentStatus: "PAID" as const,
+    };
+    assert.equal(isCashPaymentCollected(advanceBooking), true);
+    assert.equal(isRecordedPayment(advanceBooking), true);
+    assert.equal(
+      getOwnerPaymentLabel("COMPLETE", "ESEWA", "DUE"),
+      "eSewa advance verified; cash balance due",
+    );
   });
 
   it("labels reward bookings without counting them as collected payments", () => {

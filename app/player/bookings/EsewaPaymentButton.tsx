@@ -7,6 +7,7 @@ import {
   checkEsewaBookingPayment,
   startEsewaPayment,
 } from "./payment-actions";
+import { ESEWA_ADVANCE_PERCENT } from "@/lib/payment-constants";
 
 export default function EsewaPaymentButton({
   bookingId,
@@ -25,7 +26,7 @@ export default function EsewaPaymentButton({
     try {
       const result = await startEsewaPayment(bookingId);
       if (result.status === "COMPLETE") {
-        toast.success("Payment verified and booking confirmed.");
+        toast.success("eSewa payment verified and booking confirmed.");
         router.refresh();
         return;
       }
@@ -54,7 +55,7 @@ export default function EsewaPaymentButton({
     try {
       const result = await checkEsewaBookingPayment(bookingId);
       if (result.status === "COMPLETE") {
-        toast.success("Payment verified and booking confirmed.");
+        toast.success("eSewa payment verified and booking confirmed.");
         router.refresh();
       } else if (result.status === "FAILED") {
         toast.error("The payment was not completed. You can try again.");
@@ -87,7 +88,7 @@ export default function EsewaPaymentButton({
           : "Connecting..."
         : checking
           ? "Check payment status"
-          : "Pay with eSewa"}
+          : `Pay ${ESEWA_ADVANCE_PERCENT}% advance with eSewa`}
     </button>
   );
 }

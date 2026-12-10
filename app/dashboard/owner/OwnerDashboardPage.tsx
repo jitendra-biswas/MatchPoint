@@ -1,5 +1,9 @@
 import { connection } from "next/server";
 import { prisma } from "@/lib/prisma";
+import {
+  calculateCashBalance,
+  sumCompletedEsewaPayments,
+} from "@/lib/payment-amounts";
 import { formatTime, formatTimeLabel, nepalNow } from "@/lib/booking-time";
 import { requireAppRolePage } from "@/lib/app-authorization";
 import OwnerDashboardClient from "./OwnerDashboardClient";
@@ -42,8 +46,7 @@ export default async function OwnerDashboardPage({
       venue: { select: { name: true, courtType: true } },
       paymentAttempts: {
         orderBy: { createdAt: "desc" },
-        take: 1,
-        select: { status: true },
+        select: { status: true, amount: true, updatedAt: true },
       },
     },
     orderBy: [{ bookingDate: "desc" }, { startTime: "desc" }],
@@ -115,6 +118,19 @@ export default async function OwnerDashboardPage({
         timeSlot: `${formatTimeLabel(booking.startTime)} - ${formatTimeLabel(formatTime(endMinutes))}`,
         duration: booking.duration,
         amount: Number(booking.amount),
+        esewaPaidAmount: Number(
+          sumCompletedEsewaPayments(booking.paymentAttempts),
+        ),
+        cashBalanceAmount: Number(
+          calculateCashBalance(
+            booking.amount,
+            sumCompletedEsewaPayments(booking.paymentAttempts),
+          ),
+        ),
+        esewaPaidAt:
+          booking.paymentAttempts.find(
+            (attempt) => attempt.status === "COMPLETE",
+          )?.updatedAt.toISOString() ?? null,
         paymentStatus: booking.paymentAttempts[0]?.status ?? null,
         paymentMethod: booking.paymentMethod,
         cashPaymentStatus: booking.cashPaymentStatus,

@@ -53,6 +53,9 @@ export interface BookingRecord {
   timeSlot: string;
   duration: number;
   amount: number;
+  esewaPaidAmount: number;
+  cashBalanceAmount: number;
+  esewaPaidAt: string | null;
   paymentStatus: "INITIATED" | "COMPLETE" | "FAILED" | null;
   paymentMethod: "ESEWA" | "CASH" | "REWARD" | null;
   cashPaymentStatus: "DUE" | "PAID" | null;

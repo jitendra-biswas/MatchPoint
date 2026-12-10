@@ -5,6 +5,10 @@ import AnalyticsCharts from "./analytics-charts";
 import { prisma } from "@/lib/prisma";
 import { nepalNow } from "@/lib/booking-time";
 import {
+  calculateCashBalance,
+  sumCompletedEsewaPayments,
+} from "@/lib/payment-amounts";
+import {
   LuBuilding2,
   LuCalendarCheck,
   LuCircleDollarSign,
@@ -58,7 +62,9 @@ export default async function AdminAnalyticsPage() {
     bookingsThisMonth,
     bookingActivityByDate,
     bookingStatusCounts,
-    monthlyPaymentTotals,
+    monthlyEsewaTotals,
+    unlinkedEsewaPayments,
+    cashPaymentRecords,
   ] = await Promise.all([
     clerk.users.getUserList({ limit: 1 }),
     clerk.users.getUserList({
@@ -97,6 +103,37 @@ export default async function AdminAnalyticsPage() {
         }),
       ),
     ),
+    prisma.bookingCheckout.findMany({
+      where: {
+        OR: [
+          { status: "BOOKING_INACTIVE" },
+          { status: "COMPLETE", bookingId: null },
+        ],
+        updatedAt: {
+          gte: nepalMidnight(monthRanges[0].start),
+          lt: nepalMidnight(monthRanges[monthRanges.length - 1].end),
+        },
+      },
+      select: { amount: true, updatedAt: true },
+    }),
+    prisma.booking.findMany({
+      where: {
+        status: "CONFIRMED",
+        cashPaymentStatus: "PAID",
+        cashCollectedAt: {
+          gte: nepalMidnight(monthRanges[0].start),
+          lt: nepalMidnight(monthRanges[monthRanges.length - 1].end),
+        },
+      },
+      select: {
+        amount: true,
+        cashCollectedAt: true,
+        paymentAttempts: {
+          where: { status: "COMPLETE" },
+          select: { amount: true, status: true },
+        },
+      },
+    }),
   ]);
 
   const bookingCountsByDate = new Map(
@@ -127,16 +164,47 @@ export default async function AdminAnalyticsPage() {
     value: _count._all,
     color: statusColors[status],
   }));
+  const cashAmountsByMonth = monthRanges.map(() => 0);
+  const unlinkedEsewaAmountsByMonth = monthRanges.map(() => 0);
+  for (const checkout of unlinkedEsewaPayments) {
+    const monthIndex = monthRanges.findIndex(
+      ({ start, end }) =>
+        checkout.updatedAt >= nepalMidnight(start) &&
+        checkout.updatedAt < nepalMidnight(end),
+    );
+    if (monthIndex >= 0) {
+      unlinkedEsewaAmountsByMonth[monthIndex] += Number(checkout.amount);
+    }
+  }
+  for (const booking of cashPaymentRecords) {
+    const cashCollectedAt = booking.cashCollectedAt;
+    if (!cashCollectedAt) continue;
+    const monthIndex = monthRanges.findIndex(
+      ({ start, end }) =>
+        cashCollectedAt >= nepalMidnight(start) &&
+        cashCollectedAt < nepalMidnight(end),
+    );
+    if (monthIndex < 0) continue;
+    const cashBalance = calculateCashBalance(
+      booking.amount,
+      sumCompletedEsewaPayments(booking.paymentAttempts),
+    );
+    cashAmountsByMonth[monthIndex] += Number(cashBalance);
+  }
   const monthlyPayments = monthRanges.map(({ start }, index) => ({
     month: new Intl.DateTimeFormat("en-US", {
       month: "short",
       year: "2-digit",
       timeZone: "UTC",
     }).format(new Date(`${start}T12:00:00.000Z`)),
-    amount: Number(monthlyPaymentTotals[index]._sum.amount ?? 0),
+    esewaAmount:
+      Number(monthlyEsewaTotals[index]._sum.amount ?? 0) +
+      unlinkedEsewaAmountsByMonth[index],
+    cashAmount: cashAmountsByMonth[index],
   }));
-  const paymentsThisMonth =
-    monthlyPayments[monthlyPayments.length - 1]?.amount ?? 0;
+  const currentMonthPayments = monthlyPayments[monthlyPayments.length - 1];
+  const paymentsThisMonth = currentMonthPayments?.esewaAmount ?? 0;
+  const cashThisMonth = currentMonthPayments?.cashAmount ?? 0;
   const metrics = [
     {
       label: "Bookings scheduled this month",
@@ -148,9 +216,16 @@ export default async function AdminAnalyticsPage() {
     {
       label: "Verified eSewa payments this month",
       value: formatAmount(paymentsThisMonth),
-      detail: "Amounts with a completed eSewa verification",
+      detail: "Verified sandbox payments, including unmatched checkouts",
       icon: LuCircleDollarSign,
       accent: "text-emerald-400",
+    },
+    {
+      label: "Cash collected this month",
+      value: formatAmount(cashThisMonth),
+      detail: "Recorded by venue owners at collection",
+      icon: LuCircleDollarSign,
+      accent: "text-amber-300",
     },
     {
       label: "Registered accounts",
@@ -184,7 +259,7 @@ export default async function AdminAnalyticsPage() {
             </p>
           </section>
 
-          <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+          <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-5">
             {metrics.map((metric) => {
               const Icon = metric.icon;
               return (

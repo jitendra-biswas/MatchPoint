@@ -130,7 +130,17 @@ export default function BookingDesk({
                     <span className="mt-1 block text-[10px] text-zinc-400">{booking.courtName}</span>
                   </td>
                   <td className="p-4"><span className="block font-bold text-zinc-200">{booking.date}</span><span className="font-mono text-[11px] text-zinc-400">{booking.timeSlot}</span></td>
-                  <td className="p-4"><span className="block font-bold text-zinc-200">NPR {booking.amount}</span><span className={`text-[10px] ${booking.paymentStatus === "COMPLETE" || booking.cashPaymentStatus === "PAID" ? "text-emerald-400" : "text-amber-300"}`}>{getOwnerPaymentLabel(booking.paymentStatus, booking.paymentMethod, booking.cashPaymentStatus, booking.status)}</span></td>
+                  <td className="p-4">
+                    <span className="block font-bold text-zinc-200">NPR {booking.amount}</span>
+                    <span className={`text-[10px] ${booking.paymentStatus === "COMPLETE" || booking.cashPaymentStatus === "PAID" ? "text-emerald-400" : "text-amber-300"}`}>
+                      {getOwnerPaymentLabel(booking.paymentStatus, booking.paymentMethod, booking.cashPaymentStatus, booking.status)}
+                    </span>
+                    {booking.cashPaymentStatus && (
+                      <span className="mt-1 block text-[10px] text-zinc-400">
+                        Cash balance: NPR {booking.cashBalanceAmount}
+                      </span>
+                    )}
+                  </td>
                   <td className="p-4"><span className={`inline-flex rounded-full border px-2.5 py-1 text-[10px] font-bold uppercase tracking-wide ${STATUS_STYLES[booking.status]}`}>                  {booking.status === "PENDING" ? "Awaiting payment" : booking.status}</span></td>
                   <td className="p-4 text-right">
                     {canHide ? (
@@ -146,7 +156,8 @@ export default function BookingDesk({
                         </button>
                       </div>
                     ) : booking.status === "CONFIRMED" &&
-                      booking.paymentMethod === "CASH" &&
+                      (booking.paymentMethod === "CASH" ||
+                        booking.paymentMethod === "ESEWA") &&
                       booking.cashPaymentStatus === "DUE" ? (
                       <div className="flex justify-end gap-3">
                         <button

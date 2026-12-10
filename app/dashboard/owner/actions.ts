@@ -11,6 +11,10 @@ import {
 import { requireAppRoleAction } from "@/lib/app-authorization";
 import { parseNprAmount } from "@/lib/money";
 import {
+  calculateCashBalance,
+  sumCompletedEsewaPayments,
+} from "@/lib/payment-amounts";
+import {
   isBookingStarted,
   isValidDateKey,
   isWithinOperatingHours,
@@ -219,8 +223,13 @@ export async function markBookingCashCollected(bookingId: string) {
           select: {
             id: true,
             status: true,
+            amount: true,
             paymentMethod: true,
             cashPaymentStatus: true,
+            paymentAttempts: {
+              where: { status: "COMPLETE" },
+              select: { amount: true, status: true },
+            },
           },
         });
         if (!booking) {
@@ -228,19 +237,33 @@ export async function markBookingCashCollected(bookingId: string) {
         }
         if (
           booking.status !== "CONFIRMED" ||
-          booking.paymentMethod !== "CASH" ||
+          (booking.paymentMethod !== "CASH" &&
+            booking.paymentMethod !== "ESEWA") ||
           booking.cashPaymentStatus !== "DUE"
         ) {
           throw new Error(
-            "Only confirmed cash bookings with payment due can be marked collected.",
+            "Only confirmed bookings with a cash balance due can be marked collected.",
           );
+        }
+        if (
+          booking.paymentMethod === "ESEWA" &&
+          booking.paymentAttempts.length === 0
+        ) {
+          throw new Error("Verify the eSewa advance before recording the cash balance.");
+        }
+        const cashAmount = calculateCashBalance(
+          booking.amount,
+          sumCompletedEsewaPayments(booking.paymentAttempts),
+        );
+        if (!cashAmount.greaterThan(0)) {
+          throw new Error("This booking has no cash balance due.");
         }
 
         const updated = await transaction.booking.updateMany({
           where: {
             id: booking.id,
             status: "CONFIRMED",
-            paymentMethod: "CASH",
+            paymentMethod: { in: ["CASH", "ESEWA"] },
             cashPaymentStatus: "DUE",
             venue: { owner: { clerkId: user.id } },
             ownerHiddenAt: null,
@@ -280,6 +303,8 @@ export async function markBookingCashCollected(bookingId: string) {
   revalidatePath("/player/bookings");
   revalidatePath("/player/payments");
   revalidatePath("/player/match-pool");
+  revalidatePath("/admin/payments");
+  revalidatePath("/admin/analytics");
   return { cashCollectedAt: cashCollectedAt.toISOString() };
 }
 

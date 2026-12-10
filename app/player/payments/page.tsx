@@ -3,6 +3,11 @@ import { redirect } from "next/navigation";
 import { connection } from "next/server";
 import { nepalNow, parseTime } from "@/lib/booking-time";
 import { prisma } from "@/lib/prisma";
+import {
+  calculateCashBalance,
+  calculateEsewaAdvance,
+  sumCompletedEsewaPayments,
+} from "@/lib/payment-amounts";
 import PlayerDashboardShell from "../PlayerDashboardShell";
 import PlayerPaymentsPanel, {
   type PlayerPaymentBookingView,
@@ -34,8 +39,7 @@ export default async function PlayerPaymentsPage() {
       venue: { select: { name: true, city: true } },
       paymentAttempts: {
         orderBy: { createdAt: "desc" },
-        take: 1,
-        select: { status: true },
+        select: { status: true, amount: true },
       },
     },
     orderBy: [{ bookingDate: "desc" }, { startTime: "desc" }],
@@ -49,6 +53,16 @@ export default async function PlayerPaymentsPage() {
     amount: Number(booking.amount),
     status: booking.status,
     paymentAttemptStatus: booking.paymentAttempts[0]?.status ?? null,
+    esewaAdvanceAmount: Number(calculateEsewaAdvance(booking.amount)),
+    esewaPaidAmount: Number(
+      sumCompletedEsewaPayments(booking.paymentAttempts),
+    ),
+    cashBalanceAmount: Number(
+      calculateCashBalance(
+        booking.amount,
+        sumCompletedEsewaPayments(booking.paymentAttempts),
+      ),
+    ),
     paymentMethod: booking.paymentMethod,
     cashPaymentStatus: booking.cashPaymentStatus,
     venueName: booking.venue.name,
@@ -72,7 +86,7 @@ export default async function PlayerPaymentsPage() {
         upcomingBookings={upcomingBookings}
       />
       <p className="sr-only" aria-live="polite">
-        eSewa payments are verified by MatchPoint. Cash bookings are confirmed with payment due at the venue.
+        eSewa advances are verified by MatchPoint. Remaining balances and cash-only bookings are due at the venue.
       </p>
     </PlayerDashboardShell>
   );

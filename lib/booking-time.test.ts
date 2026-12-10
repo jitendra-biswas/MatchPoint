@@ -4,6 +4,7 @@ import {
   formatTime,
   formatTimeLabel,
   isWithinOperatingHours,
+  isBookingFinished,
   isBookingStarted,
   isValidDateKey,
   makeBookableStartTimes,
@@ -44,6 +45,16 @@ describe("booking time helpers", () => {
     assert.equal(isBookingStarted("2026-12-06", "10:01", now), false);
     assert.equal(isBookingStarted("2026-12-07", "10:00", now), false);
     assert.equal(isBookingStarted("2026-12-06", "invalid", now), true);
+  });
+
+  it("allows reviews only after a valid confirmed booking's end time", () => {
+    const now = { date: "2026-12-06", minutes: 660 };
+    assert.equal(isBookingFinished("2026-12-05", "10:00", 1, now), true);
+    assert.equal(isBookingFinished("2026-12-06", "10:00", 1, now), true);
+    assert.equal(isBookingFinished("2026-12-06", "10:30", 1, now), false);
+    assert.equal(isBookingFinished("2026-12-07", "10:00", 1, now), false);
+    assert.equal(isBookingFinished("2026-12-06", "invalid", 1, now), false);
+    assert.equal(isBookingFinished("2026-12-06", "10:00", 0, now), false);
   });
 
   it("parses venue-specific operating hours and rejects invalid ranges", () => {
