@@ -68,7 +68,7 @@ const ArenaBookingModal = ({ arena, onClose }: ArenaBookingModalProps) => {
   const [bookingResult, setBookingResult] = useState<{
     id: string;
     amount: number;
-    type: "REWARD";
+    type: "CASH" | "REWARD";
   } | null>(null);
 
   useEffect(() => {
@@ -134,7 +134,7 @@ const ArenaBookingModal = ({ arena, onClose }: ArenaBookingModalProps) => {
   }, [arena.id, selectedDate, selectedCourt, duration, availabilityKey]);
 
   const submitBooking = async (
-    paymentMethod: "ESEWA_ADVANCE" | "ESEWA_FULL" | "REWARD",
+    paymentMethod: "ESEWA_ADVANCE" | "ESEWA_FULL" | "REWARD" | "CASH",
   ) => {
     if (
       !selectedTime ||
@@ -192,6 +192,14 @@ const ArenaBookingModal = ({ arena, onClose }: ArenaBookingModalProps) => {
     void submitBooking("ESEWA_ADVANCE");
   };
 
+  const payCashAtVenue = () => {
+    const confirmed = window.confirm(
+      `Confirm this booking? NPR ${price.toLocaleString("en-NP", { maximumFractionDigits: 2 })} will be due in cash at the venue.`,
+    );
+    if (!confirmed) return;
+    void submitBooking("CASH");
+  };
+
   return (
     <div
       onClick={onClose}
@@ -244,7 +252,9 @@ const ArenaBookingModal = ({ arena, onClose }: ArenaBookingModalProps) => {
               <span className="text-[#B7F34A] font-bold">{selectedTime ? formatTimeLabel(selectedTime) : ""}</span> (Court {selectedCourt}, {duration} hour{duration > 1 ? "s" : ""}) is confirmed.
             </p>
             <p className="rounded-full border border-[#B7F34A]/20 bg-[#B7F34A]/10 px-3 py-1 text-[10px] font-bold uppercase tracking-wide text-[#B7F34A]">
-              Free-hour reward redeemed · {bookingResult.id.slice(0, 8)}
+              {bookingResult.type === "REWARD"
+                ? `Free-hour reward redeemed · ${bookingResult.id.slice(0, 8)}`
+                : `Cash due at venue · ${bookingResult.id.slice(0, 8)}`}
             </p>
             <p className="text-xs text-zinc-500">
               Total: NPR {bookingResult.amount.toLocaleString("en-NP")}
@@ -539,22 +549,39 @@ const ArenaBookingModal = ({ arena, onClose }: ArenaBookingModalProps) => {
             <button
               type="button"
               disabled={!selectedTime || isAvailabilityLoading || isSubmitting}
+              onClick={payCashAtVenue}
+              className="mt-3 flex w-full items-center justify-between gap-3 rounded-xl border border-zinc-700 bg-[#111820] px-4 py-3 text-left transition hover:border-[#B7F34A]/60 hover:bg-[#1A252F] disabled:cursor-not-allowed disabled:opacity-40"
+            >
+              <span>
+                <span className="block text-xs font-bold text-zinc-100">
+                  {isSubmitting ? "Confirming booking..." : "Pay cash at venue"}
+                </span>
+                <span className="mt-1 block text-[10px] text-zinc-400">
+                  No advance · NPR {price.toLocaleString("en-NP", { maximumFractionDigits: 2 })} due at venue
+                </span>
+              </span>
+              {!isSubmitting && <LuArrowRight size={16} className="shrink-0 text-[#B7F34A]" />}
+            </button>
+
+            <button
+              type="button"
+              disabled={!selectedTime || isAvailabilityLoading || isSubmitting}
               onClick={payAdvanceForVenueBooking}
               className="mt-3 flex w-full items-center justify-between gap-3 rounded-xl border border-zinc-700 bg-[#111820] px-4 py-3 text-left transition hover:border-[#B7F34A]/60 hover:bg-[#1A252F] disabled:cursor-not-allowed disabled:opacity-40"
             >
               <span>
                 <span className="block text-xs font-bold text-zinc-100">
-                  {isSubmitting ? "Preparing payment..." : "Pay at venue"}
+                  {isSubmitting ? "Preparing payment..." : `Pay ${ESEWA_ADVANCE_PERCENT}% advance with eSewa`}
                 </span>
                 <span className="mt-1 block text-[10px] text-zinc-400">
-                  {ESEWA_ADVANCE_PERCENT}% eSewa advance · NPR {advanceAmount.toLocaleString("en-NP", { maximumFractionDigits: 2 })} now
+                  NPR {advanceAmount.toLocaleString("en-NP", { maximumFractionDigits: 2 })} now · balance due in cash
                 </span>
               </span>
               {!isSubmitting && <LuArrowRight size={16} className="shrink-0 text-[#B7F34A]" />}
             </button>
 
             <p className="mt-3 text-center text-[10px] text-zinc-500">
-              “Pay with eSewa” pays the full amount now. “Pay at venue” pays a {ESEWA_ADVANCE_PERCENT}% eSewa advance now, with the remaining balance due in cash at the venue.
+              Pay with eSewa charges the full amount now. The advance option pays {ESEWA_ADVANCE_PERCENT}% now and the balance at the venue; cash-at-venue bookings are confirmed with the full amount due there.
             </p>
           </aside>
         </div>

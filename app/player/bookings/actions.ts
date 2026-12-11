@@ -150,7 +150,7 @@ export async function getVenueLoyaltyProgress(venueId: string) {
 
 export async function createPlayerBooking(
   input: CreateBookingInput,
-  paymentMethod: "ESEWA_ADVANCE" | "ESEWA_FULL" | "REWARD",
+  paymentMethod: "ESEWA_ADVANCE" | "ESEWA_FULL" | "REWARD" | "CASH",
 ) {
   const user = await requirePlayerUser();
   if (
@@ -158,7 +158,8 @@ export async function createPlayerBooking(
     typeof input !== "object" ||
     (paymentMethod !== "ESEWA_ADVANCE" &&
       paymentMethod !== "ESEWA_FULL" &&
-      paymentMethod !== "REWARD")
+      paymentMethod !== "REWARD" &&
+      paymentMethod !== "CASH")
   ) {
     throw new Error("Booking details are required.");
   }
@@ -328,6 +329,28 @@ export async function createPlayerBooking(
           };
         }
 
+        if (paymentMethod === "CASH") {
+          const booking = await transaction.booking.create({
+            data: {
+              userId: storedUser.id,
+              venueId,
+              bookingDate,
+              startTime,
+              duration,
+              courtNumber,
+              amount,
+              status: "CONFIRMED",
+              paymentMethod: "CASH",
+              cashPaymentStatus: "DUE",
+            },
+            select: { id: true, status: true, amount: true },
+          });
+          return {
+            type: "CASH" as const,
+            booking,
+          };
+        }
+
         if (!checkout || !transactionUuid || !esewaPaymentAmount) {
           throw new Error("Could not prepare the eSewa checkout.");
         }
@@ -360,9 +383,9 @@ export async function createPlayerBooking(
     revalidatePath("/player");
     revalidatePath("/player/payments");
     revalidatePath("/owner/booking-desk");
-    if (result.type === "REWARD") {
+    if (result.type === "REWARD" || result.type === "CASH") {
       return {
-        type: "REWARD" as const,
+        type: result.type,
         booking: {
           ...result.booking,
           amount: Number(result.booking.amount),

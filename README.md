@@ -28,11 +28,13 @@ posts a signed checkout request to eSewa's sandbox. A redirect back to MatchPoin
 does not confirm a booking by itself: the backend queries eSewa's transaction
 status API and creates a confirmed booking only when the verified amount, product
 code, and transaction UUID match the temporary checkout. Players can choose “Pay
-with eSewa” to pay the full amount immediately, or “Pay at venue” to pay a 50%
-eSewa advance and settle the remaining balance in cash at the venue. Advance
-payments leave a cash balance due; full eSewa payments do not. While paying, the
-selected slot is held for the eSewa session; no booking is created until
-verification succeeds. Existing pending and walk-in cash bookings remain supported.
+with eSewa” to pay the full amount immediately, or pay a 50% eSewa advance and
+settle the remaining balance in cash at the venue. Players can also choose “Pay
+cash at venue” to reserve without an online payment; the full amount remains due
+until the venue records collection. Advance payments leave a cash balance due;
+full eSewa payments do not. While paying, the selected slot is held for the eSewa
+session; no booking is created until verification succeeds. Existing pending and
+walk-in cash bookings remain supported.
 
 ## Venue loyalty rewards
 
